@@ -16,7 +16,7 @@ class GradientBoxBorder extends BoxBorder {
   BorderSide get top => BorderSide.none;
 
   @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.all(width);
+  EdgeInsetsGeometry get dimensions => EdgeInsets.symmetric(horizontal: width, vertical: width);
 
   @override
   bool get isUniform => true;

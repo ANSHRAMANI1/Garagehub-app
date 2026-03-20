@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:garage_hub/UI/common_widgets/neho_app_theme.dart';
+import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 
 class ResendTimerButton extends StatefulWidget {
@@ -65,24 +65,21 @@ class _ResendTimerButtonState extends State<ResendTimerButton> {
 
   @override
   Widget build(BuildContext context) {
-    final customColors = Theme.of(context).extension<MyCustomColors>()!;
     final isWaiting = _secondsRemaining > 0;
 
     // Text styles similar to screenshot:
     final labelStyle = TextStyle(
-      color: customColors.onBoardDescColor,
+      color: ColorConstants.hintTextColor,
       fontSize: 14, // adjust to match your screenshot
       height: 1.0,
       fontFamily: FontConstant.archivoRegular,
-
-
     );
 
-    final timerStyle =  TextStyle(
+    final timerStyle = TextStyle(
       fontSize: 16,
-      color: customColors.onBoardTitleColor,
+      color: ColorConstants.titleTextColor,
       fontFamily: FontConstant.archivoMedium,
-        decoration: isWaiting ? TextDecoration.none : TextDecoration.underline
+      decoration: isWaiting ? TextDecoration.none : TextDecoration.underline,
     );
 
     // The underline (blue) is implemented using a bottom border.
@@ -95,9 +92,12 @@ class _ResendTimerButtonState extends State<ResendTimerButton> {
           children: [
             TextSpan(
               text: isWaiting ? 'Resend Code in ' : 'Resend',
-              style: isWaiting ? labelStyle : timerStyle.copyWith(color: Color(0XFFEB4CFF)),
+              style: isWaiting
+                  ? labelStyle
+                  : timerStyle.copyWith(color: ColorConstants.pinkPrimary),
             ),
-            if (isWaiting) TextSpan(text: _formatMMSS(_secondsRemaining), style: timerStyle),
+            if (isWaiting)
+              TextSpan(text: _formatMMSS(_secondsRemaining), style: timerStyle),
           ],
         ),
       ),

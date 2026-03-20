@@ -1,0 +1,100 @@
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:garage_hub/infrastructure/models/job_card_creation_model.dart';
+import 'package:garage_hub/infrastructure/services/cloudinary_client.dart';
+
+class JobCardService {
+  JobCardService({
+    FirebaseFirestore? firestore,
+    FirebaseAuth? auth,
+    CloudinaryClient? cloudinaryClient,
+  })  : _firestore = firestore ?? FirebaseFirestore.instance,
+        _auth = auth ?? FirebaseAuth.instance,
+        _cloudinaryClient = cloudinaryClient ?? CloudinaryClient();
+
+  final FirebaseFirestore _firestore;
+  final FirebaseAuth _auth;
+  final CloudinaryClient _cloudinaryClient;
+
+  static const String _collection = 'job_cards';
+  static const String _defaultStatus = 'pending';
+
+  Stream<List<JobCardCreationModel>> watchJobCards() {
+    return _firestore
+        .collection(_collection)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map(
+          (QuerySnapshot<Map<String, dynamic>> snapshot) => snapshot.docs
+              .map(
+                (QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
+                    JobCardCreationModel.fromJson(
+                  doc.data(),
+                  id: doc.id,
+                ),
+              )
+              .toList(),
+        );
+  }
+
+  Future<List<JobCardCreationModel>> fetchJobCards() async {
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await _firestore
+        .collection(_collection)
+        .orderBy('createdAt', descending: true)
+        .get();
+
+    return snapshot.docs
+        .map(
+          (QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
+              JobCardCreationModel.fromJson(
+            doc.data(),
+            id: doc.id,
+          ),
+        )
+        .toList();
+  }
+
+  Future<String> createJobCard(
+    JobCardCreationModel model, {
+    File? workImageFile,
+  }) async {
+    final DocumentReference<Map<String, dynamic>> docRef =
+        _firestore.collection(_collection).doc();
+
+    String imageUrl = model.workRequestedImageUrl;
+    if (workImageFile != null) {
+      final CloudinaryUploadResult upload =
+          await _cloudinaryClient.uploadImage(
+        workImageFile,
+        folderPath: 'job_cards',
+        publicId: docRef.id,
+      );
+      imageUrl = upload.secureUrl;
+    }
+
+    final String jobCardNumber = _buildJobCardNumber(docRef.id);
+
+    final String createdBy = _auth.currentUser?.uid ?? '';
+
+    final Map<String, dynamic> data = model.toJson()
+      ..addAll(<String, dynamic>{
+        'jobCardNumber': jobCardNumber,
+        'status': model.status.isEmpty ? _defaultStatus : model.status,
+        'workRequestedImageUrl': imageUrl,
+        'createdAt': FieldValue.serverTimestamp(),
+        'createdBy': createdBy,
+      });
+
+    await docRef.set(data);
+    return docRef.id;
+  }
+
+  String _buildJobCardNumber(String docId) {
+    final String trimmed =
+        docId.replaceAll(RegExp('[^A-Za-z0-9]'), '').toUpperCase();
+    final String shortId = trimmed.length >= 5 ? trimmed.substring(0, 5) : trimmed;
+    return 'JC-$shortId';
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "jobCard": {
+    "jobCardId": "EMP002",
+    "status": "Completed",
+
+    "employee": {
+      "employeeId": "EMP002",
+      "name": "Ravi Patel",
+      "role": "Instructor Manager",
+      "status": "Active",
+      "joiningDate": "2025-02-05",
+      "employeeStatus": "Part time",
+      "workShift": "Morning",
+      "workExperience": "2 year",
+      "assignedDate": "2025-02-05"
+    },
+
+    "customerInformation": {
+      "customerName": "Rajendra patel",
+      "email": "Rajendrapatel01@gmail.com",
+      "mobileNo": "9898698703",
+      "address": "Karanpam, surat"
+    },
+
+    "vehicleInformation": {
+      "brandName": "Maruti Suzuki",
+      "vehicleType": "Sedan",
+      "vehicleNo": "GJ 01 AB 1234",
+      "fuelType": "Petrol",
+      "vehicleModel": "Swift VXI",
+      "yearOfManufacture": 2018
+    },
+
+    "workRequestedDetails": {
+      "serviceType": "Comprehensive Brake System Inspection and Repair",
+      "customerComplaint": "Replace Front Brake Pads and Rotors (Severe wear detected), Inspect and Bleed Brake Fluid",
+      "images": [
+        { "id": 1, "url": null },
+        { "id": 2, "url": null }
+      ]
+    },
+
+    "recommendedServices": [
+      {
+        "recommendedService": "Comprehensive Brake System Inspection and Repair",
+        "reasonForRecommendation": "Replace Front Brake Pads and Rotors (Severe wear detected), Inspect and Bleed Brake Fluid"
+      }
+    ],
+
+    "partsInformation": [
+      {
+        "partCode": "PC-001",
+        "partName": "Engine Oil 5W30",
+        "quantityRequired": 2,
+        "price": 920
+      }
+    ],
+
+    "estimatedCost": {
+      "laborCost": 285,
+      "partsCost": 300,
+      "gstPercentage": 18,
+      "total": 700
+    }
+  }
+}

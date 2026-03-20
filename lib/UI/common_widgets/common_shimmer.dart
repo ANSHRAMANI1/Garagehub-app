@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:garage_hub/UI/common_widgets/neho_app_theme.dart';
+import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:shimmer/shimmer.dart';
 
 class CommonProfileShimmer extends StatelessWidget {
@@ -7,10 +7,8 @@ class CommonProfileShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final customColors = Theme.of(context).extension<MyCustomColors>()!;
-
     return Shimmer.fromColors(
-      baseColor: customColors.customTextFieldActiveFilledColor!,
+      baseColor: ColorConstants.textFieldActiveFillColor,
       highlightColor: Colors.white.withValues(alpha: 0.1),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -27,7 +25,7 @@ class CommonProfileShimmer extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.all(Radius.circular(16.0)),
                   ),
-                  color: customColors.warningColor!,
+                  color: ColorConstants.yellowWarning,
                 ),
               ),
               Container(
@@ -37,7 +35,7 @@ class CommonProfileShimmer extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.all(Radius.circular(16.0)),
                   ),
-                  color: customColors.warningColor!,
+                  color: ColorConstants.yellowWarning,
                 ),
               ),
               Row(
@@ -49,7 +47,7 @@ class CommonProfileShimmer extends StatelessWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.all(Radius.circular(16.0)),
                         ),
-                        color: customColors.warningColor!,
+                        color: ColorConstants.yellowWarning,
                       ),
                     ),
                   ),
@@ -61,7 +59,7 @@ class CommonProfileShimmer extends StatelessWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.all(Radius.circular(16.0)),
                         ),
-                        color: customColors.warningColor!,
+                        color: ColorConstants.yellowWarning,
                       ),
                     ),
                   ),
@@ -74,7 +72,7 @@ class CommonProfileShimmer extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.all(Radius.circular(16.0)),
                   ),
-                  color: customColors.warningColor!,
+                  color: ColorConstants.yellowWarning,
                 ),
               ),
               Container(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
+import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 
 class PermissionDialog extends StatelessWidget {
   final String title;
@@ -30,7 +32,7 @@ class PermissionDialog extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -80,23 +82,12 @@ class PermissionDialog extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 height: 50,
-                child: ElevatedButton(
-                  onPressed: onAllow,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: iconColor,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Allow',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'archivoBold',
-                    ),
-                  ),
+                child: PrimaryActionButton(
+                  onPressed: onAllow ?? () => Get.back(result: true),
+                  height: 50,
+                  width: double.infinity,
+                  borderRadius: 12,
+                  text: 'Allow',
                 ),
               ),
               const SizedBox(height: 12),
@@ -121,23 +112,12 @@ class PermissionDialog extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 height: 50,
-                child: ElevatedButton(
-                  onPressed: onSettings,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: iconColor,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Go to Settings',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'archivoBold',
-                    ),
-                  ),
+                child: PrimaryActionButton(
+                  onPressed: onSettings ?? () => Get.back(result: true),
+                  height: 50,
+                  width: double.infinity,
+                  borderRadius: 12,
+                  text: 'Go to Settings',
                 ),
               ),
               const SizedBox(height: 12),

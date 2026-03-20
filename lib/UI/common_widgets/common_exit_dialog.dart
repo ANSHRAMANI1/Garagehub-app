@@ -3,9 +3,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/common_widgets/neho_app_theme.dart';
-import 'package:garage_hub/UI/commons/text_widgets/base/custom_base_text_widget.dart';
+import 'package:garage_hub/UI/common_widgets/outlined_action_button.dart';
+import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
+import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
+import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
+import 'package:garage_hub/infrastructure/commons/constants/image_constants.dart';
+import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
 
 /// Shows a confirmation dialog before exiting the app.
 ///
@@ -13,107 +17,148 @@ import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 /// ```dart
 /// PopScope(
 ///   canPop: false,
-///   onPopInvokedWithResult: (didPop, result) {
-///     if (!didPop) showExitConfirmationDialog(context);
+///   onPopInvoked: (didPop) {
+///     if (!didPop) showExitConfirmationDialog();
 ///   },
 ///   child: ...
 /// )
 /// ```
-void showExitConfirmationDialog(BuildContext context) {
-  final customColors = Theme.of(context).extension<MyCustomColors>()!;
+void showExitConfirmationDialog() {
+  if (Get.isDialogOpen == true) {
+    return;
+  }
 
-  showDialog(
-    context: context,
-    barrierDismissible: true,
-    builder: (BuildContext dialogContext) {
-      return AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        backgroundColor: customColors.brandColor,
-        actionsPadding: EdgeInsets.zero,
-        buttonPadding: EdgeInsets.zero,
-        contentPadding: EdgeInsets.zero,
-        iconPadding: EdgeInsets.zero,
-        elevation: 10,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-        titlePadding: EdgeInsets.zero,
-        content: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+  Get.dialog(
+    Dialog(
+      backgroundColor: ColorConstants.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      insetPadding: EdgeInsets.symmetric(horizontal: screenWidth * 0.06),
+      child: const _ExitDialogContent(),
+    ),
+    barrierDismissible: false,
+    barrierColor: Colors.black.withOpacity(0.35),
+  );
+}
+
+class _ExitDialogContent extends StatelessWidget {
+  const _ExitDialogContent();
+
+  void _handleExit() {
+    Get.back();
+    if (Platform.isAndroid) {
+      SystemNavigator.pop();
+    } else if (Platform.isIOS) {
+      exit(0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        screenWidth * 0.06,
+        screenHeight * 0.025,
+        screenWidth * 0.06,
+        screenHeight * 0.028,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // ── Close Button ──
+          Align(
+            alignment: Alignment.centerRight,
+            child: GestureDetector(
+              onTap: Get.back,
+              child: Container(
+                width: screenWidth * 0.08,
+                height: screenWidth * 0.08,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: ColorConstants.greyBB,
+                    width: 1.2,
+                  ),
+                ),
+                child: Icon(
+                  Icons.close,
+                  size: screenHeight * 0.02,
+                  color: ColorConstants.black,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: screenHeight * 0.018),
+
+          // ── Exit Icon ──
+          Image.asset(
+            ImageConstants.logoutPngIcon,
+            height: screenHeight * 0.07,
+            width: screenHeight * 0.07,
+          ),
+          SizedBox(height: screenHeight * 0.022),
+
+          // ── Title ──
+          Text(
+            AppConstants.areYouSureText.tr,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: ColorConstants.black,
+              fontFamily: FontConstant.archivoBold,
+              letterSpacing: -0.3,
+            ),
+          ),
+          SizedBox(height: screenHeight * 0.01),
+
+          // ── Subtitle ──
+          Text(
+            AppConstants.exitDescText.tr,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13.5,
+              color: ColorConstants.grey888,
+              fontFamily: FontConstant.archivoRegular,
+              fontWeight: FontWeight.w400,
+              height: 1.5,
+            ),
+          ),
+          SizedBox(height: screenHeight * 0.03),
+
+          // ── Action Buttons ──
+          Row(
             children: [
-              CustomBaseTextWidget(
-                title: 'Exit App',
-                fontSize: 20,
-                fontFamily: FontConstant.archivoBold,
-                titleColor: customColors.onBoardTitleColor,
+              // Cancel Button
+              Expanded(
+                child: OutlinedActionButton(
+                  onPressed: Get.back,
+                  height: screenHeight * 0.058,
+                  borderRadius: 12,
+                  borderWidth: 1.2,
+                  borderColor: ColorConstants.black,
+                  textColor: ColorConstants.black,
+                  text: AppConstants.cancelText.tr,
+                ),
               ),
-              const SizedBox(height: 12),
-              CustomBaseTextWidget(
-                title: 'Are you sure you want to exit?',
-                fontSize: 16,
-                fontFamily: FontConstant.archivoRegular,
-                titleColor: customColors.onBoardDescColor,
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(dialogContext).pop(),
-                        style: OutlinedButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          side: BorderSide(
-                            color: customColors.customTextFieldBorderColor ??
-                                Colors.grey,
-                          ),
-                        ),
-                        child: CustomBaseTextWidget(
-                          title: 'Cancel',
-                          fontSize: 16,
-                          fontFamily: FontConstant.archivoMedium,
-                          titleColor: customColors.onBoardTitleColor,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.of(dialogContext).pop();
-                          if (Platform.isAndroid) {
-                            SystemNavigator.pop();
-                          } else if (Platform.isIOS) {
-                            exit(0);
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: customColors.primaryButtonBgColor,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: CustomBaseTextWidget(
-                          title: 'Exit',
-                          fontSize: 16,
-                          fontFamily: FontConstant.archivoMedium,
-                          titleColor: customColors.primaryButtonTextColor,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              SizedBox(width: screenWidth * 0.04),
+
+              // Exit Button
+              Expanded(
+                child: PrimaryActionButton(
+                  onPressed: _handleExit,
+                  height: screenHeight * 0.058,
+                  borderRadius: 12,
+                  text: AppConstants.exitText.tr,
+                  backgroundColor: ColorConstants.black,
+                  textColor: ColorConstants.white,
+                  textSize: 15,
+                ),
               ),
             ],
           ),
-        ),
-      );
-    },
-  );
+        ],
+      ),
+    );
+  }
 }

@@ -17,30 +17,21 @@ class CommonGlassContainer extends StatelessWidget {
     this.child,
     this.radius = 16,
     this.blur = 10,
-    this.padding = const EdgeInsets.all(12),
+    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
   });
 
   @override
   Widget build(BuildContext context) {
-    final isLight =
-        Theme.of(context).brightness == Brightness.light;
-
     return SizedBox(
       width: width ?? double.infinity,
       height: height,
-      child:
-
-         Container(
-          width: width,
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
-          ),
-          constraints: const BoxConstraints(minHeight: 100),
-          // auto height
-          child: child,
-        ),
-
+      child: Container(
+        width: width,
+        padding: padding,
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(radius)),
+        constraints: const BoxConstraints(minHeight: 100),
+        child: child,
+      ),
     );
   }
 }
@@ -60,13 +51,12 @@ class CommonGlassContainer2 extends StatelessWidget {
     this.child,
     this.radius = 16,
     this.blur = 10,
-    this.padding = const EdgeInsets.all(12),
+    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
   });
 
   @override
   Widget build(BuildContext context) {
-    final isLight =
-        Theme.of(context).brightness == Brightness.light;
+    final isLight = Theme.of(context).brightness == Brightness.light;
 
     return CustomPaint(
       painter: _GlassBorderPainter(
@@ -128,24 +118,20 @@ class ChatCommonGlassContainer extends StatelessWidget {
     this.child,
     this.radius = 0,
     this.blur = 10,
-    this.padding = const EdgeInsets.all(12),
+    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
   });
 
   @override
   Widget build(BuildContext context) {
-    final isLight =
-        Theme.of(context).brightness == Brightness.light;
-
     return SizedBox(
       width: width ?? double.infinity,
       height: height,
-      child:  Container(
-          width: width,
-          padding: padding,
-          constraints: const BoxConstraints(minHeight: 100), // auto height
-          child: child,
-        ),
-
+      child: Container(
+        width: width,
+        padding: padding,
+        constraints: const BoxConstraints(minHeight: 100),
+        child: child,
+      ),
     );
   }
 }
@@ -165,28 +151,21 @@ class StreakGlassContainer extends StatelessWidget {
     this.child,
     this.radius = 16,
     this.blur = 10,
-    this.padding = const EdgeInsets.all(12),
+    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
   });
 
   @override
   Widget build(BuildContext context) {
-    final isLight =
-        Theme.of(context).brightness == Brightness.light;
-
     return SizedBox(
       width: width ?? double.infinity,
       height: height,
       child: Container(
-          width: width,
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
-          ),
-          constraints: const BoxConstraints(minHeight: 100),
-          // auto height
-          child: child,
-        ),
-
+        width: width,
+        padding: padding,
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(radius)),
+        constraints: const BoxConstraints(minHeight: 100),
+        child: child,
+      ),
     );
   }
 }

@@ -1,10 +1,6 @@
-import 'dart:convert';
 import 'dart:developer';
 import 'package:awesome_notifications/awesome_notifications.dart';
-import 'package:get/get.dart';
-import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Global flags for notification handling
 bool isMainAppRunning = false;

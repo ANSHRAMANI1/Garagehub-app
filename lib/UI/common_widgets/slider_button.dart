@@ -8,12 +8,12 @@ class SliderButton extends StatefulWidget {
   final VoidCallback onSlided;
 
   const SliderButton({
-    Key? key,
+    super.key,
     this.height = 50.0,
     this.enabled = true,
     this.text,
     required this.onSlided,
-  }) : super(key: key);
+  });
 
   @override
   _SliderButtonState createState() => _SliderButtonState();

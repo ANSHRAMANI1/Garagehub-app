@@ -1,10 +1,27 @@
 class ImageConstants {
+
+
+  static const String googleIcon = "assets/icons/google.png";
+  static const String logoutPngIcon = "assets/icons/logout.png";
+  static const String navHomePngIcon = "assets/icons/nav_home.png";
+  static const String navNotificationPngIcon = "assets/icons/nav_notification.png";
+  static const String navScanPngIcon = "assets/icons/nav_scan.png";
+  static const String navProfilePngIcon = "assets/icons/nav_profile.png";
+
+
+
+
+
+
+
+
+
+
   ///svgs
   static const String appleIcon = "assets/svgs/apple_icon.svg";
   static const String checkIcon = "assets/svgs/check_icon.svg";
   static const String rejectIcon = "assets/svgs/reject_icon.svg";
   static const String emailIcon = "assets/svgs/email_icon.svg";
-  static const String googleIcon = "assets/svgs/google_icon.svg";
   static const String hideIcon = "assets/svgs/hide_icon.svg";
   static const String passwordIcon = "assets/svgs/password_icon.svg";
   static const String showIcon = "assets/svgs/show_icon.svg";
@@ -14,9 +31,9 @@ class ImageConstants {
   static const String swipeLeft = "assets/svgs/swipe_left_icon.svg";
   static const String swipeUp = "assets/svgs/swipe_up_icon.svg";
   static const String swipeRight = "assets/svgs/swipe_right_icon.svg";
-  static const String onboardFirst = "assets/images/onboarding_screen_01.png";
-  static const String onboardSecond = "assets/images/onboarding_screen_02.png";
-  static const String onboardThird = "assets/images/onboarding_screen_03.png";
+  static const String onboardFirst = "assets/images/onboard_1.png";
+  static const String onboardSecond = "assets/images/onboard_2.png";
+  static const String onboardThird = "assets/images/onboard_3.png";
 
   static const String addImageIcon = "assets/svgs/add_image_icon.svg";
   static const String checkBoxIcon = "assets/svgs/check_box_icon.svg";
@@ -136,6 +153,8 @@ class ImageConstants {
   static const String deleteRedIcon = "assets/svgs/delete_red_icon.svg";
   static const String blockAccount = "assets/svgs/block_account.svg";
   static const String cosmicEmpty = "assets/svgs/cosmic_empty.svg";
+  static const String notFoundSvg = "assets/svgs/not_found.svg";
+  static const String notFoundPng = "assets/images/not_found.png";
 
   static const String homeAcceptIcon = "assets/svgs/home_accept_icon.svg";
   static const String homeBoostIcon = "assets/svgs/home_boost_icon.svg";
@@ -268,9 +287,8 @@ class ImageConstants {
   static const String freePlan = "assets/svgs/free_plan.svg";
   static const String romanticRingtone = "assets/jsons/romantic_ringtone.mp3";
 
-
-
-
-
-
+  ///Permission Icons
+  static const String cameraPermissionIcon = "assets/svgs/camera_permission_icon.svg";
+  static const String notificationPermissionIcon = "assets/svgs/notification_permission_icon.svg";
+  static const String storagePermissionIcon = "assets/svgs/storage_permission_icon.svg";
 }

@@ -3,13 +3,13 @@ import 'package:get/get.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 class InternetConnectionController extends GetxController {
-  var isInternetConnected = true.obs;
+  bool isInternetConnected = true;
 
   @override
   void onInit() {
     super.onInit();
     Connectivity().onConnectivityChanged.listen((result) {
-      isInternetConnected.value = !result.contains(ConnectivityResult.none);
+      isInternetConnected = !result.contains(ConnectivityResult.none);
       update();
     });
   }

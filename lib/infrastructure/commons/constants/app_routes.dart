@@ -10,13 +10,15 @@ class RoutesConstants {
   static const String onBoardScreen = "/onBoardScreen";
   static const String forgotPasswordScreen = "/forgotPasswordScreen";
   static const String verifyResetPasswordScreen = "/verifyResetPasswordScreen";
-  static const String resetPasswordScreen = "/forgotPasswordScreen";
+  static const String resetPasswordScreen = "/resetPasswordScreen";
   static const String verifyCodeScreen = "/verifyCodeScreen";
   static const String changePasswordScreen = "/changePasswordScreen";
-  static const String resetPasswordSuccessScreen = "/resetPasswordSuccessScreen";
+  static const String resetPasswordSuccessScreen =
+      "/resetPasswordSuccessScreen";
   static const String createAccountScreen = "/createAccountScreen";
   static const String profileSetupMainScreen = "/profileSetupMainScreen";
-  static const String accountCreateSuccessScreen = "/accountCreateSuccessScreen";
+  static const String accountCreateSuccessScreen =
+      "/accountCreateSuccessScreen";
   static const String homeNavigationScreen = "/homeNavigationScreen";
   static const String selectableInnerFlowScreen = "/genderInnerFlowScreen";
   static const String heightInnerFlowScreen = "/heightInnerFlowScreen";
@@ -36,10 +38,14 @@ class RoutesConstants {
   static const String haveKidsInnerFlowScreen = "/haveKidsInnerFlowScreen";
   static const String starSignInnerFlowScreen = "/starSignInnerFlowScreen";
   static const String religionInnerFlowScreen = "/religionInnerFlowScreen";
-  static const String profileStrengthInnerFlowScreen = "/profileStrengthInnerFlowScreen";
-  static const String openingMoveInnerFlowScreen = "/openingMoveInnerFlowScreen";
-  static const String changePasswordSettingProfileScreen = "/changePasswordSettingProfileScreen";
-  static const String passwordResetSuccessScreen = "/passwordResetSuccessScreen";
+  static const String profileStrengthInnerFlowScreen =
+      "/profileStrengthInnerFlowScreen";
+  static const String openingMoveInnerFlowScreen =
+      "/openingMoveInnerFlowScreen";
+  static const String changePasswordSettingProfileScreen =
+      "/changePasswordSettingProfileScreen";
+  static const String passwordResetSuccessScreen =
+      "/passwordResetSuccessScreen";
   static const String notificationSettingScreen = "/notificationSettingScreen";
   static const String activeDevicesScreen = "/activeDevicesScreen";
   static const String chatProfileScreen = "/chatProfileScreen";
@@ -50,8 +56,6 @@ class RoutesConstants {
   static const String audioConnectingScreen = "/audio-connecting";
   static const String videoConnectingScreen = "/video-connecting";
 
-
-
   static const String settingScreen = "/settingScreen";
   static const String editProfileScreen = "/editProfileScreen";
   static const String profileScreen = "/profileScreen";
@@ -59,13 +63,16 @@ class RoutesConstants {
   static const String chatHomeScreen = "/chatHomeScreen";
   static const String chatScreen = "/chatScreen";
   static const String chatDetailsScreen = "/chatDetailsScreen";
-  static const String checkCompatibilityPartnerScreen = "/checkCompatibilityPartnerScreen";
+  static const String checkCompatibilityPartnerScreen =
+      "/checkCompatibilityPartnerScreen";
   static const String comparingHistoryScreen = "/comparingHistoryScreen";
   static const String enterManualPartnerScreen = "/enterManualPartnerScreen";
-  static const String cosmicCompatibilityManualScreen = "/cosmicCompatibilityManualScreen";
+  static const String cosmicCompatibilityManualScreen =
+      "/cosmicCompatibilityManualScreen";
   static const String matchUserScreen = "/matchUserScreen";
   static const String applyFilterScreen = "/applyFilterScreen";
-  static const String filterPreferredMeetingGenderScreen = "/filterPreferredMeetingGenderScreen";
+  static const String filterPreferredMeetingGenderScreen =
+      "/filterPreferredMeetingGenderScreen";
   static const String filterHopingFindScreen = "/filterHopingFindScreen";
   static const String filterInterestsScreen = "/filterInterestsScreen";
   static const String filterWorkoutScreen = "/filterWorkoutScreen";
@@ -81,6 +88,29 @@ class RoutesConstants {
   static const String cosmicBoostScreen = "/cosmicBoostScreen";
   static const String complimentBoostScreen = "/complimentBoostScreen";
   static const String redeemPointsScreen = "/redeemPointsScreen";
-  static const String profileVerifySuccessScreen = "/profileVerifySuccessScreen";
+  static const String profileVerifySuccessScreen =
+      "/profileVerifySuccessScreen";
   static const String profileVerifyRejectScreen = "/profileVerifyRejectScreen";
+  static const String languageSelectionScreen = "/languageSelectionScreen";
+  static const String registerScreen = "/registerScreen";
+  static const String otpScreen = "/otpScreen";
+  static const String cameraPermissionScreen = '/camera-permission-screen';
+  static const String notificationPermissionScreen =
+      '/notification-permission-screen';
+  static const String storagePermissionScreen = '/storage-permission-screen';
+  static const String notificationsScreen = '/notifications-screen';
+  static const String homeScreen = "/homeScreen";
+  static const String homeCustomerScreen = "/homeCustomerScreen";
+  static const String homeReceptionistScreen = "/homeReceptionistScreen";
+  static const String vehicleServiceHistoryScreen =
+      "/vehicleServiceHistoryScreen";
+  static const String suggestedRepairsScreen = "/suggestedRepairsScreen";
+  static const String myProfileScreen = "/myProfileScreen";
+  static const String profileLanguageScreen = "/profileLanguageScreen";
+  static const String jobCardDetailsScreen = "/jobCardDetailsScreen";
+  static const String statusTimelineScreen = "/statusTimelineScreen";
+  static const String uploadImageToJobScreen = "/uploadImageToJobScreen";
+  static const String createJobCardScreen = "/createJobCardScreen";
+  static const String receptionistJobCardDetailsScreen =
+      "/receptionistJobCardDetailsScreen";
 }

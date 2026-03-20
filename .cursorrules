@@ -1,0 +1,6 @@
+Always use MediaQuery for screen dimensions instead of `double.infinity` or hardcoded screen sizes. 
+For example:
+```dart
+final h = MediaQuery.of(context).size.height;
+final w = MediaQuery.of(context).size.width;
+```

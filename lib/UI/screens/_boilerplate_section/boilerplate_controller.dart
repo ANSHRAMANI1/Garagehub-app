@@ -1,5 +1,4 @@
 import 'dart:developer';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 /// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -17,14 +16,14 @@ class BoilerplateController extends GetxController {
       : Get.put(BoilerplateController());
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  //  Rx Variables  (observable state)
+  //  Variables  (state — use update() to rebuild)
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  RxBool isLoading = false.obs;
+  bool isLoading = false;
 
-  // TODO: Add your reactive variables here
+  // TODO: Add your state variables here
   // Example:
-  // RxList<MyModel> items = <MyModel>[].obs;
-  // RxString selectedId = ''.obs;
+  // List<MyModel> items = [];
+  // String selectedId = '';
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   //  Text Controllers & Focus Nodes
@@ -64,20 +63,20 @@ class BoilerplateController extends GetxController {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   Future<void> _loadData() async {
     try {
-      isLoading.value = true;
+      isLoading = true;
       update();
 
       // TODO: call your API / repository method here
       // Example:
       // final response = await myRepository.fetchItems();
-      // items.value = response;
+      // items = response;
 
       await Future.delayed(const Duration(seconds: 1)); // remove this stub
 
     } catch (e) {
       log('BoilerplateController → _loadData error: $e');
     } finally {
-      isLoading.value = false;
+      isLoading = false;
       update();
     }
   }

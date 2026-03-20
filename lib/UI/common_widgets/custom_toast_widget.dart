@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:garage_hub/UI/common_widgets/common_inkwell_button.dart';
-import 'package:garage_hub/UI/common_widgets/neho_app_theme.dart';
 import 'package:garage_hub/UI/commons/text_widgets/base/custom_base_text_widget.dart';
+import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/constants/image_constants.dart';
 
@@ -113,8 +113,6 @@ class _ToastHostState extends State<ToastHost> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     // Positioned near top (adjust as needed)
-
-    final customColors = Theme.of(context).extension<MyCustomColors>()!;
     return Positioned(
       top: 12 + MediaQuery.of(context).padding.top,
       left: 16,
@@ -123,7 +121,7 @@ class _ToastHostState extends State<ToastHost> with TickerProviderStateMixin {
         position: _slideAnimation,
         child: Material(
           color: Colors.transparent,
-          shadowColor: customColors.onBoardTitleColor!.withValues(alpha: 0.3),
+          shadowColor: ColorConstants.titleTextColor.withValues(alpha: 0.3),
           elevation: 10,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -145,7 +143,7 @@ class _ToastHostState extends State<ToastHost> with TickerProviderStateMixin {
                 clipBehavior: Clip.none,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     child: Row(
                       children: [
                         Container(
@@ -156,13 +154,13 @@ class _ToastHostState extends State<ToastHost> with TickerProviderStateMixin {
                               ),
                             ),
                             color: widget.status == 0
-                                ? customColors.successColor
-                                : customColors.errorColor,
+                                ? ColorConstants.greenSuccess
+                                : ColorConstants.redError,
                             shadows: [
                               BoxShadow(
                                 color: widget.status == 0
-                                    ? customColors.successColor!
-                                    : customColors.errorColor!,
+                                    ? ColorConstants.greenSuccess
+                                    : ColorConstants.redError,
                                 offset: Offset.zero,
                                 blurRadius: 75,
                               ),
@@ -195,15 +193,15 @@ class _ToastHostState extends State<ToastHost> with TickerProviderStateMixin {
                                   fontSize: 14,
                                   fontFamily: FontConstant.archivoSemiBold,
                                   titleColor: widget.status == 0
-                                      ? customColors.successColor
-                                      : customColors.errorColor,
+                                      ? ColorConstants.greenSuccess
+                                      : ColorConstants.redError,
                                   height: 1.25,
                                 ),
                                 CustomBaseTextWidget(
                                   title: widget.message,
                                   fontSize: 12,
                                   fontFamily: FontConstant.archivoRegular,
-                                  titleColor: customColors.onBoardDescColor,
+                                  titleColor: ColorConstants.hintTextColor,
                                   height: 1.25,
                                 ),
                               ],
@@ -217,7 +215,7 @@ class _ToastHostState extends State<ToastHost> with TickerProviderStateMixin {
                           child: SvgPicture.asset(
                             ImageConstants.closeIcon,
                             colorFilter: ColorFilter.mode(
-                              Color(0XFF262626),
+                              ColorConstants.titleTextColor,
                               BlendMode.srcIn,
                             ),
                           ),
@@ -245,8 +243,8 @@ class _ToastHostState extends State<ToastHost> with TickerProviderStateMixin {
                                 height: 4,
                                 decoration: BoxDecoration(
                                   color: widget.status == 0
-                                      ? customColors.successColor
-                                      : customColors.errorColor,
+                                      ? ColorConstants.greenSuccess
+                                      : ColorConstants.redError,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                               ),
@@ -263,138 +261,5 @@ class _ToastHostState extends State<ToastHost> with TickerProviderStateMixin {
         ),
       ),
     );
-    /*return Positioned(
-      top: 12 + MediaQuery.of(context).padding.top,
-      left: 16,
-      right: 16,
-      child: SlideTransition(
-        position: _slideAnimation,
-        child: Material(
-          color: Colors.transparent,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      customColors.toggleColor!.withValues(alpha: 0.4),
-                      Colors.white.withValues(alpha: 0.3),
-                      Colors.white.withValues(alpha: 0.2),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: customColors.onBoardTitleColor!.withValues(
-                        alpha: 0.2,
-                      ),
-                      blurRadius: 14,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
-                ),
-                // entire content + animated progress bar stacked
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: Center(
-                              child: SvgPicture.asset(
-                                ImageConstants.errorIcon,
-                                colorFilter: ColorFilter.mode(
-                                  customColors.errorColor!,
-                                  BlendMode.srcIn,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          // text column
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                CustomBaseTextWidget(
-                                  title: widget.title,
-                                  fontSize: 14,
-                                  fontFamily: FontConstant.archivoMedium,
-                                  titleColor: customColors.errorColor,
-                                  height: 1.25,
-                                ),
-                                CustomBaseTextWidget(
-                                  title: widget.message,
-                                  fontSize: 12,
-                                  fontFamily: FontConstant.archivoRegular,
-                                  titleColor: customColors.onBoardTitleColor,
-                                  height: 1.25,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          // close button
-                          CustomInkWell(
-                            onTap: _closeToast,
-                            child: SvgPicture.asset(
-                              ImageConstants.closeIcon,
-                              colorFilter: ColorFilter.mode(
-                                customColors.onBoardTitleColor!,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // animated bottom progress bar
-                    Positioned(
-                      bottom: 0,
-                      // draw slightly outside to match screenshot curve
-                      left: 0,
-                      right: 0,
-                      child: SizedBox(
-                        height: 4,
-                        child: AnimatedBuilder(
-                          animation: _controller,
-                          builder: (context, child) {
-                            // controller.value goes 0.0 -> 1.0, we want left->right shrink,
-                            // so we use 1 - value OR any mapping you prefer.
-                            final progress = _controller.value;
-                            return Align(
-                              alignment: Alignment.bottomLeft,
-                              child: FractionallySizedBox(
-                                widthFactor: 1.0 - progress,
-                                child: Container(
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: Colors.red.shade600,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );*/
   }
 }

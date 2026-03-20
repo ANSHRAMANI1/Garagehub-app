@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "538695932125",
+    "project_id": "gm1s54fjdm63qqc1206exhe17cjehb",
+    "storage_bucket": "gm1s54fjdm63qqc1206exhe17cjehb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:538695932125:android:5f6544cff1d732ee54a334",
+        "android_client_info": {
+          "package_name": "com.garagehub.app.garage_hub"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "538695932125-t0eg2chq20abhuva9ec1l6ponn96hp3i.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDaokB-eQvbRUSkzKxoHyJkDBZPYToOd30"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "538695932125-t0eg2chq20abhuva9ec1l6ponn96hp3i.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "538695932125-4tduje4k2r5oe144gd8prjghk7kkdm3b.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.garagehub.app.garageHub"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

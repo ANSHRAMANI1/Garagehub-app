@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:garage_hub/UI/common_widgets/neho_app_theme.dart';
 import 'package:garage_hub/UI/commons/text_widgets/base/custom_base_text_widget.dart';
+import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 
 class CustomHeightPicker extends StatefulWidget {
@@ -70,7 +70,6 @@ class _HeightPickerState extends State<CustomHeightPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final customColors = Theme.of(context).extension<MyCustomColors>()!;
     return SizedBox(
       height: widget.itemExtent * 5, // show ~3 items vertically
       child: Stack(
@@ -82,7 +81,7 @@ class _HeightPickerState extends State<CustomHeightPicker> {
               height: widget.itemExtent - 8, // a bit smaller than itemExtent
               margin: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: customColors.customTextFieldFilledColor,
+                color: ColorConstants.textFieldFillColor,
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
@@ -109,7 +108,7 @@ class _HeightPickerState extends State<CustomHeightPicker> {
                   return Center(
                     child: CustomBaseTextWidget(
                       title: "$cm cm (${_cmToFeetInches(cm)})",
-                      titleColor: customColors.onBoardTitleColor,
+                      titleColor: ColorConstants.titleTextColor,
                       fontSize: 24,
                       fontFamily: FontConstant.archivoRegular,
                     ),
@@ -118,7 +117,7 @@ class _HeightPickerState extends State<CustomHeightPicker> {
                 return Center(
                   child: CustomBaseTextWidget(
                     title: "$cm cm",
-                    titleColor: customColors.onBoardDescColor,
+                    titleColor: ColorConstants.hintTextColor,
                     fontSize: 24,
                     fontFamily: FontConstant.archivoRegular,
                   ),

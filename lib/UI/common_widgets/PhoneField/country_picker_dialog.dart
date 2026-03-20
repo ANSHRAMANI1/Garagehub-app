@@ -93,11 +93,11 @@ class _CountryPickerDialogState extends State<CountryPickerDialog> {
               : defaultHorizontalPadding),
       backgroundColor: widget.style?.backgroundColor,
       child: Container(
-        padding: widget.style?.padding ?? const EdgeInsets.all(10),
+        padding: widget.style?.padding ?? const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Column(
           children: <Widget>[
             Padding(
-              padding: widget.style?.searchFieldPadding ?? const EdgeInsets.all(0),
+              padding: widget.style?.searchFieldPadding ?? const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
               child: TextField(
                 cursorColor: widget.style?.searchFieldCursorColor,
                 decoration: widget.style?.searchFieldInputDecoration ??

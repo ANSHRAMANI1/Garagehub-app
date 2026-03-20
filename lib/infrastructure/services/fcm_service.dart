@@ -5,8 +5,6 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 
 /// FCM Service - Handles all Firebase Cloud Messaging logic
 class FCMService {
@@ -17,9 +15,11 @@ class FCMService {
   Future<void> initialize() async {
     try {
       log("🚀 FCM Service initialization started");
-      
+
       // Set background message handler
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      FirebaseMessaging.onBackgroundMessage(
+        _firebaseMessagingBackgroundHandler,
+      );
 
       final messaging = FirebaseMessaging.instance;
 
@@ -37,8 +37,6 @@ class FCMService {
       String? token = await messaging.getToken();
       log('✅ FCM Device Token: $token');
 
-
-
       // Handle initial message (app opened from notification)
       _handleInitialMessage();
 
@@ -52,61 +50,19 @@ class FCMService {
     }
   }
 
-
-
-
-
-
   /// Create missed call notification
-  Future<void> _createMissedCallNotification(RemoteMessage message) async {
-    final callerName = message.data["caller_name"] ?? 'Unknown';
-    final conversationId = message.data["call_id"] ?? '';
-    final callType = message.data["call_type"] ?? 'audio';
-    
-    log('🔔 FOREGROUND: Creating missed call notification');
-    log('🔔 conversationId: $conversationId');
-    log('🔔 callerName: $callerName');
-    log('🔔 callType: $callType');
-    
-    final notificationTitle = callType == 'video' 
-        ? "Missed Video Call 📹"
-        : "Missed Call 📲";
-    final notificationBody = callType == 'video'
-        ? 'You missed a video call from $callerName'
-        : 'You missed a call from $callerName';
-    
-    await AwesomeNotifications().createNotification(
-      content: NotificationContent(
-        id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
-        channelKey: 'missed_call_channel',
-        title: notificationTitle,
-        body: notificationBody,
-        notificationLayout: NotificationLayout.Default,
-        category: NotificationCategory.MissedCall,
-        actionType: ActionType.Default, // ✅ Makes notification tappable
-        payload: {
-          'redirection_type': 'chat',
-          'conversationId': conversationId,
-        },
-        wakeUpScreen: true,
-      ),
-    );
-    log('✅ FOREGROUND: Missed call notification created');
-  }
-
   /// Handle initial message when app is opened from notification
   Future<void> _handleInitialMessage() async {
     final messaging = FirebaseMessaging.instance;
     RemoteMessage? initialMessage = await messaging.getInitialMessage();
-    
+
     if (initialMessage != null) {
       log('🚀 App opened from notification');
 
       final callData = extractCallData(initialMessage);
 
-      if (callData != null && callData['redirection_type'] == 'incoming_call') {
-
-      }
+      if (callData != null &&
+          callData['redirection_type'] == 'incoming_call') {}
     }
   }
 
@@ -115,11 +71,8 @@ class FCMService {
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       log('📱📱📱 FCM NOTIFICATION TAPPED 📱📱📱');
       log('📱 Message data: ${message.data}');
-
     });
   }
-
-
 
   /// Extract and decode call data from FCM message
   Map<String, dynamic>? extractCallData(RemoteMessage message) {
@@ -213,7 +166,9 @@ class FCMService {
 
       log("🔗 Deep link: $deepLinkUrl");
 
-      final notificationId = DateTime.now().millisecondsSinceEpoch.remainder(100000);
+      final notificationId = DateTime.now().millisecondsSinceEpoch.remainder(
+        100000,
+      );
 
       await AwesomeNotifications().createNotification(
         content: NotificationContent(
@@ -307,29 +262,26 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   );
 
   // Initialize AwesomeNotifications for background handler
-  await AwesomeNotifications().initialize(
-    null,
-    [
-      NotificationChannel(
-        channelKey: 'call_channel',
-        channelName: 'Call Notifications',
-        channelDescription: 'Notification channel for calls',
-        importance: NotificationImportance.Max,
-        defaultColor: Color(0xFF9D50DD),
-        ledColor: Colors.white,
-        playSound: false,
-        enableVibration: false,
-      ),
-      NotificationChannel(
-        channelKey: 'missed_call_channel',
-        channelName: 'Missed Call Notifications',
-        channelDescription: 'Notification channel for missed calls',
-        importance: NotificationImportance.High,
-        defaultColor: Color(0xFFFF0000),
-        ledColor: Colors.white,
-      ),
-    ],
-  );
+  await AwesomeNotifications().initialize(null, [
+    NotificationChannel(
+      channelKey: 'call_channel',
+      channelName: 'Call Notifications',
+      channelDescription: 'Notification channel for calls',
+      importance: NotificationImportance.Max,
+      defaultColor: Color(0xFF9D50DD),
+      ledColor: Colors.white,
+      playSound: false,
+      enableVibration: false,
+    ),
+    NotificationChannel(
+      channelKey: 'missed_call_channel',
+      channelName: 'Missed Call Notifications',
+      channelDescription: 'Notification channel for missed calls',
+      importance: NotificationImportance.High,
+      defaultColor: Color(0xFFFF0000),
+      ledColor: Colors.white,
+    ),
+  ]);
 
   log("📨 BACKGROUND MESSAGE");
   log("📨 Data: ${message.data}");
@@ -340,15 +292,15 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     await FCMService.instance.showIncomingCallNotification(callData);
   } else if (callData != null && callData['redirection_type'] == 'call_ended') {
     log('📴 BACKGROUND: Call ended notification received $callData');
-    
+
     // Dismiss all incoming call notifications
     await AwesomeNotifications().dismissAllNotifications();
-    
+
     // Extract caller info from FCM data
     String callerName = message.data["caller_name"] ?? 'Unknown';
     String conversationId = message.data["call_id"] ?? '';
     String callType = message.data["call_type"] ?? 'audio';
-    
+
     log('🔍 BACKGROUND: Creating missed call notification');
     log('🔍 conversationId: $conversationId');
     log('🔍 callerName: $callerName');
@@ -359,13 +311,13 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     // a visible notification here. We use AwesomeNotifications which will trigger
     // the notification service handler when tapped.
     try {
-      final notificationTitle = callType == 'video' 
+      final notificationTitle = callType == 'video'
           ? "Missed Video Call 📹"
           : "Missed Call 📲";
       final notificationBody = callType == 'video'
           ? 'You missed a video call from $callerName'
           : 'You missed a call from $callerName';
-      
+
       await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
@@ -382,17 +334,18 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
           wakeUpScreen: true,
         ),
       );
-      log('✅ BACKGROUND: Missed call notification created and will trigger NotificationService when tapped');
+      log(
+        '✅ BACKGROUND: Missed call notification created and will trigger NotificationService when tapped',
+      );
     } catch (e) {
       log('❌ BACKGROUND: Failed to create notification: $e');
     }
-  } else if (callData != null && callData['redirection_type'] == 'call_reject') {
+  } else if (callData != null &&
+      callData['redirection_type'] == 'call_reject') {
     log('❌ BACKGROUND: Call rejection received');
     log('❌ Call data: $callData');
-    
+
     // Dismiss all incoming call notifications
     await AwesomeNotifications().dismissAllNotifications();
-    
-
   }
 }

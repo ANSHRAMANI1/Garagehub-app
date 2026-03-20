@@ -25,7 +25,7 @@ class SquareSmallButton extends StatelessWidget {
        width: dimension,
        height: dimension,
        child: Padding(
-         padding: EdgeInsets.all(paddingDimension),
+         padding: EdgeInsets.symmetric(horizontal: paddingDimension, vertical: paddingDimension),
          child: Center(
            child: SvgPicture.asset(imagePath, colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),),
          ),
