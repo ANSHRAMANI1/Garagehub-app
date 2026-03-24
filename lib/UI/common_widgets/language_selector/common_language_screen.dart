@@ -3,9 +3,9 @@ import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
 import 'package:garage_hub/UI/common_widgets/language_selector/common_language_header.dart';
 import 'package:garage_hub/UI/common_widgets/language_selector/common_language_list_panel.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
-import 'package:garage_hub/UI/screens/language_selection_section/language_option.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
+import 'package:garage_hub/infrastructure/models/language_option.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
 
 class CommonLanguageScreen extends StatelessWidget {

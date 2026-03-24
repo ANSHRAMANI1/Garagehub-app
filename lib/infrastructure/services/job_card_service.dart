@@ -1,9 +1,13 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:garage_hub/infrastructure/models/job_card_creation_model.dart';
+import 'package:garage_hub/infrastructure/models/job_card_details_model.dart';
+import 'package:garage_hub/infrastructure/models/job_card_status.dart';
 import 'package:garage_hub/infrastructure/services/cloudinary_client.dart';
+import 'package:image_picker/image_picker.dart';
 
 class JobCardService {
   JobCardService({
@@ -19,7 +23,7 @@ class JobCardService {
   final CloudinaryClient _cloudinaryClient;
 
   static const String _collection = 'job_cards';
-  static const String _defaultStatus = 'pending';
+  static const String _defaultStatus = 'job_card_created';
 
   Stream<List<JobCardCreationModel>> watchJobCards() {
     return _firestore
@@ -59,12 +63,23 @@ class JobCardService {
   Future<String> createJobCard(
     JobCardCreationModel model, {
     File? workImageFile,
+    Uint8List? workImageBytes,
+    String? workImageFileName,
   }) async {
     final DocumentReference<Map<String, dynamic>> docRef =
         _firestore.collection(_collection).doc();
 
     String imageUrl = model.workRequestedImageUrl;
-    if (workImageFile != null) {
+    if (workImageBytes != null && workImageFileName != null) {
+      final CloudinaryUploadResult upload =
+          await _cloudinaryClient.uploadImageBytes(
+        workImageBytes,
+        fileName: workImageFileName,
+        folderPath: 'job_cards',
+        publicId: docRef.id,
+      );
+      imageUrl = upload.secureUrl;
+    } else if (workImageFile != null) {
       final CloudinaryUploadResult upload =
           await _cloudinaryClient.uploadImage(
         workImageFile,
@@ -89,6 +104,62 @@ class JobCardService {
 
     await docRef.set(data);
     return docRef.id;
+  }
+
+  Future<void> updateJobCardStatus(
+    String documentId,
+    JobCardStatus status,
+  ) async {
+    await _firestore.collection(_collection).doc(documentId).update(
+      <String, dynamic>{'status': status.value},
+    );
+  }
+
+  Future<void> updateJobCardNotes(
+    String documentId,
+    List<JobCardNote> notes,
+  ) async {
+    await _firestore.collection(_collection).doc(documentId).update(
+      <String, dynamic>{
+        'notes': notes.map((JobCardNote note) => note.toJson()).toList(),
+      },
+    );
+  }
+
+  Future<void> addJobCardImage(
+    String documentId,
+    XFile image,
+  ) async {
+    final Uint8List imageBytes = await image.readAsBytes();
+    final CloudinaryUploadResult upload = await _cloudinaryClient
+        .uploadImageBytes(
+      imageBytes,
+      fileName: image.name.isNotEmpty ? image.name : 'job_card_image.jpg',
+      folderPath: 'job_cards',
+      publicId: '${documentId}_${DateTime.now().millisecondsSinceEpoch}',
+    );
+
+    final DocumentSnapshot<Map<String, dynamic>> snapshot =
+        await _firestore.collection(_collection).doc(documentId).get();
+    if (!snapshot.exists || snapshot.data() == null) {
+      throw StateError('Job card not found.');
+    }
+
+    final JobCardCreationModel model = JobCardCreationModel.fromJson(
+      snapshot.data()!,
+      id: snapshot.id,
+    );
+    final List<JobCardNote> notes = List<JobCardNote>.from(model.notes)
+      ..insert(
+        0,
+        JobCardNote(
+          note: '',
+          imagePath: upload.secureUrl,
+          createdLabel: 'Just now',
+        ),
+      );
+
+    await updateJobCardNotes(documentId, notes);
   }
 
   String _buildJobCardNumber(String docId) {

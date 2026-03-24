@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/language_selector/common_language_tile.dart';
-import 'package:garage_hub/UI/screens/language_selection_section/language_option.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
+import 'package:garage_hub/infrastructure/models/language_option.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
 
 class CommonLanguageListPanel extends StatelessWidget {

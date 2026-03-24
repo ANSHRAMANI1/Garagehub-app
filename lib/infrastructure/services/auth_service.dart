@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 import 'package:garage_hub/infrastructure/commons/constants/storage_constants.dart';
+import 'package:garage_hub/infrastructure/services/customer_service.dart';
 import 'package:garage_hub/infrastructure/services/profile_service.dart';
 import 'package:garage_hub/infrastructure/services/permission_service.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -307,12 +308,30 @@ class AuthService extends GetxService {
       await _firestore.collection('users').doc(user.uid).set({
         'uid': user.uid,
         'email': user.email,
+        'emailKey': (user.email ?? '').trim().toLowerCase(),
         'role': role,
         'displayName': user.displayName ?? '',
         'photoURL': user.photoURL ?? '',
         'verified': true,
         'createdAt': FieldValue.serverTimestamp(),
       });
+      if (_normalizeRole(role) == AppConstants.customerText.toLowerCase() &&
+          (user.email ?? '').trim().isNotEmpty) {
+        await CustomerService.to.syncProfile(
+          profile: UserProfileData(
+            uid: user.uid,
+            name: user.displayName ?? '',
+            email: user.email ?? '',
+            role: role,
+            mobileNumber: '',
+            address: '',
+            dateOfBirth: '',
+            gender: '',
+            bio: '',
+            photoUrl: user.photoURL ?? '',
+          ),
+        );
+      }
       log('AuthService → Firestore document saved for user ${user.uid}');
     } catch (e) {
       log('AuthService → Error saving to Firestore: $e');

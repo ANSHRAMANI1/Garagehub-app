@@ -1216,20 +1216,23 @@ class AppConstants {
   static const String filterCompleted = "filterCompleted";
   static const String noMatchingJobCards = "noMatchingJobCards";
   static const String noJobCardsAvailable = "noJobCardsAvailable";
+  static const String noActiveJobs = "noActiveJobs";
+  static const String noCustomersAvailableText = "noCustomersAvailableText";
   static const String myVehicleAtGarage = "myVehicleAtGarage";
   static const String suggestedRepairs = "suggestedRepairs";
   static const String seeAll = "seeAll";
   static const String createJobCardText = "createJobCardText";
+  static const String addCustomerText = "addCustomerText";
   static const String addJobCardTitleText = "addJobCardTitleText";
+  static const String addCustomerTitleText = "addCustomerTitleText";
+  static const String editCustomerTitleText = "editCustomerTitleText";
   static const String stepText = "stepText";
   static const String ofText = "ofText";
   static const String saveAndContinueText = "saveAndContinueText";
   static const String customerInformationText = "customerInformationText";
   static const String vehicleInformationText = "vehicleInformationText";
-  static const String workRequestedDetailsText =
-      "workRequestedDetailsText";
-  static const String recommendedServicesText =
-      "recommendedServicesText";
+  static const String workRequestedDetailsText = "workRequestedDetailsText";
+  static const String recommendedServicesText = "recommendedServicesText";
   static const String estimatedCostText = "estimatedCostText";
   static const String assignedMechanicText = "assignedMechanicText";
   static const String partsInformationText = "partsInformationText";
@@ -1239,8 +1242,15 @@ class AppConstants {
   static const String emailHintText = "emailHintText";
   static const String mobileNumberLabelText = "mobileNumberLabelText";
   static const String mobileNumberHintText = "mobileNumberHintText";
+  static const String alternateMobileNumberLabelText =
+      "alternateMobileNumberLabelText";
+  static const String alternateMobileNumberHintText =
+      "alternateMobileNumberHintText";
   static const String addressLabelText = "addressLabelText";
   static const String addressHintText = "addressHintText";
+  static const String dateOfBirthLabelText = "dateOfBirthLabelText";
+  static const String selectDateText = "selectDateText";
+  static const String profilePhotoText = "profilePhotoText";
   static const String brandNameLabelText = "brandNameLabelText";
   static const String brandNameHintText = "brandNameHintText";
   static const String vehicleTypeLabelText = "vehicleTypeLabelText";
@@ -1249,15 +1259,11 @@ class AppConstants {
   static const String fuelTypeLabelText = "fuelTypeLabelText";
   static const String vehicleMakeLabelText = "vehicleMakeLabelText";
   static const String vehicleMakeHintText = "vehicleMakeHintText";
-  static const String yearOfManufactureLabelText =
-      "yearOfManufactureLabelText";
-  static const String yearOfManufactureHintText =
-      "yearOfManufactureHintText";
+  static const String yearOfManufactureLabelText = "yearOfManufactureLabelText";
+  static const String yearOfManufactureHintText = "yearOfManufactureHintText";
   static const String serviceTypeLabelText = "serviceTypeLabelText";
-  static const String customerComplaintLabelText =
-      "customerComplaintLabelText";
-  static const String customerComplaintHintText =
-      "customerComplaintHintText";
+  static const String customerComplaintLabelText = "customerComplaintLabelText";
+  static const String customerComplaintHintText = "customerComplaintHintText";
   static const String imageLabelText = "imageLabelText";
   static const String uploadText = "uploadText";
   static const String galleryText = "galleryText";
@@ -1265,8 +1271,7 @@ class AppConstants {
   static const String jobCardSaveFailedText = "jobCardSaveFailedText";
   static const String recommendedServiceLabelText =
       "recommendedServiceLabelText";
-  static const String recommendedServiceHintText =
-      "recommendedServiceHintText";
+  static const String recommendedServiceHintText = "recommendedServiceHintText";
   static const String recommendationReasonLabelText =
       "recommendationReasonLabelText";
   static const String recommendationReasonHintText =
@@ -1284,12 +1289,13 @@ class AppConstants {
   static const String partNameHintText = "partNameHintText";
   static const String partCodeLabelText = "partCodeLabelText";
   static const String partCodeHintText = "partCodeHintText";
-  static const String quantityRequiredLabelText =
-      "quantityRequiredLabelText";
-  static const String quantityRequiredHintText =
-      "quantityRequiredHintText";
+  static const String quantityRequiredLabelText = "quantityRequiredLabelText";
+  static const String quantityRequiredHintText = "quantityRequiredHintText";
   static const String priceLabelText = "priceLabelText";
   static const String priceHintText = "priceHintText";
+  static const String customerSavedText = "customerSavedText";
+  static const String customerEmailAlreadyExistsText =
+      "customerEmailAlreadyExistsText";
   static const String vehicleTypeSedanText = "vehicleTypeSedanText";
   static const String vehicleTypeSuvText = "vehicleTypeSuvText";
   static const String vehicleTypeHatchbackText = "vehicleTypeHatchbackText";
@@ -1341,10 +1347,22 @@ class AppConstants {
   static const String recentJobCardTitleText = "recentJobCardTitleText";
   static const String recentBillingPaymentTitleText =
       "recentBillingPaymentTitleText";
+  static const String customersTitleText = "customersTitleText";
   static const String jobCardText = "jobCardText";
   static const String inventoryText = "inventoryText";
   static const String billingText = "billingText";
+  static const String billingAndPaymentTitleText = "billingAndPaymentTitleText";
+  static const String createEstimateText = "createEstimateText";
+  static const String estimateDetailsTitleText = "estimateDetailsTitleText";
+  static const String estimateIdLabelText = "estimateIdLabelText";
+  static const String billingSummaryText = "billingSummaryText";
+  static const String noBillingAvailableText = "noBillingAvailableText";
+  static const String downloadPreparingText = "downloadPreparingText";
   static const String earningsText = "earningsText";
+  static const String todayText = "todayText";
+  static const String yesterdayText = "yesterdayText";
+  static const String customerDetailsTitleText = "customerDetailsTitleText";
+  static const String customerIdLabelText = "customerIdLabelText";
   static const String testingStatusText = "testingStatusText";
   static const String rejectedStatusText = "rejectedStatusText";
   static const String currencySymbol = "currencySymbol";
@@ -1366,10 +1384,8 @@ class AppConstants {
   static const String waitingForApprovalText = "waitingForApprovalText";
   static const String approvedStatusText = "approvedStatusText";
   static const String declinedStatusText = "declinedStatusText";
-  static const String tireRotationBalancingTitle =
-      "tireRotationBalancingTitle";
-  static const String tireRotationBalancingDesc =
-      "tireRotationBalancingDesc";
+  static const String tireRotationBalancingTitle = "tireRotationBalancingTitle";
+  static const String tireRotationBalancingDesc = "tireRotationBalancingDesc";
   static const String completedStatusText = "completedStatusText";
   static const String declineReasonTitle = "declineReasonTitle";
   static const String declineReasonNotNeeded = "declineReasonNotNeeded";

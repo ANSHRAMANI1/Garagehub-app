@@ -1,63 +1,79 @@
+import 'package:garage_hub/UI/screens/common_screens/change_password_setting_section/change_password_setting_screen.dart' show ChangePasswordSettingScreen;
+import 'package:garage_hub/UI/screens/common_screens/forgot_password_section/forgot_password_binding.dart';
+import 'package:garage_hub/UI/screens/common_screens/forgot_password_section/forgot_password_screen.dart';
+import 'package:garage_hub/UI/screens/mechanic_screens/home_section_mechanic/home_mechanic_binding.dart';
+import 'package:garage_hub/UI/screens/mechanic_screens/home_section_mechanic/home_screen_mechanic.dart';
+import 'package:garage_hub/UI/screens/mechanic_screens/upload_image_to_job_section/upload_image_to_job_binding.dart';
+import 'package:garage_hub/UI/screens/mechanic_screens/upload_image_to_job_section/upload_image_to_job_screen.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_pop_scope.dart';
 
-import '../../../UI/screens/receptionist_section/job_card_details_receptionist_section/receptionist_job_card_details_binding.dart';
-import '../../../UI/screens/receptionist_section/job_card_details_receptionist_section/receptionist_job_card_details_screen.dart';
-import '../../../UI/screens/splash_section/splash_binding.dart';
-import '../../../UI/screens/splash_section/splash_screen.dart';
+import '../../../UI/screens/common_screens/change_password_setting_section/change_password_setting_binding.dart';
+import '../../../UI/screens/common_screens/job_card_details_section/job_card_details_binding.dart';
+import '../../../UI/screens/common_screens/job_card_details_section/job_card_details_screen.dart';
+import '../../../UI/screens/common_screens/language_selection_section/language_selection_binding.dart';
+import '../../../UI/screens/common_screens/language_selection_section/language_selection_screen.dart';
+import '../../../UI/screens/common_screens/login_section/login_binding.dart';
+import '../../../UI/screens/common_screens/login_section/login_screen.dart';
+import '../../../UI/screens/common_screens/my_profile_section/my_profile_binding.dart';
+import '../../../UI/screens/common_screens/my_profile_section/my_profile_screen.dart';
+import '../../../UI/screens/common_screens/notification_section/notification_binding.dart';
+import '../../../UI/screens/common_screens/notification_section/notification_screen.dart';
+import '../../../UI/screens/common_screens/notification_setting_section/notification_setting_binding.dart';
+import '../../../UI/screens/common_screens/notification_setting_section/notification_setting_screen.dart';
+import '../../../UI/screens/common_screens/onboarding_section/onboarding_binding.dart';
+import '../../../UI/screens/common_screens/onboarding_section/onboarding_screen.dart';
+import '../../../UI/screens/common_screens/otp_section/otp_binding.dart';
+import '../../../UI/screens/common_screens/otp_section/otp_screen.dart';
+import '../../../UI/screens/common_screens/permission_section/camera_permission_screen.dart';
+import '../../../UI/screens/common_screens/permission_section/notification_permission_screen.dart';
+import '../../../UI/screens/common_screens/permission_section/permission_binding.dart';
+import '../../../UI/screens/common_screens/permission_section/storage_permission_screen.dart';
+import '../../../UI/screens/common_screens/profile_language_section/profile_language_binding.dart';
+import '../../../UI/screens/common_screens/profile_language_section/profile_language_screen.dart';
+import '../../../UI/screens/common_screens/profile_section/profile_binding.dart';
+import '../../../UI/screens/common_screens/profile_section/profile_screen.dart';
+import '../../../UI/screens/common_screens/register_section/register_binding.dart';
+import '../../../UI/screens/common_screens/register_section/register_screen.dart';
+import '../../../UI/screens/common_screens/reset_password_section/reset_password_binding.dart';
+import '../../../UI/screens/common_screens/reset_password_section/reset_password_screen.dart';
+import '../../../UI/screens/common_screens/splash_section/splash_binding.dart';
+import '../../../UI/screens/common_screens/splash_section/splash_screen.dart';
+import '../../../UI/screens/common_screens/status_timeline_section/status_timeline_binding.dart';
+import '../../../UI/screens/common_screens/status_timeline_section/status_timeline_screen.dart';
+import '../../../UI/screens/customer_screens/home_section_customer/home_customer_binding.dart';
+import '../../../UI/screens/customer_screens/home_section_customer/home_screen_customer.dart';
+import '../../../UI/screens/customer_screens/suggested_repairs_section/suggested_repairs_binding.dart';
+import '../../../UI/screens/customer_screens/suggested_repairs_section/suggested_repairs_screen.dart';
+import '../../../UI/screens/customer_screens/vehicle_service_history_section/vehicle_service_history_binding.dart';
+import '../../../UI/screens/customer_screens/vehicle_service_history_section/vehicle_service_history_screen.dart';
+import '../../../UI/screens/receptionist_screens/create_job_card_section/create_job_card_binding.dart';
+import '../../../UI/screens/receptionist_screens/create_job_card_section/create_job_card_screen.dart';
+import '../../../UI/screens/receptionist_screens/home_section_receptionist/home_receptionist_binding.dart';
+import '../../../UI/screens/receptionist_screens/home_section_receptionist/home_receptionist_controller.dart'
+    show HomeReceptionistController, ReceptionistHomeSection;
+import '../../../UI/screens/receptionist_screens/home_section_receptionist/home_screen_receptionist.dart';
+import '../../../UI/screens/receptionist_screens/create_customer_section/create_customer_binding.dart';
+import '../../../UI/screens/receptionist_screens/create_customer_section/create_customer_screen.dart';
+import '../../../UI/screens/receptionist_screens/customer_details_section/customer_details_binding.dart';
+import '../../../UI/screens/receptionist_screens/customer_details_section/customer_details_screen.dart';
+import '../../../UI/screens/receptionist_screens/inventory_section/add_part_screen.dart';
+import '../../../UI/screens/receptionist_screens/inventory_section/part_details_screen.dart';
+import '../../../UI/screens/receptionist_screens/inventory_section/add_vendor_screen.dart';
+import '../../../UI/screens/receptionist_screens/inventory_section/vendor_details_screen.dart';
+import '../../../UI/screens/receptionist_screens/inventory_section/add_purchase_order_screen.dart';
+import '../../../UI/screens/receptionist_screens/inventory_section/purchase_order_details_screen.dart';
+import '../../../UI/screens/receptionist_screens/billing_section/billing_estimate_details_binding.dart';
+import '../../../UI/screens/receptionist_screens/billing_section/billing_estimate_details_screen.dart';
+import '../../../UI/screens/receptionist_screens/billing_section/create_billing_estimate_binding.dart';
+import '../../../UI/screens/receptionist_screens/billing_section/create_billing_estimate_screen.dart';
+import '../../../UI/screens/receptionist_screens/job_card_details_receptionist_section/receptionist_job_card_details_binding.dart';
+import '../../../UI/screens/receptionist_screens/job_card_details_receptionist_section/receptionist_job_card_details_screen.dart';
 import 'app_routes.dart';
 
-import 'package:garage_hub/UI/screens/onboarding_section/onboarding_screen.dart';
-import 'package:garage_hub/UI/screens/onboarding_section/onboarding_binding.dart';
-import 'package:garage_hub/UI/screens/language_selection_section/language_selection_screen.dart';
-import 'package:garage_hub/UI/screens/language_selection_section/language_selection_binding.dart';
-import '../../../UI/screens/register_section/register_screen.dart';
-import '../../../UI/screens/register_section/register_binding.dart';
-import '../../../UI/screens/login_section/login_screen.dart';
-import '../../../UI/screens/login_section/login_binding.dart';
-import '../../../UI/screens/forgot_password_section/forgot_password_screen.dart';
-import '../../../UI/screens/forgot_password_section/forgot_password_binding.dart';
-import '../../../UI/screens/otp_section/otp_screen.dart';
-import '../../../UI/screens/otp_section/otp_binding.dart';
-import '../../../UI/screens/reset_password_section/reset_password_screen.dart';
-import '../../../UI/screens/reset_password_section/reset_password_binding.dart';
-import '../../../UI/screens/permission_section/camera_permission_screen.dart';
-import '../../../UI/screens/permission_section/notification_permission_screen.dart';
-import '../../../UI/screens/permission_section/storage_permission_screen.dart';
-import '../../../UI/screens/permission_section/permission_binding.dart';
-import '../../../UI/screens/notification_section/notification_screen.dart';
-import '../../../UI/screens/notification_section/notification_binding.dart';
-import '../../../UI/screens/notification_setting_section/notification_setting_binding.dart';
-import '../../../UI/screens/notification_setting_section/notification_setting_screen.dart';
-import '../../../UI/screens/my_profile_section/my_profile_binding.dart';
-import '../../../UI/screens/my_profile_section/my_profile_screen.dart';
-import '../../../UI/screens/edit_profile_section/edit_profile_binding.dart';
-import '../../../UI/screens/edit_profile_section/edit_profile_screen.dart';
-import '../../../UI/screens/profile_language_section/profile_language_binding.dart';
-import '../../../UI/screens/profile_language_section/profile_language_screen.dart';
-import '../../../UI/screens/profile_section/profile_screen.dart';
-import '../../../UI/screens/profile_section/profile_binding.dart';
-import '../../../UI/screens/home_section_mechanic/home_screen_mechanic.dart';
-import '../../../UI/screens/home_section_mechanic/home_mechanic_binding.dart';
-import '../../../UI/screens/home_section_customer/home_screen_customer.dart';
-import '../../../UI/screens/home_section_customer/home_customer_binding.dart';
-import '../../../UI/screens/home_section_receptionist/home_screen_receptionist.dart';
-import '../../../UI/screens/home_section_receptionist/home_receptionist_binding.dart';
-import '../../../UI/screens/home_section_receptionist/home_receptionist_controller.dart';
-import '../../../UI/screens/vehicle_service_history_section/vehicle_service_history_screen.dart';
-import '../../../UI/screens/vehicle_service_history_section/vehicle_service_history_binding.dart';
-import '../../../UI/screens/suggested_repairs_section/suggested_repairs_screen.dart';
-import '../../../UI/screens/suggested_repairs_section/suggested_repairs_binding.dart';
-import '../../../UI/screens/job_card_details_section/job_card_details_binding.dart';
-import '../../../UI/screens/job_card_details_section/job_card_details_screen.dart';
-import '../../../UI/screens/status_timeline_section/status_timeline_binding.dart';
-import '../../../UI/screens/status_timeline_section/status_timeline_screen.dart';
-import '../../../UI/screens/upload_image_to_job_section/upload_image_to_job_binding.dart';
-import '../../../UI/screens/upload_image_to_job_section/upload_image_to_job_screen.dart';
-import '../../../UI/screens/change_password_setting_section/change_password_setting_binding.dart';
-import '../../../UI/screens/change_password_setting_section/change_password_setting_screen.dart';
-import '../../../UI/screens/create_job_card_section/create_job_card_binding.dart';
-import '../../../UI/screens/create_job_card_section/create_job_card_screen.dart';
+
+import '../../../UI/screens/common_screens/edit_profile_section/edit_profile_binding.dart';
+import '../../../UI/screens/common_screens/edit_profile_section/edit_profile_screen.dart';
 
 class AppPages {
   static String initial = RoutesConstants.splashScreen;
@@ -212,6 +228,50 @@ class AppPages {
       name: RoutesConstants.receptionistJobCardDetailsScreen,
       page: () => AppPopScope(child: const ReceptionistJobCardDetailsScreen()),
       binding: ReceptionistJobCardDetailsBinding(),
+    ),
+    GetPage(
+      name: RoutesConstants.createCustomerScreen,
+      page: () => AppPopScope(child: const CreateCustomerScreen()),
+      binding: CreateCustomerBinding(),
+    ),
+    GetPage(
+      name: RoutesConstants.customerDetailsScreen,
+      page: () => AppPopScope(child: const CustomerDetailsScreen()),
+      binding: CustomerDetailsBinding(),
+    ),
+    GetPage(
+      name: RoutesConstants.addPartScreen,
+      page: () => AppPopScope(child: const AddPartScreen()),
+    ),
+    GetPage(
+      name: RoutesConstants.partDetailsScreen,
+      page: () => AppPopScope(child: const PartDetailsScreen()),
+    ),
+    GetPage(
+      name: RoutesConstants.addVendorScreen,
+      page: () => AppPopScope(child: const AddVendorScreen()),
+    ),
+    GetPage(
+      name: RoutesConstants.vendorDetailsScreen,
+      page: () => AppPopScope(child: const VendorDetailsScreen()),
+    ),
+    GetPage(
+      name: RoutesConstants.addPurchaseOrderScreen,
+      page: () => AppPopScope(child: const AddPurchaseOrderScreen()),
+    ),
+    GetPage(
+      name: RoutesConstants.purchaseOrderDetailsScreen,
+      page: () => AppPopScope(child: const PurchaseOrderDetailsScreen()),
+    ),
+    GetPage(
+      name: RoutesConstants.createBillingEstimateScreen,
+      page: () => AppPopScope(child: const CreateBillingEstimateScreen()),
+      binding: CreateBillingEstimateBinding(),
+    ),
+    GetPage(
+      name: RoutesConstants.billingEstimateDetailsScreen,
+      page: () => AppPopScope(child: const BillingEstimateDetailsScreen()),
+      binding: BillingEstimateDetailsBinding(),
     ),
   ];
 }

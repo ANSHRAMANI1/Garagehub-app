@@ -113,4 +113,17 @@ class RoutesConstants {
   static const String createJobCardScreen = "/createJobCardScreen";
   static const String receptionistJobCardDetailsScreen =
       "/receptionistJobCardDetailsScreen";
+  static const String createCustomerScreen = "/createCustomerScreen";
+  static const String customerDetailsScreen = "/customerDetailsScreen";
+  static const String addPartScreen = "/addPartScreen";
+  static const String partDetailsScreen = "/partDetailsScreen";
+  static const String addVendorScreen = "/addVendorScreen";
+  static const String vendorDetailsScreen = "/vendorDetailsScreen";
+  static const String addPurchaseOrderScreen = "/addPurchaseOrderScreen";
+  static const String purchaseOrderDetailsScreen =
+      "/purchaseOrderDetailsScreen";
+  static const String createBillingEstimateScreen =
+      "/createBillingEstimateScreen";
+  static const String billingEstimateDetailsScreen =
+      "/billingEstimateDetailsScreen";
 }

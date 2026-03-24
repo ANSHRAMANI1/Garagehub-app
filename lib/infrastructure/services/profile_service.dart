@@ -3,6 +3,8 @@ import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
+import 'package:garage_hub/infrastructure/models/customer_record_model.dart';
+import 'package:garage_hub/infrastructure/services/customer_service.dart';
 import 'package:garage_hub/infrastructure/shared/shared_preference_service.dart';
 import 'package:garage_hub/infrastructure/commons/constants/storage_constants.dart';
 
@@ -75,48 +77,61 @@ class ProfileService extends GetxService {
     final DocumentSnapshot<Map<String, dynamic>> doc =
         await _firestore.collection('users').doc(user.uid).get();
     final Map<String, dynamic> data = doc.data() ?? <String, dynamic>{};
+    final String resolvedEmail = _stringValue(data['email']) ??
+        user.email ??
+        await SharedPreferenceService.getUserDetail ??
+        '';
+    final CustomerRecordModel? customer =
+        await CustomerService.to.getCustomerByEmail(resolvedEmail);
+    final String resolvedRole = _stringValue(data['role']) ??
+        await SharedPreferenceService.getStringValue(StorageConstants.userRole) ??
+        'Customer';
+    final bool isCustomerRole = resolvedRole.trim().toLowerCase() == 'customer';
 
     profile = UserProfileData(
       uid: user.uid,
-      name: _stringValue(data['displayName']) ??
+      name: (isCustomerRole ? _stringValue(customer?.name) : null) ??
+          _stringValue(data['displayName']) ??
           user.displayName ??
           await SharedPreferenceService.getStringValue(
             StorageConstants.userName,
           ) ??
           'User',
-      email: _stringValue(data['email']) ??
-          user.email ??
-          await SharedPreferenceService.getUserDetail ??
-          '',
-      role: _stringValue(data['role']) ??
-          await SharedPreferenceService.getStringValue(StorageConstants.userRole) ??
-          'Customer',
-      mobileNumber: _stringValue(data['mobileNumber']) ??
+      email: (customer?.email.isNotEmpty == true ? customer!.email : null) ??
+          resolvedEmail,
+      role: resolvedRole,
+      mobileNumber: (isCustomerRole ? _stringValue(customer?.mobileNumber) : null) ??
+          _stringValue(data['mobileNumber']) ??
           await SharedPreferenceService.getStringValue(
             StorageConstants.userMobileNumber,
           ) ??
           '',
-      address: _stringValue(data['address']) ??
+      address: (isCustomerRole ? _stringValue(customer?.address) : null) ??
+          _stringValue(data['address']) ??
           await SharedPreferenceService.getStringValue(
             StorageConstants.userAddress,
           ) ??
           '',
-      dateOfBirth: _stringValue(data['dateOfBirth']) ??
+      dateOfBirth: (isCustomerRole ? _stringValue(customer?.dateOfBirth) : null) ??
+          _stringValue(data['dateOfBirth']) ??
           await SharedPreferenceService.getStringValue(
             StorageConstants.userDateOfBirth,
           ) ??
           '',
-      gender: _stringValue(data['gender']) ??
+      gender: (isCustomerRole ? _stringValue(customer?.gender) : null) ??
+          _stringValue(data['gender']) ??
           await SharedPreferenceService.getStringValue(
             StorageConstants.userGender,
           ) ??
           'Male',
-      bio: _stringValue(data['bio']) ??
+      bio: (isCustomerRole ? _stringValue(customer?.bio) : null) ??
+          _stringValue(data['bio']) ??
           await SharedPreferenceService.getStringValue(
             StorageConstants.userBio,
           ) ??
           '',
-      photoUrl: _stringValue(data['photoURL']) ??
+      photoUrl: (isCustomerRole ? _stringValue(customer?.photoUrl) : null) ??
+          _stringValue(data['photoURL']) ??
           user.photoURL ??
           await SharedPreferenceService.getStringValue(
             StorageConstants.userPhoto,
@@ -125,6 +140,9 @@ class ProfileService extends GetxService {
     );
 
     await _persistProfileLocally(profile!);
+    if (isCustomerRole && profile!.email.trim().isNotEmpty) {
+      await CustomerService.to.syncProfile(profile: profile!);
+    }
     return profile!;
   }
 
@@ -138,6 +156,8 @@ class ProfileService extends GetxService {
       throw StateError('No authenticated user found.');
     }
 
+    final UserProfileData? currentProfile = profile;
+
     if (updatedProfile.email.trim() != (user.email ?? '').trim()) {
       await user.verifyBeforeUpdateEmail(updatedProfile.email.trim());
     }
@@ -146,19 +166,28 @@ class ProfileService extends GetxService {
       await user.updateDisplayName(updatedProfile.name.trim());
     }
 
-    await _firestore.collection('users').doc(user.uid).set(<String, dynamic>{
-      'uid': user.uid,
-      'email': updatedProfile.email.trim(),
-      'role': updatedProfile.role,
-      'displayName': updatedProfile.name.trim(),
-      'photoURL': updatedProfile.photoUrl,
-      'mobileNumber': updatedProfile.mobileNumber.trim(),
-      'address': updatedProfile.address.trim(),
-      'dateOfBirth': updatedProfile.dateOfBirth.trim(),
-      'gender': updatedProfile.gender.trim(),
-      'bio': updatedProfile.bio.trim(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    final bool isCustomerRole =
+        updatedProfile.role.trim().toLowerCase() == 'customer';
+
+    await _firestore.collection('users').doc(user.uid).set(
+      <String, dynamic>{
+        'uid': user.uid,
+        'email': updatedProfile.email.trim(),
+        'emailKey': updatedProfile.email.trim().toLowerCase(),
+        'role': updatedProfile.role,
+        'displayName': updatedProfile.name.trim(),
+        'photoURL': updatedProfile.photoUrl,
+        'updatedAt': FieldValue.serverTimestamp(),
+        if (!isCustomerRole) ...<String, dynamic>{
+          'mobileNumber': updatedProfile.mobileNumber.trim(),
+          'address': updatedProfile.address.trim(),
+          'dateOfBirth': updatedProfile.dateOfBirth.trim(),
+          'gender': updatedProfile.gender.trim(),
+          'bio': updatedProfile.bio.trim(),
+        },
+      },
+      SetOptions(merge: true),
+    );
 
     await user.reload();
     profile = updatedProfile.copyWith(
@@ -171,6 +200,12 @@ class ProfileService extends GetxService {
       bio: updatedProfile.bio.trim(),
     );
     await _persistProfileLocally(profile!);
+    if (isCustomerRole) {
+      await CustomerService.to.syncProfile(
+        profile: profile!,
+        previousEmail: currentProfile?.email ?? '',
+      );
+    }
   }
 
   Future<void> _persistProfileLocally(UserProfileData profile) async {

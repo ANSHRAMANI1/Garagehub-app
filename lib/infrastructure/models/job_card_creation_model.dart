@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:garage_hub/infrastructure/models/job_card_details_model.dart';
+import 'package:garage_hub/infrastructure/models/job_card_status.dart';
 
 class JobCardCreationModel {
   String id;
@@ -31,11 +33,12 @@ class JobCardCreationModel {
   String partCode;
   String quantityRequired;
   String partPrice;
+  List<JobCardNote> notes;
 
   JobCardCreationModel({
     this.id = '',
     this.jobCardNumber = '',
-    this.status = 'pending',
+    this.status = 'job_card_created',
     this.createdAt,
     this.createdBy = '',
     this.customerName = '',
@@ -63,6 +66,7 @@ class JobCardCreationModel {
     this.partCode = '',
     this.quantityRequired = '',
     this.partPrice = '',
+    this.notes = const <JobCardNote>[],
   });
 
   Map<String, dynamic> toJson() {
@@ -95,7 +99,14 @@ class JobCardCreationModel {
       'partCode': partCode,
       'quantityRequired': quantityRequired,
       'partPrice': partPrice,
+      'notes': notes.map((JobCardNote note) => note.toJson()).toList(),
     };
+  }
+
+  JobCardStatus get statusEnum => JobCardStatusX.fromValue(status);
+
+  set statusEnum(JobCardStatus value) {
+    status = value.value;
   }
 
   factory JobCardCreationModel.fromJson(
@@ -118,7 +129,7 @@ class JobCardCreationModel {
     return JobCardCreationModel(
       id: id,
       jobCardNumber: json['jobCardNumber']?.toString() ?? '',
-      status: json['status']?.toString() ?? 'pending',
+      status: json['status']?.toString() ?? JobCardStatus.jobCardCreated.value,
       createdAt: createdAt,
       createdBy: json['createdBy']?.toString() ?? '',
       customerName: json['customerName']?.toString() ?? '',
@@ -148,6 +159,14 @@ class JobCardCreationModel {
       partCode: json['partCode']?.toString() ?? '',
       quantityRequired: json['quantityRequired']?.toString() ?? '',
       partPrice: json['partPrice']?.toString() ?? '',
+      notes: ((json['notes'] as List<dynamic>?) ?? const <dynamic>[])
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (Map<dynamic, dynamic> note) => JobCardNote.fromJson(
+              Map<String, dynamic>.from(note),
+            ),
+          )
+          .toList(),
     );
   }
 }
