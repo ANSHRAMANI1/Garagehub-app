@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 import 'package:garage_hub/infrastructure/models/inventory_record_models.dart';
@@ -26,6 +27,9 @@ class InventoryManagerHomeController extends GetxController {
   StreamSubscription<List<VendorRecordModel>>? _vendorsSubscription;
   InventoryManagerSidebarItem selectedSidebarItem =
       InventoryManagerSidebarItem.home;
+  final TextEditingController searchController = TextEditingController();
+  String searchQuery = '';
+  bool isSearchVisible = false;
 
   final List<InventoryOverviewItem> inventoryAlerts = <InventoryOverviewItem>[];
 
@@ -37,6 +41,43 @@ class InventoryManagerHomeController extends GetxController {
   int get outOfStockCount => inventoryAlerts
       .where((InventoryOverviewItem item) => item.units == 0)
       .length;
+
+  List<InventoryOverviewItem> get filteredInventoryAlerts {
+    if (searchQuery.trim().isEmpty) {
+      return inventoryAlerts;
+    }
+    final String query = searchQuery.trim().toLowerCase();
+    return inventoryAlerts.where((InventoryOverviewItem item) {
+      return item.title.toLowerCase().contains(query) ||
+          item.statusLabel.toLowerCase().contains(query);
+    }).toList();
+  }
+
+  List<JobBasedInventoryItem> get filteredJobBasedInventory {
+    if (searchQuery.trim().isEmpty) {
+      return jobBasedInventory;
+    }
+    final String query = searchQuery.trim().toLowerCase();
+    return jobBasedInventory.where((JobBasedInventoryItem item) {
+      return item.jobCardNumber.toLowerCase().contains(query) ||
+          item.partNumber.toLowerCase().contains(query) ||
+          item.partName.toLowerCase().contains(query) ||
+          item.priorityLabel.toLowerCase().contains(query);
+    }).toList();
+  }
+
+  List<VendorItem> get filteredVendors {
+    if (searchQuery.trim().isEmpty) {
+      return vendors;
+    }
+    final String query = searchQuery.trim().toLowerCase();
+    return vendors.where((VendorItem item) {
+      return item.vendorName.toLowerCase().contains(query) ||
+          item.brandLabel.toLowerCase().contains(query) ||
+          item.category.toLowerCase().contains(query) ||
+          item.statusLabel.toLowerCase().contains(query);
+    }).toList();
+  }
 
   @override
   void onInit() {
@@ -53,7 +94,25 @@ class InventoryManagerHomeController extends GetxController {
     _jobCardSubscription?.cancel();
     _partsSubscription?.cancel();
     _vendorsSubscription?.cancel();
+    searchController.dispose();
     super.onClose();
+  }
+
+  void showSearch() {
+    isSearchVisible = true;
+    update();
+  }
+
+  void hideSearch() {
+    isSearchVisible = false;
+    searchQuery = '';
+    searchController.clear();
+    update();
+  }
+
+  void onSearchChanged(String value) {
+    searchQuery = value;
+    update();
   }
 
   Future<void> _loadProfile() async {

@@ -81,7 +81,7 @@ class InventoryManagerJobInventoryCard extends StatelessWidget {
                     Row(
                       children: <Widget>[
                         const Icon(
-                          Icons.subdirectory_arrow_left_rounded,
+                          Icons.subdirectory_arrow_right_rounded,
                           size: 16,
                           color: ColorConstants.greyBB,
                         ),

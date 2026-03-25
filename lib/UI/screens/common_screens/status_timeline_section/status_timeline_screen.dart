@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/screens/common_screens/status_timeline_section/status_timeline_controller.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/models/job_card_details_model.dart';
@@ -17,27 +17,9 @@ class StatusTimelineScreen extends GetView<StatusTimelineController> {
       builder: (StatusTimelineController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: Colors.transparent,
-            elevation: 6,
-            shadowColor: Colors.black.withValues(alpha: 0.12),
-            scrolledUnderElevation: 6,
-            leadingWidth: w * 0.12,
-            leading: Padding(
-              padding: EdgeInsets.only(left: w * 0.035),
-              child: CommonBackButton(onTap: Get.back),
-            ),
-            titleSpacing: 0,
-            title: const Text(
-              'Status Timeline',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.black,
-                fontFamily: FontConstant.archivoMedium,
-              ),
-            ),
+          appBar: CommonAppBar(
+            title: 'Status Timeline',
+            onBack: Get.back,
           ),
           body: ListView.builder(
             padding: EdgeInsets.fromLTRB(

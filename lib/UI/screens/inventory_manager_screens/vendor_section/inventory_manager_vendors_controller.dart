@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/home_inventory_manager_controller.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
@@ -17,6 +18,9 @@ class InventoryManagerVendorsController extends GetxController {
 
   InventoryManagerSidebarItem selectedSidebarItem =
       InventoryManagerSidebarItem.vendor;
+  final TextEditingController searchController = TextEditingController();
+  String searchQuery = '';
+  bool isSearchVisible = false;
 
   final List<InventoryManagerVendorRecord> vendors =
       <InventoryManagerVendorRecord>[];
@@ -32,7 +36,25 @@ class InventoryManagerVendorsController extends GetxController {
   @override
   void onClose() {
     _vendorsSubscription?.cancel();
+    searchController.dispose();
     super.onClose();
+  }
+
+  List<InventoryManagerVendorRecord> get filteredVendors {
+    if (searchQuery.trim().isEmpty) {
+      return vendors;
+    }
+    final String query = searchQuery.trim().toLowerCase();
+    return vendors.where((InventoryManagerVendorRecord vendor) {
+      return vendor.vendorId.toLowerCase().contains(query) ||
+          vendor.vendorName.toLowerCase().contains(query) ||
+          vendor.contactPersonName.toLowerCase().contains(query) ||
+          vendor.email.toLowerCase().contains(query) ||
+          vendor.statusLabel.toLowerCase().contains(query) ||
+          vendor.categories.any(
+            (String category) => category.toLowerCase().contains(query),
+          );
+    }).toList();
   }
 
   Future<void> _loadProfile() async {
@@ -83,6 +105,23 @@ class InventoryManagerVendorsController extends GetxController {
 
   void onOpenNotifications() {
     Get.toNamed(RoutesConstants.notificationsScreen);
+  }
+
+  void showSearch() {
+    isSearchVisible = true;
+    update();
+  }
+
+  void hideSearch() {
+    isSearchVisible = false;
+    searchQuery = '';
+    searchController.clear();
+    update();
+  }
+
+  void onSearchChanged(String value) {
+    searchQuery = value;
+    update();
   }
 
   void onSidebarItemTap(InventoryManagerSidebarItem item) {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/UI/screens/receptionist_screens/home_section_receptionist/home_receptionist_controller.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -355,34 +355,15 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ColorConstants.sectionBgGrey,
-      appBar: AppBar(
-        backgroundColor: ColorConstants.backgroundColor,
-        surfaceTintColor: ColorConstants.transparent,
-        elevation: 3,
-        shadowColor: ColorConstants.blackWithAlpha15,
-        scrolledUnderElevation: 3,
-        leadingWidth: screenWidth * 0.12,
-        leading: Padding(
-          padding: EdgeInsets.only(left: screenWidth * 0.035),
-          child: CommonBackButton(onTap: Get.back),
-        ),
-        titleSpacing: 0,
-        title: Text(
-          isEditMode ? 'Edit purchase order' : 'Add purchase order',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: ColorConstants.black,
-            fontFamily: FontConstant.archivoBold,
+      appBar: CommonAppBar(
+        title: isEditMode ? 'Edit purchase order' : 'Add purchase order',
+        onBack: Get.back,
+        actionItems: <CommonAppBarAction>[
+          CommonAppBarAction(icon: Icons.search_outlined, onTap: () {}),
+          CommonAppBarAction(
+            icon: Icons.home_outlined,
+            onTap: () => Get.offAllNamed(RoutesConstants.homeReceptionistScreen),
           ),
-        ),
-        actions: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.search_outlined)),
-          IconButton(
-            onPressed: () => Get.offAllNamed(RoutesConstants.homeReceptionistScreen),
-            icon: const Icon(Icons.home_outlined),
-          ),
-          SizedBox(width: screenWidth * 0.01),
         ],
       ),
       body: Column(

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/home_inventory_manager_controller.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
@@ -18,6 +19,9 @@ class InventoryManagerPartsController extends GetxController {
 
   InventoryManagerSidebarItem selectedSidebarItem =
       InventoryManagerSidebarItem.parts;
+  final TextEditingController searchController = TextEditingController();
+  String searchQuery = '';
+  bool isSearchVisible = false;
 
   final List<InventoryManagerPartRecord> parts =
       <InventoryManagerPartRecord>[];
@@ -36,7 +40,22 @@ class InventoryManagerPartsController extends GetxController {
   void onClose() {
     _partsSubscription?.cancel();
     _vendorsSubscription?.cancel();
+    searchController.dispose();
     super.onClose();
+  }
+
+  List<InventoryManagerPartRecord> get filteredParts {
+    if (searchQuery.trim().isEmpty) {
+      return parts;
+    }
+    final String query = searchQuery.trim().toLowerCase();
+    return parts.where((InventoryManagerPartRecord part) {
+      return part.title.toLowerCase().contains(query) ||
+          part.partCode.toLowerCase().contains(query) ||
+          part.category.toLowerCase().contains(query) ||
+          part.vendor.toLowerCase().contains(query) ||
+          part.statusLabel.toLowerCase().contains(query);
+    }).toList();
   }
 
   Future<void> _loadProfile() async {
@@ -117,6 +136,23 @@ class InventoryManagerPartsController extends GetxController {
 
   void onOpenNotifications() {
     Get.toNamed(RoutesConstants.notificationsScreen);
+  }
+
+  void showSearch() {
+    isSearchVisible = true;
+    update();
+  }
+
+  void hideSearch() {
+    isSearchVisible = false;
+    searchQuery = '';
+    searchController.clear();
+    update();
+  }
+
+  void onSearchChanged(String value) {
+    searchQuery = value;
+    update();
   }
 
   void onSidebarItemTap(InventoryManagerSidebarItem item) {

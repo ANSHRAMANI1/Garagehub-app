@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/common_dialog.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
@@ -66,26 +66,9 @@ class _InventoryManagerAddVendorScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ColorConstants.backgroundColor,
-      appBar: AppBar(
-        backgroundColor: ColorConstants.backgroundColor,
-        surfaceTintColor: ColorConstants.transparent,
-        elevation: 3,
-        shadowColor: ColorConstants.blackWithAlpha08,
-        leadingWidth: screenWidth * 0.14,
-        leading: Padding(
-          padding: EdgeInsets.only(left: screenWidth * 0.04),
-          child: CommonBackButton(onTap: () => Get.back()),
-        ),
-        titleSpacing: 0,
-        title: Text(
-          'Add vendor',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-            color: ColorConstants.black,
-            fontFamily: FontConstant.archivoBold,
-          ),
-        ),
+      appBar: CommonAppBar(
+        title: 'Add vendor',
+        onBack: () => Get.back(),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -212,7 +195,7 @@ class _InventoryManagerAddVendorScreenState
               onPressed: _saveVendor,
               text: 'Save',
               borderRadius: 12,
-              backgroundColor: ColorConstants.black,
+              backgroundColor: ColorConstants.primaryBtnColor,
             ),
           ],
         ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/widgets/inventory_manager_header_action.dart';
+import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
+import 'package:garage_hub/UI/common_widgets/common_icon_button.dart';
 import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/widgets/inventory_manager_inventory_card.dart';
 import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/widgets/inventory_manager_job_inventory_card.dart';
 import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/widgets/inventory_manager_section_header.dart';
@@ -22,9 +24,59 @@ class HomeInventoryManagerScreen extends GetView<InventoryManagerHomeController>
       builder: (InventoryManagerHomeController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-          appBar: PreferredSize(
-            preferredSize: Size.fromHeight(screenHeight * 0.085),
-            child: _buildAppBar(controller),
+          appBar: CommonAppBar(
+            title: 'Home',
+            bottomHeight: screenHeight * 0.09,
+            bottomChild: controller.isSearchVisible
+                ? AppTextField(
+                    controller: controller.searchController,
+                    hintText: 'Search inventory, jobs, vendors',
+                    onChanged: controller.onSearchChanged,
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.search,
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      color: ColorConstants.greyBB,
+                      size: screenHeight * 0.024,
+                    ),
+                    suffixIcon: controller.searchQuery.isEmpty
+                        ? null
+                        : IconButton(
+                            onPressed: controller.hideSearch,
+                            icon: Icon(
+                              Icons.close_rounded,
+                              color: ColorConstants.greyBB,
+                              size: screenHeight * 0.024,
+                            ),
+                          ),
+                    height: screenHeight * 0.06,
+                  )
+                : null,
+            leadingChild: CommonIconButton(
+              onTap: () => _showSidebar(controller),
+              icon: Icons.menu_rounded,
+            ),
+            actionItems: <CommonAppBarAction>[
+              CommonAppBarAction(
+                icon: controller.isSearchVisible
+                    ? Icons.close_rounded
+                    : Icons.search_rounded,
+                onTap: controller.isSearchVisible
+                    ? controller.hideSearch
+                    : controller.showSearch,
+              ),
+              CommonAppBarAction(
+                icon: Icons.notifications_none_rounded,
+                onTap: controller.onOpenNotifications,
+              ),
+              CommonAppBarAction(
+                child: _buildProfileAvatar(controller),
+                onTap: controller.onOpenProfile,
+                size: screenWidth * 0.1,
+                backgroundColor: Colors.transparent,
+                borderColor: Colors.transparent,
+              ),
+            ],
           ),
           body: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -35,7 +87,10 @@ class HomeInventoryManagerScreen extends GetView<InventoryManagerHomeController>
               screenHeight * 0.03,
             ),
             children: <Widget>[
-              const InventoryManagerSectionHeader(title: 'Inventory'),
+              InventoryManagerSectionHeader(
+                title: 'Inventory',
+                onSeeAllTap: controller.onOpenParts,
+              ),
               SizedBox(height: screenHeight * 0.012),
               _buildStockAlert(controller),
               SizedBox(height: screenHeight * 0.02),
@@ -43,11 +98,11 @@ class HomeInventoryManagerScreen extends GetView<InventoryManagerHomeController>
                 height: screenHeight * 0.19,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  itemCount: controller.inventoryAlerts.length,
+                  itemCount: controller.filteredInventoryAlerts.length,
                   separatorBuilder: (_, __) =>
                       SizedBox(width: screenWidth * 0.03),
                   itemBuilder: (_, int index) => InventoryManagerInventoryCard(
-                    item: controller.inventoryAlerts[index],
+                    item: controller.filteredInventoryAlerts[index],
                   ),
                 ),
               ),
@@ -59,7 +114,7 @@ class HomeInventoryManagerScreen extends GetView<InventoryManagerHomeController>
                 onSeeAllTap: controller.onOpenJobBaseInventory,
               ),
               SizedBox(height: screenHeight * 0.016),
-              ...controller.jobBasedInventory.map(
+              ...controller.filteredJobBasedInventory.map(
                 (JobBasedInventoryItem item) => GestureDetector(
                   onTap: () => controller.onOpenJobCardDetails(item),
                   child: InventoryManagerJobInventoryCard(item: item),
@@ -68,17 +123,20 @@ class HomeInventoryManagerScreen extends GetView<InventoryManagerHomeController>
               SizedBox(height: screenHeight * 0.012),
               Divider(color: ColorConstants.greyE8, height: 1),
               SizedBox(height: screenHeight * 0.026),
-              const InventoryManagerSectionHeader(title: 'Vendor'),
+              InventoryManagerSectionHeader(
+                title: 'Vendor',
+                onSeeAllTap: controller.onOpenVendors,
+              ),
               SizedBox(height: screenHeight * 0.016),
               SizedBox(
                 height: screenHeight * 0.165,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  itemCount: controller.vendors.length,
+                  itemCount: controller.filteredVendors.length,
                   separatorBuilder: (_, __) =>
                       SizedBox(width: screenWidth * 0.03),
                   itemBuilder: (_, int index) =>
-                      InventoryManagerVendorCard(item: controller.vendors[index]),
+                      InventoryManagerVendorCard(item: controller.filteredVendors[index]),
                 ),
               ),
             ],
@@ -88,83 +146,25 @@ class HomeInventoryManagerScreen extends GetView<InventoryManagerHomeController>
     );
   }
 
-  Widget _buildAppBar(InventoryManagerHomeController controller) {
+  Widget _buildProfileAvatar(InventoryManagerHomeController controller) {
     return Container(
+      width: screenWidth * 0.1,
+      height: screenWidth * 0.1,
       decoration: BoxDecoration(
-        color: ColorConstants.white,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: ColorConstants.blackWithAlpha06,
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        shape: BoxShape.circle,
+        color: ColorConstants.greyE8,
+        border: Border.all(color: ColorConstants.greyE0),
       ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            screenWidth * 0.05,
-            screenHeight * 0.012,
-            screenWidth * 0.05,
-            screenHeight * 0.01,
-          ),
-          child: Row(
-            children: <Widget>[
-              InventoryManagerHeaderAction(
-                icon: Icons.menu_rounded,
-                filled: true,
-                onTap: () => _showSidebar(controller),
+      child: controller.profileImageUrl.isNotEmpty
+          ? ClipOval(
+              child: Image.network(
+                controller.profileImageUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    _buildProfileFallback(controller.userName),
               ),
-              SizedBox(width: screenWidth * 0.03),
-              Text(
-                'Home',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: ColorConstants.black,
-                  fontFamily: FontConstant.archivoBold,
-                ),
-              ),
-              const Spacer(),
-              const InventoryManagerHeaderAction(
-                icon: Icons.search_rounded,
-                filled: true,
-              ),
-              SizedBox(width: screenWidth * 0.024),
-              InventoryManagerHeaderAction(
-                icon: Icons.notifications_none_rounded,
-                filled: true,
-                hasIndicator: true,
-                onTap: controller.onOpenNotifications,
-              ),
-              SizedBox(width: screenWidth * 0.024),
-              GestureDetector(
-                onTap: controller.onOpenProfile,
-                child: Container(
-                  width: screenWidth * 0.1,
-                  height: screenWidth * 0.1,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: ColorConstants.greyE8,
-                    border: Border.all(color: ColorConstants.greyE0),
-                  ),
-                  child: controller.profileImageUrl.isNotEmpty
-                      ? ClipOval(
-                          child: Image.network(
-                            controller.profileImageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                _buildProfileFallback(controller.userName),
-                          ),
-                        )
-                      : _buildProfileFallback(controller.userName),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+            )
+          : _buildProfileFallback(controller.userName),
     );
   }
 

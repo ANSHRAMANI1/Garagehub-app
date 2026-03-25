@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
@@ -20,27 +20,9 @@ class EditProfileScreen extends GetView<EditProfileController> {
       builder: (EditProfileController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: Colors.transparent,
-            elevation: 2,
-            shadowColor: ColorConstants.blackWithAlpha08,
-            scrolledUnderElevation: 2,
-            leadingWidth: screenWidth * 0.14,
-            leading: Padding(
-              padding: EdgeInsets.only(left: screenWidth * 0.04),
-              child: CommonBackButton(onTap: Get.back),
-            ),
-            titleSpacing: 0,
-            title: Text(
-              controller.screenTitle,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                color: Colors.black,
-                fontFamily: FontConstant.archivoBold,
-              ),
-            ),
+          appBar: CommonAppBar(
+            title: controller.screenTitle,
+            onBack: Get.back,
           ),
           body: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(

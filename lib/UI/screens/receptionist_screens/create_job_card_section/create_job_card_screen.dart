@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/common_dialog.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -16,7 +16,6 @@ import 'create_job_card_controller.dart';
 class CreateJobCardScreen extends GetView<CreateJobCardController> {
   const CreateJobCardScreen({super.key});
 
-  double get _appBarTitleSize => 18;
   double get _stepTitleSize => 17;
   double get _stepMetaSize => 14;
   double get _nextStepSize => 13.5;
@@ -38,45 +37,18 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
       builder: (CreateJobCardController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.sectionBgGrey,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: ColorConstants.transparent,
-            elevation: 3,
-            shadowColor: ColorConstants.blackWithAlpha15,
-            scrolledUnderElevation: 3,
-            leadingWidth: screenWidth * 0.12,
-            leading: Padding(
-              padding: EdgeInsets.only(left: screenWidth * 0.035),
-              child: CommonBackButton(onTap: controller.onBackTap),
-            ),
-            titleSpacing: 0,
-            title: Text(
-              AppConstants.addJobCardTitleText.tr,
-              style: TextStyle(
-                fontSize: _appBarTitleSize,
-                fontWeight: FontWeight.w600,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoBold,
+          appBar: CommonAppBar(
+            title: AppConstants.addJobCardTitleText.tr,
+            onBack: controller.onBackTap,
+            actionItems: <CommonAppBarAction>[
+              CommonAppBarAction(
+                icon: Icons.search_outlined,
+                onTap: controller.onSearchTap,
               ),
-            ),
-            actions: [
-              IconButton(
-                onPressed: controller.onSearchTap,
-                icon: Icon(
-                  Icons.search_outlined,
-                  color: ColorConstants.black,
-                  size: screenHeight * 0.026,
-                ),
+              CommonAppBarAction(
+                icon: Icons.home_outlined,
+                onTap: controller.onHomeTap,
               ),
-              IconButton(
-                onPressed: controller.onHomeTap,
-                icon: Icon(
-                  Icons.home_outlined,
-                  color: ColorConstants.black,
-                  size: screenHeight * 0.026,
-                ),
-              ),
-              SizedBox(width: screenWidth * 0.01),
             ],
           ),
           body: Column(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
@@ -30,45 +30,12 @@ class CreateBillingEstimateScreen
       builder: (CreateBillingEstimateController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.sectionBgGrey,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: ColorConstants.transparent,
-            elevation: 3,
-            shadowColor: ColorConstants.blackWithAlpha15,
-            scrolledUnderElevation: 3,
-            leadingWidth: screenWidth * 0.12,
-            leading: Padding(
-              padding: EdgeInsets.only(left: screenWidth * 0.035),
-              child: CommonBackButton(onTap: controller.onBackTap),
-            ),
-            titleSpacing: 0,
-            title: Text(
-              AppConstants.createEstimateText.tr,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoBold,
-              ),
-            ),
-            actions: [
-              IconButton(
-                onPressed: controller.onSearchTap,
-                icon: Icon(
-                  Icons.search_outlined,
-                  color: ColorConstants.black,
-                  size: screenHeight * 0.026,
-                ),
-              ),
-              IconButton(
-                onPressed: controller.onHomeTap,
-                icon: Icon(
-                  Icons.home_outlined,
-                  color: ColorConstants.black,
-                  size: screenHeight * 0.026,
-                ),
-              ),
-              SizedBox(width: screenWidth * 0.01),
+          appBar: CommonAppBar(
+            title: AppConstants.createEstimateText.tr,
+            onBack: controller.onBackTap,
+            actionItems: <CommonAppBarAction>[
+              CommonAppBarAction(icon: Icons.search_outlined, onTap: controller.onSearchTap),
+              CommonAppBarAction(icon: Icons.home_outlined, onTap: controller.onHomeTap),
             ],
           ),
           body: Column(

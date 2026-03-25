@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/home_inventory_manager_controller.dart';
@@ -23,6 +24,9 @@ class InventoryManagerJobBaseInventoryController extends GetxController {
   String profileImageUrl = '';
   InventoryManagerSidebarItem selectedSidebarItem =
       InventoryManagerSidebarItem.jobBaseInventory;
+  final TextEditingController searchController = TextEditingController();
+  String searchQuery = '';
+  bool isSearchVisible = false;
   final List<JobBasedInventoryItem> requestedJobCards =
       <JobBasedInventoryItem>[];
 
@@ -36,7 +40,21 @@ class InventoryManagerJobBaseInventoryController extends GetxController {
   @override
   void onClose() {
     _jobCardSubscription?.cancel();
+    searchController.dispose();
     super.onClose();
+  }
+
+  List<JobBasedInventoryItem> get filteredRequestedJobCards {
+    if (searchQuery.trim().isEmpty) {
+      return requestedJobCards;
+    }
+    final String query = searchQuery.trim().toLowerCase();
+    return requestedJobCards.where((JobBasedInventoryItem item) {
+      return item.jobCardNumber.toLowerCase().contains(query) ||
+          item.partNumber.toLowerCase().contains(query) ||
+          item.partName.toLowerCase().contains(query) ||
+          item.priorityLabel.toLowerCase().contains(query);
+    }).toList();
   }
 
   Future<void> _loadProfile() async {
@@ -67,6 +85,23 @@ class InventoryManagerJobBaseInventoryController extends GetxController {
         );
       update();
     });
+  }
+
+  void showSearch() {
+    isSearchVisible = true;
+    update();
+  }
+
+  void hideSearch() {
+    isSearchVisible = false;
+    searchQuery = '';
+    searchController.clear();
+    update();
+  }
+
+  void onSearchChanged(String value) {
+    searchQuery = value;
+    update();
   }
 
   JobBasedInventoryItem _mapJobCardItem(JobCardCreationModel model) {

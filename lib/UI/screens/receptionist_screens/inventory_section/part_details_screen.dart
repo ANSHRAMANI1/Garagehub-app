@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/outlined_action_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
@@ -21,34 +21,18 @@ class PartDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: ColorConstants.sectionBgGrey,
-      appBar: AppBar(
-        backgroundColor: ColorConstants.backgroundColor,
-        surfaceTintColor: ColorConstants.transparent,
-        elevation: 3,
-        shadowColor: ColorConstants.blackWithAlpha15,
-        scrolledUnderElevation: 3,
-        leadingWidth: screenWidth * 0.12,
-        leading: Padding(
-          padding: EdgeInsets.only(left: screenWidth * 0.035),
-          child: CommonBackButton(onTap: Get.back),
-        ),
-        titleSpacing: 0,
-        title: Text(
-          'Part details',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: ColorConstants.black,
-            fontFamily: FontConstant.archivoBold,
+      appBar: CommonAppBar(
+        title: 'Part details',
+        onBack: Get.back,
+        actionItems: <CommonAppBarAction>[
+          CommonAppBarAction(
+            icon: Icons.search_outlined,
+            onTap: () {},
           ),
-        ),
-        actions: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.search_outlined)),
-          IconButton(
-            onPressed: () => Get.offAllNamed(RoutesConstants.homeReceptionistScreen),
-            icon: const Icon(Icons.home_outlined),
+          CommonAppBarAction(
+            icon: Icons.home_outlined,
+            onTap: () => Get.offAllNamed(RoutesConstants.homeReceptionistScreen),
           ),
-          SizedBox(width: screenWidth * 0.01),
         ],
       ),
       body: SingleChildScrollView(

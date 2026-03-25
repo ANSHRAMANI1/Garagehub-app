@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
@@ -17,27 +17,9 @@ class NotificationSettingScreen extends GetView<NotificationSettingController> {
       builder: (NotificationSettingController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: Colors.transparent,
-            elevation: 3,
-            shadowColor: Colors.black.withValues(alpha: 0.12),
-            scrolledUnderElevation: 3,
-            leadingWidth: screenWidth * 0.14,
-            leading: Padding(
-              padding: EdgeInsets.only(left: screenWidth * 0.04),
-              child: CommonBackButton(onTap: controller.onBack),
-            ),
-            titleSpacing: screenWidth * 0.035,
-            title: Text(
-              controller.screenTitle,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                color: Colors.black,
-                fontFamily: FontConstant.archivoBold,
-              ),
-            ),
+          appBar: CommonAppBar(
+            title: controller.screenTitle,
+            onBack: controller.onBack,
           ),
           body: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(

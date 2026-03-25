@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/common_label_value_row.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
@@ -30,26 +30,9 @@ class InventoryManagerVendorDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: ColorConstants.backgroundColor,
-      appBar: AppBar(
-        backgroundColor: ColorConstants.backgroundColor,
-        surfaceTintColor: ColorConstants.transparent,
-        elevation: 3,
-        shadowColor: ColorConstants.blackWithAlpha08,
-        leadingWidth: screenWidth * 0.14,
-        leading: Padding(
-          padding: EdgeInsets.only(left: screenWidth * 0.04),
-          child: CommonBackButton(onTap: () => Get.back()),
-        ),
-        titleSpacing: 0,
-        title: Text(
-          'Vendor Details',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-            color: ColorConstants.black,
-            fontFamily: FontConstant.archivoBold,
-          ),
-        ),
+      appBar: CommonAppBar(
+        title: 'Vendor Details',
+        onBack: () => Get.back(),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(

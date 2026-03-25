@@ -65,7 +65,7 @@ class InventoryManagerSidebar extends StatelessWidget {
                   vertical: screenHeight * 0.02,
                 ),
                 decoration: BoxDecoration(
-                  color: ColorConstants.black,
+                  color: ColorConstants.primaryBtnColor,
                   borderRadius: BorderRadius.circular(22),
                   boxShadow: <BoxShadow>[
                     BoxShadow(

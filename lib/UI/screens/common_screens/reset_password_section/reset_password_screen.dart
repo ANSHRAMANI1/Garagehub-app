@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
@@ -22,19 +22,9 @@ class ResetPasswordScreen extends GetView<ResetPasswordController> {
       builder: (ResetPasswordController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            elevation: 2,
-            shadowColor: ColorConstants.blackWithAlpha08,
-            scrolledUnderElevation: 2,
-            leading: Padding(
-              padding: EdgeInsets.only(left: screenWidth * 0.02),
-              child: CommonBackButton(
-                onTap: controller.onBack,
-                size: screenHeight * 0.04,
-                iconSize: screenHeight * 0.022,
-              ),
-            ),
+          appBar: CommonAppBar(
+            title: '',
+            onBack: controller.onBack,
           ),
           body: Center(
             child: SingleChildScrollView(

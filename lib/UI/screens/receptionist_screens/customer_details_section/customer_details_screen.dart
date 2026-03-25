@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/outlined_action_button.dart';
 import 'package:garage_hub/UI/screens/receptionist_screens/customer_details_section/customer_details_controller.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -19,53 +19,13 @@ class CustomerDetailsScreen extends GetView<CustomerDetailsController> {
         final customer = controller.customer;
         return Scaffold(
           backgroundColor: ColorConstants.sectionBgGrey,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: ColorConstants.transparent,
-            elevation: 3,
-            shadowColor: ColorConstants.blackWithAlpha15,
-            scrolledUnderElevation: 3,
-            leadingWidth: screenWidth * 0.12,
-            leading: Padding(
-              padding: EdgeInsets.only(left: screenWidth * 0.035),
-              child: CommonBackButton(onTap: controller.onBackTap),
-            ),
-            titleSpacing: 0,
-            title: Text(
-              AppConstants.customerDetailsTitleText.tr,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoBold,
-              ),
-            ),
-            actions: [
-              IconButton(
-                onPressed: controller.onEditTap,
-                icon: Icon(
-                  Icons.edit_outlined,
-                  color: ColorConstants.black,
-                  size: screenHeight * 0.026,
-                ),
-              ),
-              IconButton(
-                onPressed: controller.onSearchTap,
-                icon: Icon(
-                  Icons.search_outlined,
-                  color: ColorConstants.black,
-                  size: screenHeight * 0.026,
-                ),
-              ),
-              IconButton(
-                onPressed: controller.onHomeTap,
-                icon: Icon(
-                  Icons.home_outlined,
-                  color: ColorConstants.black,
-                  size: screenHeight * 0.026,
-                ),
-              ),
-              SizedBox(width: screenWidth * 0.01),
+          appBar: CommonAppBar(
+            title: AppConstants.customerDetailsTitleText.tr,
+            onBack: controller.onBackTap,
+            actionItems: <CommonAppBarAction>[
+              CommonAppBarAction(icon: Icons.edit_outlined, onTap: controller.onEditTap),
+              CommonAppBarAction(icon: Icons.search_outlined, onTap: controller.onSearchTap),
+              CommonAppBarAction(icon: Icons.home_outlined, onTap: controller.onHomeTap),
             ],
           ),
           body: controller.isLoading

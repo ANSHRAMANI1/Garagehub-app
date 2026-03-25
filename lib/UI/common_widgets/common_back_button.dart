@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:garage_hub/UI/common_widgets/common_icon_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
 
@@ -10,6 +11,9 @@ class CommonBackButton extends StatelessWidget {
     this.iconSize,
     this.backgroundColor,
     this.iconColor,
+    this.borderColor,
+    this.borderWidth,
+    this.borderRadius,
   });
 
   final VoidCallback? onTap;
@@ -17,28 +21,28 @@ class CommonBackButton extends StatelessWidget {
   final double? iconSize;
   final Color? backgroundColor;
   final Color? iconColor;
+  final Color? borderColor;
+  final double? borderWidth;
+  final double? borderRadius;
 
   @override
   Widget build(BuildContext context) {
-    final double resolvedSize = size ?? (screenWidth * 0.09);
-    final double resolvedIconSize = iconSize ?? (screenHeight * 0.03);
+    final double shortestSide = screenWidth < screenHeight
+        ? screenWidth
+        : screenHeight;
+    final double resolvedSize = size ?? (shortestSide * 0.11);
+    final double resolvedIconSize = iconSize ?? (resolvedSize * 0.46);
 
-    return GestureDetector(
+    return CommonIconButton(
       onTap: onTap,
-      child: Container(
-        width: resolvedSize,
-        height: resolvedSize,
-        decoration: BoxDecoration(
-          color: backgroundColor ?? ColorConstants.greyE8,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: Icon(
-          Icons.chevron_left,
-          color: iconColor ?? ColorConstants.black,
-          size: resolvedIconSize,
-        ),
-      ),
+      size: resolvedSize,
+      iconSize: resolvedIconSize,
+      backgroundColor: backgroundColor ?? ColorConstants.white,
+      iconColor: iconColor ?? ColorConstants.black,
+      borderColor: borderColor ?? const Color(0xFFDDEAFE),
+      borderWidth: borderWidth ?? 1,
+      borderRadius: borderRadius ?? (resolvedSize * 0.32),
+      icon: Icons.arrow_back_ios_new_rounded,
     );
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
@@ -23,28 +23,9 @@ class VehicleServiceHistoryScreen
       builder: (VehicleServiceHistoryController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: Colors.transparent,
-            elevation: 6,
-            shadowColor: ColorConstants.blackWithAlpha20,
-            scrolledUnderElevation: 6,
-            leadingWidth: w * 0.12,
-            leading: Padding(
-              padding: EdgeInsets.only(left: w * 0.035),
-              child: CommonBackButton(onTap: Get.back),
-            ),
-            titleSpacing: 0,
-            title: Text(
-              AppConstants.vehicleServiceHistoryTitle.tr,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoMedium,
-              ),
-            ),
-            centerTitle: false,
+          appBar: CommonAppBar(
+            title: AppConstants.vehicleServiceHistoryTitle.tr,
+            onBack: Get.back,
           ),
           body: controller.isLoading
               ? const Center(child: CircularProgressIndicator())

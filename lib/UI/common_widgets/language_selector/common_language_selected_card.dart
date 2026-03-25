@@ -38,8 +38,8 @@ class CommonLanguageSelectedCard extends StatelessWidget {
             width: 15,
             height: 15,
             decoration: BoxDecoration(
-              color: ColorConstants.black,
-              border: Border.all(color: ColorConstants.black),
+              color: ColorConstants.primaryBtnColor,
+              border: Border.all(color: ColorConstants.primaryBtnColor),
               borderRadius: BorderRadius.circular(2),
             ),
             child: Icon(Icons.check, size: 12, color: ColorConstants.white),

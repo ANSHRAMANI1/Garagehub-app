@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
+import 'package:garage_hub/UI/common_widgets/common_icon_button.dart';
 import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/home_inventory_manager_controller.dart';
-import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/widgets/inventory_manager_header_action.dart';
 import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/widgets/inventory_manager_job_inventory_card.dart';
 import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/widgets/inventory_manager_sidebar.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
@@ -21,9 +23,59 @@ class InventoryManagerJobBaseInventoryScreen
       builder: (InventoryManagerJobBaseInventoryController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-          appBar: PreferredSize(
-            preferredSize: Size.fromHeight(screenHeight * 0.085),
-            child: _buildAppBar(controller),
+          appBar: CommonAppBar(
+            title: 'Job base inventory',
+            bottomHeight: screenHeight * 0.09,
+            bottomChild: controller.isSearchVisible
+                ? AppTextField(
+                    controller: controller.searchController,
+                    hintText: 'Search job cards, part numbers, parts',
+                    onChanged: controller.onSearchChanged,
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.search,
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      color: ColorConstants.greyBB,
+                      size: screenHeight * 0.024,
+                    ),
+                    suffixIcon: controller.searchQuery.isEmpty
+                        ? null
+                        : IconButton(
+                            onPressed: controller.hideSearch,
+                            icon: Icon(
+                              Icons.close_rounded,
+                              color: ColorConstants.greyBB,
+                              size: screenHeight * 0.024,
+                            ),
+                          ),
+                    height: screenHeight * 0.06,
+                  )
+                : null,
+            leadingChild: CommonIconButton(
+              onTap: () => _showSidebar(controller),
+              icon: Icons.menu_rounded,
+            ),
+            actionItems: <CommonAppBarAction>[
+              CommonAppBarAction(
+                icon: controller.isSearchVisible
+                    ? Icons.close_rounded
+                    : Icons.search_rounded,
+                onTap: controller.isSearchVisible
+                    ? controller.hideSearch
+                    : controller.showSearch,
+              ),
+              CommonAppBarAction(
+                icon: Icons.notifications_none_rounded,
+                onTap: controller.onOpenNotifications,
+              ),
+              CommonAppBarAction(
+                child: _buildProfileAvatar(controller),
+                onTap: controller.onOpenProfile,
+                size: screenWidth * 0.1,
+                backgroundColor: Colors.transparent,
+                borderColor: Colors.transparent,
+              ),
+            ],
           ),
           body: Padding(
             padding: EdgeInsets.fromLTRB(
@@ -58,10 +110,10 @@ class InventoryManagerJobBaseInventoryScreen
                 SizedBox(height: screenHeight * 0.018),
                 Expanded(
                   child: ListView.builder(
-                    itemCount: controller.requestedJobCards.length,
+                    itemCount: controller.filteredRequestedJobCards.length,
                     itemBuilder: (_, int index) {
                       final JobBasedInventoryItem item =
-                          controller.requestedJobCards[index];
+                          controller.filteredRequestedJobCards[index];
                       return GestureDetector(
                         onTap: () => controller.onOpenJobCardDetails(item),
                         child: InventoryManagerJobInventoryCard(item: item),
@@ -77,83 +129,25 @@ class InventoryManagerJobBaseInventoryScreen
     );
   }
 
-  Widget _buildAppBar(InventoryManagerJobBaseInventoryController controller) {
+  Widget _buildProfileAvatar(InventoryManagerJobBaseInventoryController controller) {
     return Container(
+      width: screenWidth * 0.1,
+      height: screenWidth * 0.1,
       decoration: BoxDecoration(
-        color: ColorConstants.white,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: ColorConstants.blackWithAlpha06,
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        shape: BoxShape.circle,
+        color: ColorConstants.greyE8,
+        border: Border.all(color: ColorConstants.greyE0),
       ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            screenWidth * 0.05,
-            screenHeight * 0.012,
-            screenWidth * 0.05,
-            screenHeight * 0.01,
-          ),
-          child: Row(
-            children: <Widget>[
-              InventoryManagerHeaderAction(
-                icon: Icons.menu_rounded,
-                filled: true,
-                onTap: () => _showSidebar(controller),
+      child: controller.profileImageUrl.isNotEmpty
+          ? ClipOval(
+              child: Image.network(
+                controller.profileImageUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    _buildProfileFallback(controller.userName),
               ),
-              SizedBox(width: screenWidth * 0.02),
-              Text(
-                'Job base inventory',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: ColorConstants.black,
-                  fontFamily: FontConstant.archivoBold,
-                ),
-              ),
-              const Spacer(),
-              const InventoryManagerHeaderAction(
-                icon: Icons.search_rounded,
-                filled: true,
-              ),
-              SizedBox(width: screenWidth * 0.02),
-              InventoryManagerHeaderAction(
-                icon: Icons.notifications_none_rounded,
-                filled: true,
-                hasIndicator: true,
-                onTap: controller.onOpenNotifications,
-              ),
-              SizedBox(width: screenWidth * 0.02),
-              GestureDetector(
-                onTap: controller.onOpenProfile,
-                child: Container(
-                  width: screenWidth * 0.1,
-                  height: screenWidth * 0.1,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: ColorConstants.greyE8,
-                    border: Border.all(color: ColorConstants.greyE0),
-                  ),
-                  child: controller.profileImageUrl.isNotEmpty
-                      ? ClipOval(
-                          child: Image.network(
-                            controller.profileImageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                _buildProfileFallback(controller.userName),
-                          ),
-                        )
-                      : _buildProfileFallback(controller.userName),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+            )
+          : _buildProfileFallback(controller.userName),
     );
   }
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/UI/screens/receptionist_screens/create_customer_section/create_customer_controller.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -25,39 +25,16 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
       builder: (CreateCustomerController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.sectionBgGrey,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: ColorConstants.transparent,
-            elevation: 3,
-            shadowColor: ColorConstants.blackWithAlpha15,
-            scrolledUnderElevation: 3,
-            leadingWidth: screenWidth * 0.12,
-            leading: Padding(
-              padding: EdgeInsets.only(left: screenWidth * 0.035),
-              child: CommonBackButton(onTap: controller.onBackTap),
-            ),
-            titleSpacing: 0,
-            title: Text(
-              controller.isEditMode
-                  ? AppConstants.editCustomerTitleText.tr
-                  : AppConstants.addCustomerTitleText.tr,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoBold,
+          appBar: CommonAppBar(
+            title: controller.isEditMode
+                ? AppConstants.editCustomerTitleText.tr
+                : AppConstants.addCustomerTitleText.tr,
+            onBack: controller.onBackTap,
+            actionItems: <CommonAppBarAction>[
+              CommonAppBarAction(
+                icon: Icons.home_outlined,
+                onTap: controller.onHomeTap,
               ),
-            ),
-            actions: [
-              IconButton(
-                onPressed: controller.onHomeTap,
-                icon: Icon(
-                  Icons.home_outlined,
-                  color: ColorConstants.black,
-                  size: screenHeight * 0.026,
-                ),
-              ),
-              SizedBox(width: screenWidth * 0.01),
             ],
           ),
           body: Column(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/screens/customer_screens/home_section_customer/widgets/suggested_repair_card.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
@@ -20,27 +20,9 @@ class SuggestedRepairsScreen extends GetView<SuggestedRepairsController> {
       builder: (SuggestedRepairsController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: Colors.transparent,
-            elevation: 6,
-            shadowColor: ColorConstants.blackWithAlpha20,
-            scrolledUnderElevation: 6,
-            leadingWidth: w * 0.12,
-            leading: Padding(
-              padding: EdgeInsets.only(left: w * 0.035),
-              child: CommonBackButton(onTap: Get.back),
-            ),
-            titleSpacing: 0,
-            title: Text(
-              AppConstants.suggestedRepairs.tr,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoMedium,
-              ),
-            ),
+          appBar: CommonAppBar(
+            title: AppConstants.suggestedRepairs.tr,
+            onBack: Get.back,
           ),
           body: ListView(
             padding: EdgeInsets.fromLTRB(

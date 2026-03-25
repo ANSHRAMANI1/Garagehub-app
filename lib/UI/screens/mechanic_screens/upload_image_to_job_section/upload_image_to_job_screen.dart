@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/constants/image_constants.dart';
@@ -18,23 +19,14 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
       builder: (UploadImageToJobController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: Colors.transparent,
-            elevation: 6,
-            shadowColor: Colors.black.withValues(alpha: 0.2),
-            title: Text(
-              'Upload image to job',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoBold,
+          appBar: CommonAppBar(
+            title: 'Upload image to job',
+            showBackButton: false,
+            actionItems: <CommonAppBarAction>[
+              CommonAppBarAction(
+                icon: Icons.filter_list,
+                onTap: () => _showFilterPopup(controller),
               ),
-            ),
-            actions: [
-              _buildFilterButton(controller),
-              SizedBox(width: screenWidth * 0.04),
             ],
           ),
           body: Column(
@@ -129,17 +121,6 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildFilterButton(UploadImageToJobController controller) {
-    return GestureDetector(
-      onTap: () => _showFilterPopup(controller),
-      child: Icon(
-        Icons.filter_list,
-        color: ColorConstants.black,
-        size: screenHeight * 0.025,
       ),
     );
   }

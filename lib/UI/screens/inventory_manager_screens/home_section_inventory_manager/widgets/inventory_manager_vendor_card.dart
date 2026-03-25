@@ -75,7 +75,7 @@ class InventoryManagerVendorCard extends StatelessWidget {
               screenHeight * 0.01,
             ),
             decoration: const BoxDecoration(
-              color: Color(0xFF353535),
+              color: ColorConstants.primaryBtnColor,
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
             ),
             child: Column(
@@ -96,7 +96,7 @@ class InventoryManagerVendorCard extends StatelessWidget {
                 Row(
                   children: <Widget>[
                     const Icon(
-                      Icons.subdirectory_arrow_left_rounded,
+                      Icons.subdirectory_arrow_right_rounded,
                       size: 14,
                       color: Color(0xFFD0D0D0),
                     ),

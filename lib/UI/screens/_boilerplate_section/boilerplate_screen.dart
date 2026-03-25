@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/commons/text_widgets/base/custom_base_text_widget.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
@@ -31,27 +31,9 @@ class BoilerplateScreen extends GetView<BoilerplateController> {
           backgroundColor: ColorConstants.backgroundColor,
 
           // ── App Bar (optional – remove if not needed) ──
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            elevation: 2,
-            shadowColor: ColorConstants.blackWithAlpha08,
-            scrolledUnderElevation: 2,
-            leading: Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: CommonBackButton(
-                onTap: () => Get.back(),
-                size: 36,
-                iconSize: 18,
-                iconColor: ColorConstants.titleTextColor,
-              ),
-            ),
-            title: CustomBaseTextWidget(
-              title: 'Screen Title', // TODO: replace with your title
-              fontSize: 20,
-              fontFamily: FontConstant.archivoBold,
-              titleColor: ColorConstants.titleTextColor,
-            ),
-            centerTitle: true,
+          appBar: CommonAppBar(
+            title: 'Screen Title',
+            onBack: () => Get.back(),
           ),
 
           // ── Body ──

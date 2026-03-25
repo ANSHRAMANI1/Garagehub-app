@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_icon_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
@@ -47,23 +48,15 @@ class CommonLanguageHeader extends StatelessWidget {
             ),
           ),
           if (trailingIcon != null)
-            InkWell(
+            CommonIconButton(
               onTap: onTrailingTap,
-              child: Container(
-                height: screenHeight * 0.04,
-                width: screenHeight * 0.04,
-                decoration: BoxDecoration(
-                  color: ColorConstants.sectionBgGrey,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Icon(
-                    trailingIcon,
-                    color: ColorConstants.blackIcon,
-                    size: 18,
-                  ),
-                ),
-              ),
+              size: screenHeight * 0.04,
+              iconSize: 18,
+              backgroundColor: ColorConstants.sectionBgGrey,
+              borderColor: ColorConstants.sectionBgGrey,
+              borderRadius: screenHeight * 0.012,
+              icon: trailingIcon,
+              iconColor: ColorConstants.blackIcon,
             ),
         ],
       ),

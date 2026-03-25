@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/screens/common_screens/job_card_details_section/widgets/add_note_bottom_sheet.dart';
 import 'package:garage_hub/UI/screens/common_screens/job_card_details_section/widgets/customer_action_bar.dart';
 import 'package:garage_hub/UI/screens/common_screens/job_card_details_section/widgets/decline_reason_selector.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
 import 'package:garage_hub/UI/common_widgets/common_info_card.dart';
 import 'package:garage_hub/UI/common_widgets/common_label_value_row.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -28,27 +28,9 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
       builder: (JobCardDetailsController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: Colors.transparent,
-            elevation: 6,
-            shadowColor: ColorConstants.blackWithAlpha20,
-            scrolledUnderElevation: 6,
-            leadingWidth: w * 0.12,
-            leading: Padding(
-              padding: EdgeInsets.only(left: w * 0.035),
-              child: CommonBackButton(onTap: Get.back),
-            ),
-            titleSpacing: 0,
-            title: const Text(
-              'Job card Details',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.black,
-                fontFamily: FontConstant.archivoMedium,
-              ),
-            ),
+          appBar: CommonAppBar(
+            title: 'Job card Details',
+            onBack: Get.back,
           ),
           body: SafeArea(
             top: false,
@@ -1212,10 +1194,13 @@ class _FullScreenImageViewer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
+      appBar: CommonAppBar(
+        title: '',
+        onBack: () => Navigator.of(context).pop(),
         backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        elevation: 0,
+        backButtonBackgroundColor: Colors.transparent,
+        backButtonBorderColor: Colors.transparent,
+        backButtonIconColor: Colors.white,
       ),
       body: Center(
         child: InteractiveViewer(

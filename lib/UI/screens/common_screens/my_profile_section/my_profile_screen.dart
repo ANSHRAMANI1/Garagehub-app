@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
@@ -18,46 +18,13 @@ class MyProfileScreen extends GetView<MyProfileController> {
       builder: (MyProfileController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: Colors.transparent,
-            elevation: 3,
-            shadowColor: Colors.black.withValues(alpha: 0.12),
-            scrolledUnderElevation: 3,
-            leadingWidth: screenWidth * 0.14,
-            leading: Padding(
-              padding: EdgeInsets.only(left: screenWidth * 0.04),
-              child: CommonBackButton(onTap: controller.onBack),
-            ),
-            titleSpacing: screenWidth * 0.035,
-            title: Text(
-              controller.screenTitle,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                color: Colors.black,
-                fontFamily: FontConstant.archivoBold,
-              ),
-            ),
-            actions: <Widget>[
-              Padding(
-                padding: EdgeInsets.only(right: screenWidth * 0.04),
-                child: GestureDetector(
-                  onTap: controller.onEdit,
-                  child: Container(
-                    width: screenWidth * 0.09,
-                    height: screenWidth * 0.09,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFEDEDED),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.edit_outlined,
-                      size: screenHeight * 0.022,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
+          appBar: CommonAppBar(
+            title: controller.screenTitle,
+            onBack: controller.onBack,
+            actionItems: <CommonAppBarAction>[
+              CommonAppBarAction(
+                icon: Icons.edit_outlined,
+                onTap: controller.onEdit,
               ),
             ],
           ),

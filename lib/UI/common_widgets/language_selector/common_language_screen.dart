@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
-import 'package:garage_hub/UI/common_widgets/language_selector/common_language_header.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/language_selector/common_language_list_panel.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
-import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/models/language_option.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
 
@@ -52,71 +50,22 @@ class CommonLanguageScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ColorConstants.backgroundColor,
-      appBar: useMaterialAppBar
-          ? AppBar(
-              backgroundColor: ColorConstants.backgroundColor,
-              surfaceTintColor: Colors.transparent,
-              elevation: 6,
-              shadowColor: Colors.black.withValues(alpha: 0.2),
-              leadingWidth: screenWidth * 0.14,
-              leading: Padding(
-                padding: EdgeInsets.only(left: screenWidth * 0.05),
-                child: CommonBackButton(
-                  onTap: onBack,
-                  size: screenHeight * 0.04,
-                  iconSize: 15,
-                  backgroundColor: ColorConstants.sectionBgGrey,
-                  iconColor: ColorConstants.blackIcon,
+      appBar: CommonAppBar(
+        title: title,
+        onBack: onBack,
+        actionItems: trailingIcon == null
+            ? const <CommonAppBarAction>[]
+            : <CommonAppBarAction>[
+                CommonAppBarAction(
+                  icon: trailingIcon!,
+                  onTap: onTrailingTap ?? () {},
                 ),
-              ),
-              titleSpacing: screenWidth * 0.035,
-              title: Text(
-                title,
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: ColorConstants.black,
-                  fontFamily: FontConstant.archivoBold,
-                ),
-              ),
-              actions: trailingIcon != null
-                  ? <Widget>[
-                      Padding(
-                        padding: EdgeInsets.only(right: screenWidth * 0.05),
-                        child: InkWell(
-                          onTap: onTrailingTap,
-                          child: Container(
-                            height: screenHeight * 0.04,
-                            width: screenHeight * 0.04,
-                            decoration: BoxDecoration(
-                              color: ColorConstants.sectionBgGrey,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: Icon(
-                                trailingIcon,
-                                color: ColorConstants.blackIcon,
-                                size: 18,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ]
-                  : null,
-            )
-          : null,
+              ],
+      ),
       body: SafeArea(
-        top: !useMaterialAppBar,
+        top: false,
         child: Column(
           children: <Widget>[
-            if (!useMaterialAppBar)
-              CommonLanguageHeader(
-                title: title,
-                onBack: onBack,
-                trailingIcon: trailingIcon,
-                onTrailingTap: onTrailingTap,
-              ),
             Expanded(
               child: Padding(
                 padding:

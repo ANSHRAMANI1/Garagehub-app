@@ -54,9 +54,12 @@ class CommonLanguageTile extends StatelessWidget {
               width: 15,
               height: 15,
               decoration: BoxDecoration(
-                color: isSelected ? ColorConstants.black : ColorConstants.white,
+                color:
+                    isSelected ? ColorConstants.primaryBtnColor : ColorConstants.white,
                 border: Border.all(
-                  color: isSelected ? ColorConstants.black : ColorConstants.greyBB,
+                  color: isSelected
+                      ? ColorConstants.primaryBtnColor
+                      : ColorConstants.greyBB,
                   width: 1.8,
                 ),
                 borderRadius: BorderRadius.circular(4),

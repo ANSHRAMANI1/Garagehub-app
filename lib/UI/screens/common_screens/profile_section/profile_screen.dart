@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -24,39 +24,13 @@ class ProfileSettingScreen extends GetView<ProfileController> {
           backgroundColor: ColorConstants.backgroundColor,
 
           // ── App Bar ──
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            elevation: 2,
-            shadowColor: ColorConstants.blackWithAlpha08,
-            scrolledUnderElevation: 2,
-            leadingWidth: screenWidth * 0.12,
-            leading: Padding(
-              padding: EdgeInsets.only(left: screenWidth * 0.04),
-              child: CommonBackButton(onTap: () => Get.back()),
-            ),
-            title: Text(
-              AppConstants.profileSettingText.tr,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoBold,
-                letterSpacing: -0.2,
-              ),
-            ),
-            titleSpacing: 0,
-            actions: [
-              // Edit Icon
-              GestureDetector(
+          appBar: CommonAppBar(
+            title: AppConstants.profileSettingText.tr,
+            onBack: () => Get.back(),
+            actionItems: <CommonAppBarAction>[
+              CommonAppBarAction(
+                icon: Icons.edit_outlined,
                 onTap: controller.onEditProfile,
-                child: Padding(
-                  padding: EdgeInsets.only(right: screenWidth * 0.04),
-                  child: Icon(
-                    Icons.edit_outlined,
-                    color: ColorConstants.black,
-                    size: screenHeight * 0.026,
-                  ),
-                ),
               ),
             ],
           ),
@@ -77,7 +51,7 @@ class ProfileSettingScreen extends GetView<ProfileController> {
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3F3F3),
+                    color: ColorConstants.backgroundColor,
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(color: const Color(0xFFE1E1E1)),
                     boxShadow: [
@@ -89,7 +63,10 @@ class ProfileSettingScreen extends GetView<ProfileController> {
                     ],
                   ),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.032, vertical: screenWidth * 0.032),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.032,
+                      vertical: screenWidth * 0.032,
+                    ),
                     child: Column(
                       children: [
                         _buildMenuItem(
@@ -156,10 +133,7 @@ class ProfileSettingScreen extends GetView<ProfileController> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: ColorConstants.greyE8,
-                  border: Border.all(
-                    color: ColorConstants.greyE8,
-                    width: 1.5,
-                  ),
+                  border: Border.all(color: ColorConstants.greyE8, width: 1.5),
                 ),
                 child: controller.profileImagePath != null
                     ? ClipOval(
@@ -169,22 +143,22 @@ class ProfileSettingScreen extends GetView<ProfileController> {
                         ),
                       )
                     : controller.profileImageUrl.isNotEmpty
-                        ? ClipOval(
-                            child: Image.network(
-                              controller.profileImageUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Icon(
-                                Icons.image_outlined,
-                                size: screenHeight * 0.04,
-                                color: ColorConstants.grey888,
-                              ),
-                            ),
-                          )
-                        : Icon(
+                    ? ClipOval(
+                        child: Image.network(
+                          controller.profileImageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Icon(
                             Icons.image_outlined,
                             size: screenHeight * 0.04,
                             color: ColorConstants.grey888,
                           ),
+                        ),
+                      )
+                    : Icon(
+                        Icons.image_outlined,
+                        size: screenHeight * 0.04,
+                        color: ColorConstants.grey888,
+                      ),
               ),
 
               // Edit Badge

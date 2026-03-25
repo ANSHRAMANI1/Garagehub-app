@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -23,28 +23,9 @@ class NotificationScreen extends GetView<NotificationController> {
           backgroundColor: ColorConstants.backgroundColor,
 
           // ── App Bar ──
-          appBar: AppBar(
-            backgroundColor: ColorConstants.backgroundColor,
-            surfaceTintColor: Colors.transparent,
-            elevation: 3,
-            shadowColor: Colors.black.withValues(alpha: 0.12),
-            scrolledUnderElevation: 3,
-            leadingWidth: screenWidth * 0.12,
-            leading: Padding(
-              padding: EdgeInsets.only(left: screenWidth * 0.04),
-              child: CommonBackButton(onTap: () => Get.back()),
-            ),
-            title: Text(
-              AppConstants.notificationText.tr,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoBold,
-                letterSpacing: -0.2,
-              ),
-            ),
-            titleSpacing: 0,
+          appBar: CommonAppBar(
+            title: AppConstants.notificationText.tr,
+            onBack: () => Get.back(),
           ),
 
           // ── Body ──
