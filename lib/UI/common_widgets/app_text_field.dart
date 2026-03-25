@@ -33,6 +33,8 @@ class AppTextField extends StatelessWidget {
     this.contentPadding,
     this.readOnly = false,
     this.onTap,
+    this.maxLines = 1,
+    this.minLines,
   });
 
   final TextEditingController controller;
@@ -57,16 +59,21 @@ class AppTextField extends StatelessWidget {
   final EdgeInsetsGeometry? contentPadding;
   final bool readOnly;
   final VoidCallback? onTap;
+  final int maxLines;
+  final int? minLines;
 
   @override
   Widget build(BuildContext context) {
-    final double resolvedHeight = height ?? screenHeight * 0.065;
+    final bool isMultiLine = maxLines > 1;
+    final double resolvedHeight =
+        height ?? (isMultiLine ? screenHeight * 0.12 : screenHeight * 0.065);
     final double resolvedFontSize = fontSize ?? 14.5;
     final double resolvedHintFontSize = hintFontSize ?? resolvedFontSize;
     final EdgeInsetsGeometry resolvedPadding = contentPadding ??
         EdgeInsets.symmetric(
           horizontal: screenWidth * 0.04,
-          vertical: screenHeight * 0.018,
+          vertical:
+              isMultiLine ? screenHeight * 0.016 : screenHeight * 0.018,
         );
 
     return SizedBox(
@@ -82,6 +89,8 @@ class AppTextField extends StatelessWidget {
         onTapOutside: onTapOutside,
         readOnly: readOnly,
         onTap: onTap,
+        maxLines: maxLines,
+        minLines: minLines,
         style: TextStyle(
           fontSize: resolvedFontSize,
           color: ColorConstants.black,
@@ -110,21 +119,21 @@ class AppTextField extends StatelessWidget {
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: const BorderSide(
-              color: ColorConstants.greyE8,
+              color: ColorConstants.primaryBtnBorderColor,
               width: 1,
             ),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: const BorderSide(
-              color: ColorConstants.greyE8,
+              color: ColorConstants.primaryBtnBorderColor,
               width: 1,
             ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: const BorderSide(
-              color: ColorConstants.grey888,
+              color: ColorConstants.textFieldSelectedBorderColor,
               width: 1.2,
             ),
           ),

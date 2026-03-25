@@ -4,7 +4,7 @@ class ColorConstants {
   //bg
   static const Color primaryColor = Color(0xFF7C3AED);
   static const Color secondaryColor = Color(0xFFF9F0FF);
-  static const Color backgroundColor = Color(0xFFFFFFFF);
+  static const Color backgroundColor = Color(0xFFF9FAFB);
   static const Color sectionBgGrey = Color(0xFFEEEDED);
   static const Color brandBackground = Color(0xFFFFFFFF);
   static const Color darkBackground = Color(0xFF09090B);
@@ -14,12 +14,15 @@ class ColorConstants {
   static const Color pinkMedium = Color(0xFFFAD5FF);
 
   //text
-  static const Color primaryTextColor = Color(0xFF09090b);
+  static const Color primaryTextColor = Color(0xFF015198);
   static const Color titleTextColor = Color(0xFF262626);
   static const Color hintTextColor = Color(0xFF838383);
+  static const Color authDividerTextColor = Color(0xFF0B8CEC);
+  static const Color authLinkTextColor = Color(0xFF015198);
 
   //button
-  static const Color primaryBtnColor = Color(0xFF000000);
+  static const Color primaryBtnColor = Color(0xFF015198);
+  static const Color primaryBtnBorderColor = Color(0xFFE0EFFE);
   static const Color primaryBtnTextColor = Color(0xFFFFFFFF);
   static const Color secondaryBtnTextColor = Color(0xFF262626);
 
@@ -30,6 +33,7 @@ class ColorConstants {
   static const Color textFieldErrorFillColor = Color(0xFFFEF2F2);
   static const Color textFieldBorderColor = Color(0xFFE7E7E6);
   static const Color textFieldActiveBorderColor = Color(0xFFEB4CFF);
+  static const Color textFieldSelectedBorderColor = primaryBtnColor;
 
   //icon
   static var blackIcon = Colors.black;

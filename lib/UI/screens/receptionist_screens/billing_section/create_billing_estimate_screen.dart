@@ -102,6 +102,7 @@ class CreateBillingEstimateScreen
                   height: screenHeight * 0.065,
                   borderRadius: 22,
                   textSize: 16.5,
+                  isLoading: controller.isSubmitting,
                 ),
               ),
             ],

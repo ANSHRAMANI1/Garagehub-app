@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_dialog.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/UI/screens/receptionist_screens/home_section_receptionist/home_receptionist_controller.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -57,8 +58,19 @@ class _AddPartScreenState extends State<AddPartScreen> {
   XFile? selectedImage;
   Uint8List? selectedImageBytes;
   String existingImagePath = '';
+  bool isSaving = false;
 
   bool get isEditMode => editingItem != null;
+
+  ReceptionistInventoryItem? _resultItem(dynamic result) {
+    if (result is ReceptionistInventoryItem) {
+      return result;
+    }
+    if (result is Map && result['item'] is ReceptionistInventoryItem) {
+      return result['item'] as ReceptionistInventoryItem;
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -104,10 +116,10 @@ class _AddPartScreenState extends State<AddPartScreen> {
     stockController.text = _digitsOnly(item.details['Stock'] ?? item.primaryMeta);
   }
 
-  Future<void> _pickImage() async {
+  Future<void> _pickImage(ImageSource source) async {
     try {
       final XFile? file = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
+        source: source,
         imageQuality: 85,
       );
       if (file == null) {
@@ -125,6 +137,23 @@ class _AddPartScreenState extends State<AddPartScreen> {
         snackPosition: SnackPosition.BOTTOM,
       );
     }
+  }
+
+  void _showImageSourceDialog() {
+    Get.dialog<void>(
+      _ImageSourceDialog(
+        onGalleryTap: () async {
+          Get.back<void>();
+          await _pickImage(ImageSource.gallery);
+        },
+        onCameraTap: () async {
+          Get.back<void>();
+          await _pickImage(ImageSource.camera);
+        },
+      ),
+      barrierDismissible: true,
+      barrierColor: ColorConstants.blackWithAlpha30,
+    );
   }
 
   String _digitsOnly(String value) {
@@ -241,9 +270,10 @@ class _AddPartScreenState extends State<AddPartScreen> {
     }
     if (selected == '__add_vendor__') {
       final dynamic result = await Get.toNamed(RoutesConstants.addVendorScreen);
-      if (result is ReceptionistInventoryItem) {
+      final ReceptionistInventoryItem? item = _resultItem(result);
+      if (item != null) {
         setState(() {
-          vendorController.text = result.title;
+          vendorController.text = item.title;
         });
       }
       return;
@@ -310,7 +340,10 @@ class _AddPartScreenState extends State<AddPartScreen> {
     );
   }
 
-  void _savePart() {
+  Future<void> _savePart() async {
+    if (isSaving) {
+      return;
+    }
     if (partNameController.text.trim().isEmpty ||
         categoryController.text.trim().isEmpty ||
         vendorController.text.trim().isEmpty ||
@@ -325,25 +358,51 @@ class _AddPartScreenState extends State<AddPartScreen> {
       return;
     }
 
-    final ReceptionistInventoryItem item = homeController.createPartItem(
-      existingItem: editingItem,
-      date: dateController.text,
-      partName: partNameController.text,
-      category: categoryController.text,
-      vendorName: vendorController.text,
-      stock: '${stockController.text.trim()} units',
-      price: priceController.text,
-      manufacturerName: manufacturerController.text,
-      warranty: warrantyController.text,
-      imagePath: selectedImage?.path ?? existingImagePath,
-    );
+    setState(() {
+      isSaving = true;
+    });
 
-    Get.snackbar(
-      AppConstants.successText.tr,
-      isEditMode ? 'Part updated successfully.' : 'Part created successfully.',
-      snackPosition: SnackPosition.BOTTOM,
-    );
-    Get.back(result: item);
+    try {
+      final ReceptionistInventoryItem item = await homeController.savePart(
+        existingItem: editingItem,
+        date: dateController.text,
+        partName: partNameController.text,
+        category: categoryController.text,
+        vendorName: vendorController.text,
+        stock: stockController.text.trim(),
+        price: priceController.text,
+        manufacturerName: manufacturerController.text,
+        warranty: warrantyController.text,
+        imagePath: existingImagePath,
+        imageFile: kIsWeb || selectedImage == null ? null : File(selectedImage!.path),
+        imageBytes: selectedImageBytes,
+        imageFileName: selectedImage?.name,
+      );
+
+      if (!mounted) {
+        return;
+      }
+      Get.back(
+        result: <String, dynamic>{
+          'item': item,
+          'message': isEditMode
+              ? 'Part updated successfully.'
+              : 'Part created successfully.',
+        },
+      );
+    } catch (_) {
+      Get.snackbar(
+        AppConstants.errorText.tr,
+        'Unable to save part right now.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
+    }
   }
 
   @override
@@ -370,7 +429,7 @@ class _AddPartScreenState extends State<AddPartScreen> {
                           label: 'Part Image',
                           imagePath: selectedImage?.path ?? existingImagePath,
                           imageBytes: selectedImageBytes,
-                          onTap: _pickImage,
+                          onTap: _showImageSourceDialog,
                         ),
                       ),
                       SizedBox(width: screenWidth * 0.02),
@@ -503,6 +562,7 @@ class _AddPartScreenState extends State<AddPartScreen> {
               textColor: ColorConstants.white,
               height: screenHeight * 0.065,
               borderRadius: 12,
+              isLoading: isSaving,
             ),
           ),
         ],
@@ -608,6 +668,9 @@ class _UploadCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool hasImage = imagePath.trim().isNotEmpty || imageBytes != null;
+    final bool hasRemoteImage =
+        imagePath.trim().startsWith('http://') ||
+        imagePath.trim().startsWith('https://');
 
     return GestureDetector(
       onTap: onTap,
@@ -626,7 +689,9 @@ class _UploadCard extends StatelessWidget {
                   children: [
                     if (imageBytes != null)
                       Image.memory(imageBytes!, fit: BoxFit.cover)
-                    else if (!kIsWeb && imagePath.trim().isNotEmpty)
+                    else if (!kIsWeb &&
+                        imagePath.trim().isNotEmpty &&
+                        !hasRemoteImage)
                       Image.file(File(imagePath), fit: BoxFit.cover)
                     else if (imagePath.trim().isNotEmpty)
                       Image.network(
@@ -687,6 +752,97 @@ class _UploadPlaceholder extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ImageSourceDialog extends StatelessWidget {
+  const _ImageSourceDialog({
+    required this.onGalleryTap,
+    required this.onCameraTap,
+  });
+
+  final VoidCallback onGalleryTap;
+  final VoidCallback onCameraTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return CommonDialog(
+      padding: EdgeInsets.fromLTRB(
+        screenWidth * 0.05,
+        screenHeight * 0.02,
+        screenWidth * 0.05,
+        screenHeight * 0.035,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _ImageSourceOptionCard(
+              label: AppConstants.galleryText.tr,
+              icon: Icons.photo_library_outlined,
+              onTap: onGalleryTap,
+            ),
+          ),
+          SizedBox(width: screenWidth * 0.05),
+          Expanded(
+            child: _ImageSourceOptionCard(
+              label: AppConstants.cameraText.tr,
+              icon: Icons.photo_camera_outlined,
+              onTap: onCameraTap,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ImageSourceOptionCard extends StatelessWidget {
+  const _ImageSourceOptionCard({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: screenWidth * 0.04,
+          vertical: screenHeight * 0.018,
+        ),
+        decoration: BoxDecoration(
+          color: ColorConstants.greyF5,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              color: ColorConstants.black,
+              size: screenHeight * 0.032,
+            ),
+            SizedBox(height: screenHeight * 0.01),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                color: ColorConstants.black,
+                fontFamily: FontConstant.archivoMedium,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

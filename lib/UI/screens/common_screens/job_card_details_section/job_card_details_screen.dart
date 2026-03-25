@@ -6,6 +6,7 @@ import 'package:garage_hub/UI/screens/common_screens/job_card_details_section/wi
 import 'package:garage_hub/UI/screens/common_screens/job_card_details_section/widgets/customer_action_bar.dart';
 import 'package:garage_hub/UI/screens/common_screens/job_card_details_section/widgets/decline_reason_selector.dart';
 import 'package:get/get.dart';
+import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
 import 'package:garage_hub/UI/common_widgets/common_info_card.dart';
 import 'package:garage_hub/UI/common_widgets/common_label_value_row.dart';
@@ -96,6 +97,17 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                       details: controller.details.workDetails,
                     ),
                   ),
+                  if (controller.canEditSuggestedRepair)
+                    _SuggestedRepairEditorCard(controller: controller),
+                  if (controller.hasSuggestedRepairData)
+                    CommonInfoCard(
+                      title: AppConstants.recommendedServicesText.tr,
+                      showBorder: true,
+                      showShadow: true,
+                      child: _InfoSectionRows(
+                        items: controller.suggestedRepairInfo,
+                      ),
+                    ),
                   if (controller.savedNotes.isNotEmpty)
                     CommonInfoCard(
                       title: 'Notes',
@@ -192,7 +204,9 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: controller.onSendForApprovalTap,
+                          onPressed: controller.isSavingSuggestedRepair
+                              ? null
+                              : controller.onSendForApprovalTap,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: ColorConstants.primaryBtnColor,
                             foregroundColor: ColorConstants.primaryBtnTextColor,
@@ -239,6 +253,58 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                         ),
                       ),
                     ],
+                    if (controller.showSendPartRequestAction) ...[
+                      SizedBox(height: h * 0.012),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: controller.onSendPartRequestTap,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: ColorConstants.primaryBtnColor,
+                            foregroundColor: ColorConstants.primaryBtnTextColor,
+                            elevation: 0,
+                            padding: EdgeInsets.symmetric(vertical: h * 0.017),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text(
+                            'Send part request',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: FontConstant.archivoMedium,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                  if (controller.showApprovePartRequestAction) ...[
+                    SizedBox(height: h * 0.018),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: controller.onApprovePartRequestTap,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: ColorConstants.primaryBtnColor,
+                          foregroundColor: ColorConstants.primaryBtnTextColor,
+                          elevation: 0,
+                          padding: EdgeInsets.symmetric(vertical: h * 0.017),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        child: const Text(
+                          'Approve part request',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: FontConstant.archivoMedium,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -505,6 +571,243 @@ class _MetaInformationRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SuggestedRepairEditorCard extends StatelessWidget {
+  const _SuggestedRepairEditorCard({required this.controller});
+
+  final JobCardDetailsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return CommonInfoCard(
+      title: 'Suggested Repair Draft',
+      showBorder: true,
+      showShadow: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _FieldLabel(label: AppConstants.recommendedServiceLabelText.tr),
+          AppTextField(
+            controller: controller.suggestedRepairController,
+            hintText: AppConstants.recommendedServiceHintText.tr,
+            onChanged: (_) => controller.update(),
+          ),
+          SizedBox(height: h * 0.014),
+          _FieldLabel(label: AppConstants.recommendationReasonLabelText.tr),
+          _MultilineInput(
+            controller: controller.recommendationReasonController,
+            hintText: AppConstants.recommendationReasonHintText.tr,
+            onChanged: (_) => controller.update(),
+          ),
+          SizedBox(height: h * 0.014),
+          Row(
+            children: [
+              Expanded(
+                child: _LabeledTextField(
+                  label: AppConstants.laborCostLabelText.tr,
+                  controller: controller.laborCostController,
+                  hintText: AppConstants.laborCostHintText.tr,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => controller.update(),
+                ),
+              ),
+              SizedBox(width: w * 0.03),
+              Expanded(
+                child: _LabeledTextField(
+                  label: AppConstants.partsCostLabelText.tr,
+                  controller: controller.partsCostController,
+                  hintText: AppConstants.partsCostHintText.tr,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => controller.update(),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: h * 0.014),
+          Row(
+            children: [
+              Expanded(
+                child: _LabeledTextField(
+                  label: AppConstants.partNameLabelText.tr,
+                  controller: controller.partNameController,
+                  hintText: AppConstants.partNameLabelText.tr,
+                  onChanged: (_) => controller.update(),
+                ),
+              ),
+              SizedBox(width: w * 0.03),
+              Expanded(
+                child: _LabeledTextField(
+                  label: AppConstants.partCodeLabelText.tr,
+                  controller: controller.partCodeController,
+                  hintText: AppConstants.partCodeLabelText.tr,
+                  onChanged: (_) => controller.update(),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: h * 0.014),
+          Row(
+            children: [
+              Expanded(
+                child: _LabeledTextField(
+                  label: AppConstants.quantityRequiredLabelText.tr,
+                  controller: controller.quantityRequiredController,
+                  hintText: AppConstants.quantityRequiredLabelText.tr,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => controller.update(),
+                ),
+              ),
+              SizedBox(width: w * 0.03),
+              Expanded(
+                child: _LabeledTextField(
+                  label: AppConstants.priceLabelText.tr,
+                  controller: controller.partPriceController,
+                  hintText: AppConstants.priceLabelText.tr,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => controller.update(),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: h * 0.018),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: controller.isSavingSuggestedRepair
+                  ? null
+                  : controller.onSaveSuggestedRepairTap,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: ColorConstants.black,
+                side: BorderSide(color: ColorConstants.greyD5),
+                padding: EdgeInsets.symmetric(vertical: h * 0.016),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                controller.isSavingSuggestedRepair
+                    ? 'Saving...'
+                    : 'Save Suggested Repair',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: FontConstant.archivoMedium,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: h * 0.008),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: Colors.black,
+          fontFamily: FontConstant.archivoMedium,
+        ),
+      ),
+    );
+  }
+}
+
+class _LabeledTextField extends StatelessWidget {
+  const _LabeledTextField({
+    required this.label,
+    required this.controller,
+    required this.hintText,
+    this.keyboardType = TextInputType.text,
+    this.onChanged,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String hintText;
+  final TextInputType keyboardType;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _FieldLabel(label: label),
+        AppTextField(
+          controller: controller,
+          hintText: hintText,
+          keyboardType: keyboardType,
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+}
+
+class _MultilineInput extends StatelessWidget {
+  const _MultilineInput({
+    required this.controller,
+    required this.hintText,
+    this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String hintText;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      minLines: 3,
+      maxLines: 5,
+      onChanged: onChanged,
+      style: const TextStyle(
+        fontSize: 14.5,
+        color: Colors.black,
+        fontFamily: FontConstant.archivoRegular,
+      ),
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: const TextStyle(
+          fontSize: 14.5,
+          color: ColorConstants.greyBB,
+          fontFamily: FontConstant.archivoRegular,
+        ),
+        filled: true,
+        fillColor: ColorConstants.white,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: w * 0.04,
+          vertical: h * 0.018,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: ColorConstants.greyE8),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: ColorConstants.greyE8),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: ColorConstants.grey888),
+        ),
       ),
     );
   }

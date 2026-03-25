@@ -60,30 +60,27 @@ class SuggestedRepairsScreen extends GetView<SuggestedRepairsController> {
                 ),
               ),
               SizedBox(height: h * 0.014),
-              ...controller.repairs
-                  .map(
-                    (repair) => GestureDetector(
-                      onTap: () {
-                        final jobCard =
-                            controller.buildJobCardFromRepair(repair);
-                        Get.toNamed(
-                          RoutesConstants.jobCardDetailsScreen,
-                          arguments: <String, dynamic>{
-                            'jobCard': jobCard,
-                            'isCustomerView': true,
-                          },
-                        );
+              ...controller.repairs.map(
+                (repair) => GestureDetector(
+                  onTap: () {
+                    final jobCard = controller.buildJobCardFromRepair(repair);
+                    Get.toNamed(
+                      RoutesConstants.jobCardDetailsScreen,
+                      arguments: <String, dynamic>{
+                        'jobCard': jobCard,
+                        'isCustomerView': true,
                       },
-                      child: SuggestedRepairCardWidget(
-                        jobId: repair.jobId,
-                        status: repair.status,
-                        title: repair.title,
-                        description: repair.description,
-                        showApproveAction: false,
-                      ),
-                    ),
-                  )
-                  .toList(),
+                    );
+                  },
+                  child: SuggestedRepairCardWidget(
+                    jobId: repair.jobId,
+                    status: repair.status,
+                    title: repair.title,
+                    description: repair.description,
+                    showApproveAction: false,
+                  ),
+                ),
+              ),
             ],
           ),
         );

@@ -32,7 +32,7 @@ void showExitConfirmationDialog() {
     Dialog(
       backgroundColor: ColorConstants.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
       ),
       insetPadding: EdgeInsets.symmetric(horizontal: screenWidth * 0.06),
       child: const _ExitDialogContent(),
@@ -59,7 +59,7 @@ class _ExitDialogContent extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         screenWidth * 0.06,
-        screenHeight * 0.025,
+        screenHeight * 0.024,
         screenWidth * 0.06,
         screenHeight * 0.028,
       ),
@@ -77,14 +77,14 @@ class _ExitDialogContent extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: ColorConstants.greyBB,
-                    width: 1.2,
+                    color: ColorConstants.primaryBtnColor,
+                    width: 1,
                   ),
                 ),
                 child: Icon(
                   Icons.close,
                   size: screenHeight * 0.02,
-                  color: ColorConstants.black,
+                  color: ColorConstants.authLinkTextColor,
                 ),
               ),
             ),
@@ -103,11 +103,11 @@ class _ExitDialogContent extends StatelessWidget {
           Text(
             AppConstants.areYouSureText.tr,
             style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
+              fontSize: 28,
+              fontWeight: FontWeight.w600,
               color: ColorConstants.black,
               fontFamily: FontConstant.archivoBold,
-              letterSpacing: -0.3,
+              letterSpacing: -0.5,
             ),
           ),
           SizedBox(height: screenHeight * 0.01),
@@ -134,10 +134,10 @@ class _ExitDialogContent extends StatelessWidget {
                 child: OutlinedActionButton(
                   onPressed: Get.back,
                   height: screenHeight * 0.058,
-                  borderRadius: 12,
-                  borderWidth: 1.2,
-                  borderColor: ColorConstants.black,
-                  textColor: ColorConstants.black,
+                  borderRadius: 14,
+                  borderWidth: 1,
+                  borderColor: ColorConstants.primaryBtnColor,
+                  textColor: ColorConstants.authLinkTextColor,
                   text: AppConstants.cancelText.tr,
                 ),
               ),
@@ -148,9 +148,9 @@ class _ExitDialogContent extends StatelessWidget {
                 child: PrimaryActionButton(
                   onPressed: _handleExit,
                   height: screenHeight * 0.058,
-                  borderRadius: 12,
+                  borderRadius: 14,
                   text: AppConstants.exitText.tr,
-                  backgroundColor: ColorConstants.black,
+                  backgroundColor: ColorConstants.primaryBtnColor,
                   textColor: ColorConstants.white,
                   textSize: 15,
                 ),

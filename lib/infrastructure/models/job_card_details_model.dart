@@ -11,6 +11,7 @@ class JobCardDetailsData {
     required this.timeline,
     required this.partsInfo,
     required this.estimatedCost,
+    this.suggestedRepairReason = '',
   });
 
   final String headingStatus;
@@ -24,6 +25,7 @@ class JobCardDetailsData {
   final List<JobCardTimelineItem> timeline;
   final List<DetailInfoRow> partsInfo;
   final List<CostInfoRow> estimatedCost;
+  final String suggestedRepairReason;
 }
 
 class DetailInfoRow {

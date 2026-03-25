@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:garage_hub/infrastructure/models/job_card_creation_model.dart';
 import 'package:garage_hub/infrastructure/models/job_card_details_model.dart';
+import 'package:garage_hub/infrastructure/models/job_card_part_request_status.dart';
 import 'package:garage_hub/infrastructure/models/job_card_status.dart';
 import 'package:garage_hub/infrastructure/services/cloudinary_client.dart';
 import 'package:image_picker/image_picker.dart';
@@ -97,6 +98,9 @@ class JobCardService {
       ..addAll(<String, dynamic>{
         'jobCardNumber': jobCardNumber,
         'status': model.status.isEmpty ? _defaultStatus : model.status,
+        'partRequestStatus': model.partRequestStatus.isEmpty
+            ? JobCardPartRequestStatus.none.value
+            : model.partRequestStatus,
         'workRequestedImageUrl': imageUrl,
         'createdAt': FieldValue.serverTimestamp(),
         'createdBy': createdBy,
@@ -123,6 +127,40 @@ class JobCardService {
       <String, dynamic>{
         'notes': notes.map((JobCardNote note) => note.toJson()).toList(),
       },
+    );
+  }
+
+  Future<void> updateSuggestedRepair(
+    String documentId, {
+    required String recommendedService,
+    required String recommendationReason,
+    required String laborCost,
+    required String partsCost,
+    required String partName,
+    required String partCode,
+    required String quantityRequired,
+    required String partPrice,
+  }) async {
+    await _firestore.collection(_collection).doc(documentId).update(
+      <String, dynamic>{
+        'recommendedService': recommendedService.trim(),
+        'recommendationReason': recommendationReason.trim(),
+        'laborCost': laborCost.trim(),
+        'partsCost': partsCost.trim(),
+        'partName': partName.trim(),
+        'partCode': partCode.trim(),
+        'quantityRequired': quantityRequired.trim(),
+        'partPrice': partPrice.trim(),
+      },
+    );
+  }
+
+  Future<void> updatePartRequestStatus(
+    String documentId,
+    JobCardPartRequestStatus status,
+  ) async {
+    await _firestore.collection(_collection).doc(documentId).update(
+      <String, dynamic>{'partRequestStatus': status.value},
     );
   }
 

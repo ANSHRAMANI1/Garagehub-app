@@ -6,12 +6,12 @@ import 'package:get/get.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 import 'package:garage_hub/infrastructure/models/customer_home_models.dart';
+import 'package:garage_hub/infrastructure/models/job_card.dart';
 import 'package:garage_hub/infrastructure/models/job_card_creation_model.dart';
 import 'package:garage_hub/infrastructure/models/job_card_details_model.dart';
 import 'package:garage_hub/infrastructure/models/job_card_status.dart';
 import 'package:garage_hub/infrastructure/services/auth_service.dart';
 import 'package:garage_hub/infrastructure/services/job_card_service.dart';
-import 'package:garage_hub/infrastructure/models/job_card.dart';
 import 'package:intl/intl.dart';
 
 class HomeCustomerController extends GetxController {
@@ -33,7 +33,6 @@ class HomeCustomerController extends GetxController {
   void onInit() {
     super.onInit();
     _loadUserData();
-    _loadSuggestedRepairsDemo();
     _listenJobCards();
     _applySearch();
   }
@@ -50,43 +49,30 @@ class HomeCustomerController extends GetxController {
     }
   }
 
-  void _loadSuggestedRepairsDemo() {
-    suggestedRepairs
-      ..clear()
-      ..addAll(
-        <SuggestedRepairCard>[
-          SuggestedRepairCard(
-            jobId: 'JC-10231',
-            status: AppConstants.waitingForApprovalText.tr,
-            title: AppConstants.tireRotationBalancingTitle.tr,
-            description: AppConstants.tireRotationBalancingDesc.tr,
-            isApprovalRequired: true,
-          ),
-          SuggestedRepairCard(
-            jobId: 'JC-10231',
-            status: AppConstants.approvedStatusText.tr,
-            title: AppConstants.tireRotationBalancingTitle.tr,
-            description: AppConstants.tireRotationBalancingDesc.tr,
-            isApprovalRequired: false,
-          ),
-        ],
-      );
-  }
-
   void _listenJobCards() {
     _jobCardSubscription?.cancel();
     _jobCardSubscription =
         _jobCardService.watchJobCards().listen((List<JobCardCreationModel> data) {
+      final Iterable<JobCardCreationModel> customerJobs = data.where(
+        (JobCardCreationModel model) => _isMatchingCustomer(model),
+      );
+
       vehicles
         ..clear()
         ..addAll(
-          data
-              .where(
-                (JobCardCreationModel model) =>
-                    _isMatchingCustomer(model) && _isActiveCustomerJob(model),
-              )
+          customerJobs
+              .where(_isVisibleOnVehicleSection)
               .map(_mapJobCardToVehicle),
         );
+
+      suggestedRepairs
+        ..clear()
+        ..addAll(
+          customerJobs
+              .where(_isSuggestedRepairJob)
+              .map(_mapJobCardToSuggestedRepair),
+        );
+
       _applySearch();
       update();
     });
@@ -96,13 +82,20 @@ class HomeCustomerController extends GetxController {
     if (userEmail.trim().isEmpty) {
       return false;
     }
-    return model.email.trim().toLowerCase() ==
-        userEmail.trim().toLowerCase();
+    return model.email.trim().toLowerCase() == userEmail.trim().toLowerCase();
   }
 
-  bool _isActiveCustomerJob(JobCardCreationModel model) {
-    return model.statusEnum != JobCardStatus.completed &&
-        model.statusEnum != JobCardStatus.estimationDeclined;
+  bool _isVisibleOnVehicleSection(JobCardCreationModel model) {
+    return model.statusEnum != JobCardStatus.completed;
+  }
+
+  bool _isSuggestedRepairJob(JobCardCreationModel model) {
+    if (model.recommendedService.trim().isEmpty) {
+      return false;
+    }
+    return model.statusEnum == JobCardStatus.sentForApproval ||
+        model.statusEnum == JobCardStatus.estimateApproved ||
+        model.statusEnum == JobCardStatus.estimationDeclined;
   }
 
   CustomerVehicleCard _mapJobCardToVehicle(JobCardCreationModel model) {
@@ -119,6 +112,19 @@ class HomeCustomerController extends GetxController {
       vehicleModel: vehicleModel,
       fuelType: model.fuelType,
       currentStageIndex: model.statusEnum.timelineStageIndex,
+    );
+  }
+
+  SuggestedRepairCard _mapJobCardToSuggestedRepair(JobCardCreationModel model) {
+    final String jobId =
+        model.jobCardNumber.isNotEmpty ? model.jobCardNumber : model.id;
+    return SuggestedRepairCard(
+      jobCard: model,
+      jobId: jobId,
+      status: model.statusEnum.label,
+      title: _valueOrFallback(model.recommendedService),
+      description: _valueOrFallback(model.recommendationReason),
+      isApprovalRequired: model.statusEnum == JobCardStatus.sentForApproval,
     );
   }
 
@@ -154,8 +160,19 @@ class HomeCustomerController extends GetxController {
     }).toList();
   }
 
+  void openSuggestedRepair(SuggestedRepairCard card) {
+    final JobCard jobCard = buildJobCardFromSuggestedRepair(card);
+    Get.toNamed(
+      RoutesConstants.jobCardDetailsScreen,
+      arguments: <String, dynamic>{
+        'jobCard': jobCard,
+        'isCustomerView': true,
+      },
+    );
+  }
+
   void onApproveRepairTap(SuggestedRepairCard card) {
-    Get.snackbar('Approval', 'Approval request sent for ${card.jobId}.');
+    openSuggestedRepair(card);
   }
 
   void onSeeAllVehicles() {
@@ -169,7 +186,6 @@ class HomeCustomerController extends GetxController {
   Future<void> refreshData() async {
     try {
       _loadUserData();
-      _loadSuggestedRepairsDemo();
       _listenJobCards();
       _applySearch();
       update();
@@ -180,22 +196,36 @@ class HomeCustomerController extends GetxController {
   }
 
   JobCard buildJobCardFromVehicle(CustomerVehicleCard card) {
-    return _buildJobCardFromModel(card.jobCard, card);
+    return _buildJobCardFromModel(
+      card.jobCard,
+      jobId: card.jobId,
+      useSuggestedRepairDetails: false,
+    );
+  }
+
+  JobCard buildJobCardFromSuggestedRepair(SuggestedRepairCard card) {
+    return _buildJobCardFromModel(
+      card.jobCard,
+      jobId: card.jobId,
+      useSuggestedRepairDetails: true,
+    );
   }
 
   JobCard _buildJobCardFromModel(
-    JobCardCreationModel model,
-    CustomerVehicleCard card,
-  ) {
+    JobCardCreationModel model, {
+    required String jobId,
+    required bool useSuggestedRepairDetails,
+  }) {
     final String price = _formatCurrency(
       _parseAmount(model.laborCost) + _parseAmount(model.partsCost),
     );
     return JobCard(
       recordId: model.id,
-      jobId: card.jobId,
+      jobId: jobId,
       status: model.statusEnum,
-      customerName: userName.isEmpty ? AppConstants.defaultUserNameText.tr : userName,
-      vehicleNumber: card.vehicleNumber,
+      customerName:
+          userName.isEmpty ? AppConstants.defaultUserNameText.tr : userName,
+      vehicleNumber: model.vehicleNumber,
       price: price,
       date: model.createdAt == null
           ? AppConstants.noInformationYet.tr
@@ -203,22 +233,23 @@ class HomeCustomerController extends GetxController {
       imageUrl: model.workRequestedImageUrl,
       details: _buildJobCardDetails(
         model: model,
-        card: card,
         totalCost: price,
+        useSuggestedRepairDetails: useSuggestedRepairDetails,
       ),
     );
   }
 
   JobCardDetailsData _buildJobCardDetails({
     required JobCardCreationModel model,
-    required CustomerVehicleCard card,
     required String totalCost,
+    required bool useSuggestedRepairDetails,
   }) {
     return JobCardDetailsData(
       headingStatus: model.statusEnum.label,
       elapsedTime: '01 : 20 : 11',
       progressLabel: model.statusEnum.progressLabel,
       progressValue: model.statusEnum.progressValue,
+      suggestedRepairReason: _valueOrFallback(model.recommendationReason),
       customerInfo: const <DetailInfoRow>[
         DetailInfoRow(label: 'Garage name', value: 'Shree Auto garage'),
         DetailInfoRow(label: 'Contact Number', value: '9999977891'),
@@ -233,10 +264,13 @@ class HomeCustomerController extends GetxController {
           label: 'Vehicle type',
           value: _valueOrFallback(model.vehicleType),
         ),
-        DetailInfoRow(label: 'Vehicle no.', value: card.vehicleNumber),
+        DetailInfoRow(
+          label: 'Vehicle no.',
+          value: _valueOrFallback(model.vehicleNumber),
+        ),
         DetailInfoRow(
           label: 'Fuel type',
-          value: _valueOrFallback(card.fuelType),
+          value: _valueOrFallback(model.fuelType),
         ),
         DetailInfoRow(
           label: 'Vehicle make',
@@ -249,8 +283,16 @@ class HomeCustomerController extends GetxController {
       ],
       workDetails: WorkRequestedDetails(
         serviceType: _valueOrFallback(model.serviceType),
-        serviceName: _valueOrFallback(model.recommendedService),
-        complaint: _valueOrFallback(model.customerComplaint),
+        serviceName: _valueOrFallback(
+          useSuggestedRepairDetails
+              ? model.recommendedService
+              : model.serviceType,
+        ),
+        complaint: _valueOrFallback(
+          useSuggestedRepairDetails
+              ? model.recommendationReason
+              : model.customerComplaint,
+        ),
         imageCount: model.workRequestedImageUrl.isNotEmpty ? 1 : 0,
         imageUrls: model.workRequestedImageUrl.isNotEmpty
             ? <String>[model.workRequestedImageUrl]
@@ -265,7 +307,10 @@ class HomeCustomerController extends GetxController {
           label: 'Quantity Required',
           value: _valueOrFallback(model.quantityRequired),
         ),
-        DetailInfoRow(label: 'Price', value: _formatCurrency(_parseAmount(model.partPrice))),
+        DetailInfoRow(
+          label: 'Price',
+          value: _formatCurrency(_parseAmount(model.partPrice)),
+        ),
       ],
       estimatedCost: <CostInfoRow>[
         CostInfoRow(
@@ -351,5 +396,4 @@ class HomeCustomerController extends GetxController {
     searchController.dispose();
     super.onClose();
   }
-
 }

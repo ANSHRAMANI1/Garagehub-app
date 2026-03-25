@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
 
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
@@ -225,48 +226,19 @@ class EditProfileScreen extends GetView<EditProfileController> {
     Widget? suffixIcon,
     int maxLines = 1,
   }) {
-    return TextField(
+    return AppTextField(
       controller: controller,
+      hintText: '',
       keyboardType: keyboardType,
       readOnly: readOnly,
       onTap: onTap,
       maxLines: maxLines,
-      style: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w500,
-        color: Colors.black,
-        fontFamily: FontConstant.archivoMedium,
-      ),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: screenWidth * 0.04,
-          vertical: maxLines > 1 ? screenHeight * 0.016 : screenHeight * 0.014,
-        ),
-        suffixIcon: suffixIcon == null
-            ? null
-            : Padding(
-                padding: EdgeInsets.only(right: screenWidth * 0.04),
-                child: suffixIcon,
-              ),
-        suffixIconConstraints: const BoxConstraints(
-          minHeight: 20,
-          minWidth: 20,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFD3D3D3)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFD3D3D3)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Colors.black, width: 1.1),
-        ),
-      ),
+      suffixIcon: suffixIcon == null
+          ? null
+          : Padding(
+              padding: EdgeInsets.only(right: screenWidth * 0.04),
+              child: suffixIcon,
+            ),
     );
   }
 
@@ -286,7 +258,10 @@ class EditProfileScreen extends GetView<EditProfileController> {
             height: 18,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.black, width: 1.4),
+              border: Border.all(
+                color: ColorConstants.primaryBtnColor,
+                width: 1.4,
+              ),
             ),
             child: isSelected
                 ? Center(
@@ -294,7 +269,7 @@ class EditProfileScreen extends GetView<EditProfileController> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: Colors.black,
+                        color: ColorConstants.primaryBtnColor,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -307,7 +282,9 @@ class EditProfileScreen extends GetView<EditProfileController> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: const Color(0xFF7A7A7A),
+              color: isSelected
+                  ? ColorConstants.authLinkTextColor
+                  : ColorConstants.grey888,
               fontFamily: FontConstant.archivoRegular,
             ),
           ),

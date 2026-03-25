@@ -299,6 +299,13 @@ class AuthService extends GetxService {
     if (role == 'receptionnist') {
       return RoutesConstants.homeReceptionistScreen;
     }
+    if (role == AppConstants.inventoryManagerRoleText.toLowerCase() ||
+        role == 'inventory manager' ||
+        role == 'inventry manager' ||
+        role == 'inventory_manager' ||
+        role == 'inventry_manager') {
+      return RoutesConstants.homeInventoryManagerScreen;
+    }
     return null;
   }
 

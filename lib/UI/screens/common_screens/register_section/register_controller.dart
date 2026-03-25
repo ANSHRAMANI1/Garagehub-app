@@ -35,6 +35,7 @@ class RegisterController extends GetxController {
     AppConstants.mechanicText,
     AppConstants.customerText,
     AppConstants.receptionistText,
+    AppConstants.inventoryManagerRoleText,
   ];
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

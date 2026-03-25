@@ -21,6 +21,7 @@ class CustomerVehicleCard {
 }
 
 class SuggestedRepairCard {
+  final JobCardCreationModel jobCard;
   final String jobId;
   final String status;
   final String title;
@@ -28,6 +29,7 @@ class SuggestedRepairCard {
   final bool isApprovalRequired;
 
   SuggestedRepairCard({
+    required this.jobCard,
     required this.jobId,
     required this.status,
     required this.title,

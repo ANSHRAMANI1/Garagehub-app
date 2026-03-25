@@ -114,6 +114,7 @@ class HomeController extends GetxController {
       date: date,
       imageUrl: model.workRequestedImageUrl,
       details: _buildJobCardDetailsFromModel(model, price),
+      partRequestStatus: model.partRequestStatusEnum,
     );
   }
 
@@ -127,6 +128,7 @@ class HomeController extends GetxController {
       elapsedTime: '01 : 20 : 11',
       progressLabel: status.progressLabel,
       progressValue: status.progressValue,
+      suggestedRepairReason: _valueOrFallback(model.recommendationReason),
       customerInfo: <DetailInfoRow>[
         DetailInfoRow(
           label: 'Customer name',

@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/models/billing_estimate_model.dart';
+import 'package:garage_hub/infrastructure/services/billing_service.dart';
 
 class CreateBillingEstimateController extends GetxController {
+  final BillingService _billingService = BillingService.to;
+
   int currentStep = 0;
+  bool isSubmitting = false;
 
   String? selectedVehicleTypeKey;
   String? selectedFuelTypeKey;
@@ -78,14 +82,37 @@ class CreateBillingEstimateController extends GetxController {
     update();
   }
 
-  void onContinue() {
+  Future<void> onContinue() async {
     if (currentStep < totalSteps - 1) {
       currentStep += 1;
       update();
       return;
     }
 
-    Get.back<BillingEstimateModel>(result: _buildEstimate());
+    if (isSubmitting) {
+      return;
+    }
+
+    isSubmitting = true;
+    update();
+
+    try {
+      await _billingService.createEstimate(_buildEstimate());
+      Get.back<Map<String, dynamic>>(
+        result: <String, dynamic>{
+          'message': 'Estimate created successfully.',
+        },
+      );
+    } catch (_) {
+      Get.snackbar(
+        AppConstants.errorText.tr,
+        'Unable to save estimate right now.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isSubmitting = false;
+      update();
+    }
   }
 
   BillingEstimateModel _buildEstimate() {

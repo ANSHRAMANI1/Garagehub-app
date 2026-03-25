@@ -18,6 +18,8 @@ class PrimaryActionButton extends StatelessWidget {
   final Widget? loadingWidget;
   final Color? backgroundColor;
   final Color? disabledBackgroundColor;
+  final Color? borderColor;
+  final double borderWidth;
   final Color? textColor;
   final double textSize;
 
@@ -36,6 +38,8 @@ class PrimaryActionButton extends StatelessWidget {
     this.loadingWidget,
     this.backgroundColor,
     this.disabledBackgroundColor,
+    this.borderColor,
+    this.borderWidth = 1,
     this.textColor,
     this.textSize = 16,
   });
@@ -51,6 +55,11 @@ class PrimaryActionButton extends StatelessWidget {
     final bool isWhiteBg = resolvedColor == ColorConstants.white;
     final Color resolvedTextColor = textColor ??
         (isWhiteBg ? ColorConstants.black : ColorConstants.primaryBtnTextColor);
+    final BorderSide resolvedBorderSide = borderColor != null
+        ? BorderSide(color: borderColor!, width: borderWidth)
+        : (isWhiteBg
+            ? const BorderSide(color: ColorConstants.greyE0, width: 1)
+            : BorderSide.none);
     final bool useDefaultHeight = height == null && padding == null;
     final double? resolvedHeight =
         useDefaultHeight ? screenHeight * 0.06 : height;
@@ -92,9 +101,7 @@ class PrimaryActionButton extends StatelessWidget {
       color: resolvedColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(borderRadius),
-        side: isWhiteBg
-            ? const BorderSide(color: ColorConstants.greyE0, width: 1)
-            : BorderSide.none,
+        side: resolvedBorderSide,
       ),
       child: InkWell(
         onTap: shouldDisable ? null : onPressed,

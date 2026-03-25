@@ -37,8 +37,19 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
   final TextEditingController amountController = TextEditingController();
 
   ReceptionistInventoryItem? editingItem;
+  bool isSaving = false;
 
   bool get isEditMode => editingItem != null;
+
+  ReceptionistInventoryItem? _resultItem(dynamic result) {
+    if (result is ReceptionistInventoryItem) {
+      return result;
+    }
+    if (result is Map && result['item'] is ReceptionistInventoryItem) {
+      return result['item'] as ReceptionistInventoryItem;
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -137,8 +148,9 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
     }
     if (selected == '__add_vendor__') {
       final dynamic result = await Get.toNamed(RoutesConstants.addVendorScreen);
-      if (result is ReceptionistInventoryItem) {
-        _applyVendor(result);
+      final ReceptionistInventoryItem? item = _resultItem(result);
+      if (item != null) {
+        _applyVendor(item);
       }
       return;
     }
@@ -172,8 +184,9 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
     }
     if (selected == '__add_part__') {
       final dynamic result = await Get.toNamed(RoutesConstants.addPartScreen);
-      if (result is ReceptionistInventoryItem) {
-        _applyPart(result);
+      final ReceptionistInventoryItem? item = _resultItem(result);
+      if (item != null) {
+        _applyPart(item);
       }
       return;
     }
@@ -274,7 +287,10 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
     );
   }
 
-  void _savePurchaseOrder() {
+  Future<void> _savePurchaseOrder() async {
+    if (isSaving) {
+      return;
+    }
     if (purchaseDateController.text.trim().isEmpty ||
         vendorNameController.text.trim().isEmpty ||
         mobileNumberController.text.trim().isEmpty ||
@@ -290,27 +306,49 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
       return;
     }
 
-    final ReceptionistInventoryItem item = homeController.createPurchaseOrderItem(
-      existingItem: editingItem,
-      purchaseDate: purchaseDateController.text,
-      vendorName: vendorNameController.text,
-      mobileNumber: mobileNumberController.text,
-      email: emailController.text,
-      address: addressController.text,
-      manufacturerName: manufacturerNameController.text,
-      partName: partNameController.text,
-      price: priceController.text,
-      quantity: quantityController.text,
-    );
+    setState(() {
+      isSaving = true;
+    });
 
-    Get.snackbar(
-      AppConstants.successText.tr,
-      isEditMode
-          ? 'Purchase order updated successfully.'
-          : 'Purchase order created successfully.',
-      snackPosition: SnackPosition.BOTTOM,
-    );
-    Get.back(result: item);
+    try {
+      final ReceptionistInventoryItem item =
+          await homeController.savePurchaseOrder(
+        existingItem: editingItem,
+        purchaseDate: purchaseDateController.text,
+        vendorName: vendorNameController.text,
+        mobileNumber: mobileNumberController.text,
+        email: emailController.text,
+        address: addressController.text,
+        manufacturerName: manufacturerNameController.text,
+        partName: partNameController.text,
+        price: priceController.text,
+        quantity: quantityController.text,
+      );
+
+      if (!mounted) {
+        return;
+      }
+      Get.back(
+        result: <String, dynamic>{
+          'item': item,
+          'message': isEditMode
+              ? 'Purchase order updated successfully.'
+              : 'Purchase order created successfully.',
+        },
+      );
+    } catch (_) {
+      Get.snackbar(
+        AppConstants.errorText.tr,
+        'Unable to save purchase order right now.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
+    }
   }
 
   @override
@@ -443,6 +481,7 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
               textColor: ColorConstants.white,
               height: screenHeight * 0.065,
               borderRadius: 12,
+              isLoading: isSaving,
             ),
           ),
         ],

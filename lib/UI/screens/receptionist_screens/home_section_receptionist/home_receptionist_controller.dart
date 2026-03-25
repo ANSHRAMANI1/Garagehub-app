@@ -10,11 +10,14 @@ import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart
 import 'package:garage_hub/infrastructure/commons/constants/storage_constants.dart';
 import 'package:garage_hub/infrastructure/models/billing_estimate_model.dart';
 import 'package:garage_hub/infrastructure/models/customer_record_model.dart';
+import 'package:garage_hub/infrastructure/models/inventory_record_models.dart';
 import 'package:garage_hub/infrastructure/models/job_card_creation_model.dart';
 import 'package:garage_hub/infrastructure/models/job_card_status.dart';
 import 'package:garage_hub/infrastructure/models/receptionist_home_models.dart';
 import 'package:garage_hub/infrastructure/services/auth_service.dart';
+import 'package:garage_hub/infrastructure/services/billing_service.dart';
 import 'package:garage_hub/infrastructure/services/customer_service.dart';
+import 'package:garage_hub/infrastructure/services/inventory_service.dart';
 import 'package:garage_hub/infrastructure/services/job_card_service.dart';
 import 'package:garage_hub/infrastructure/shared/shared_preference_service.dart';
 
@@ -23,8 +26,14 @@ class HomeReceptionistController extends GetxController {
   final NumberFormat _currencyFormatter = NumberFormat.decimalPattern();
   final DateFormat _dateFormatter = DateFormat('dd MMM yyyy');
   final JobCardService _jobCardService = JobCardService();
+  final BillingService _billingService = BillingService.to;
+  final InventoryService _inventoryService = InventoryService.to;
   StreamSubscription<List<JobCardCreationModel>>? _jobCardSubscription;
   StreamSubscription<List<CustomerRecordModel>>? _customerSubscription;
+  StreamSubscription<List<BillingEstimateModel>>? _billingSubscription;
+  StreamSubscription<List<PartRecordModel>>? _partSubscription;
+  StreamSubscription<List<VendorRecordModel>>? _vendorSubscription;
+  StreamSubscription<List<PurchaseOrderRecordModel>>? _purchaseOrderSubscription;
 
   String userName = '';
   int selectedNavIndex = -1;
@@ -60,6 +69,8 @@ class HomeReceptionistController extends GetxController {
     _loadDemoData();
     _listenJobCards();
     _listenCustomers();
+    _listenBillingEstimates();
+    _listenInventory();
     _applySearch();
     _applyInitialSection();
   }
@@ -69,6 +80,10 @@ class HomeReceptionistController extends GetxController {
     searchController.dispose();
     _jobCardSubscription?.cancel();
     _customerSubscription?.cancel();
+    _billingSubscription?.cancel();
+    _partSubscription?.cancel();
+    _vendorSubscription?.cancel();
+    _purchaseOrderSubscription?.cancel();
     super.onClose();
   }
 
@@ -145,57 +160,7 @@ class HomeReceptionistController extends GetxController {
 
     jobCards.clear();
 
-    billingItems
-      ..clear()
-      ..addAll(<ReceptionistBillingItem>[
-        _mapBillingToItem(
-          BillingEstimateModel(
-            id: AppConstants.sampleBillingIdText.tr,
-            customerName: AppConstants.sampleCustomerNameText.tr,
-            email: AppConstants.sampleEmailText.tr,
-            mobileNumber: AppConstants.sampleMobileNumberText.tr,
-            address: AppConstants.sampleAddressText.tr,
-            brandName: AppConstants.sampleBrandNameText.tr,
-            vehicleType: AppConstants.vehicleTypeSedanText.tr,
-            vehicleNumber: AppConstants.sampleVehicleNumberText.tr,
-            fuelType: AppConstants.fuelTypePetrolText.tr,
-            vehicleMake: AppConstants.sampleVehicleMakeText.tr,
-            yearOfManufacture: AppConstants.sampleVehicleYearText.tr,
-            laborCost: 2850,
-            partsCost: 5600,
-            partName: AppConstants.samplePartNameText.tr,
-            partCode: AppConstants.samplePartCodeText.tr,
-            quantityRequired: 2,
-            partPrice: 1200,
-            status: 'rejected',
-            createdAt: DateTime(now.year, now.month, 5),
-          ),
-        ),
-        _mapBillingToItem(
-          BillingEstimateModel(
-            id: 'EST-0002',
-            customerName: AppConstants.sampleCustomerNameText.tr,
-            email: AppConstants.sampleEmailText.tr,
-            mobileNumber: AppConstants.sampleMobileNumberText.tr,
-            address: AppConstants.sampleAddressText.tr,
-            brandName: AppConstants.sampleBrandNameText.tr,
-            vehicleType: AppConstants.vehicleTypeSuvText.tr,
-            vehicleNumber: AppConstants.sampleVehicleNumberText.tr,
-            fuelType: AppConstants.fuelTypeDieselText.tr,
-            vehicleMake: AppConstants.sampleVehicleMakeText.tr,
-            yearOfManufacture: AppConstants.sampleVehicleYearText.tr,
-            laborCost: 3500,
-            partsCost: 4200,
-            partName: AppConstants.samplePartNameText.tr,
-            partCode: AppConstants.samplePartCodeText.tr,
-            quantityRequired: 1,
-            partPrice: 3200,
-            status: 'approved',
-            createdAt: DateTime(now.year, now.month, 8),
-          ),
-        ),
-      ]);
-
+    billingItems.clear();
     filteredBillingItems = List<ReceptionistBillingItem>.from(billingItems);
 
     earningMetrics
@@ -282,200 +247,6 @@ class HomeReceptionistController extends GetxController {
         ),
       ]);
 
-    partItems
-      ..clear()
-      ..addAll(const <ReceptionistInventoryItem>[
-        ReceptionistInventoryItem(
-          code: 'PC-001',
-          title: 'Engine Oil 5W30',
-          subtitle: 'AutoLube Traders',
-          status: 'Low stock',
-          primaryMeta: '25 units',
-          secondaryMeta: '05 Feb 2025',
-          date: '05 Feb 2025',
-          amount: 2450,
-          details: <String, String>{
-            'Date': '05 Feb 2025',
-            'Part name': 'Engine Oil 5W30',
-            'Category': 'Lubricants',
-            'Vendor': 'AutoLube Traders',
-            'Stock': '25 units',
-            'Price': '₹450',
-            'Manufacturer name': 'Servo (IOC)',
-            'Warranty': '12 Month',
-          },
-        ),
-        ReceptionistInventoryItem(
-          code: 'PC-001',
-          title: 'Engine Oil 5W30',
-          subtitle: 'AutoLube Traders',
-          status: 'In stock',
-          primaryMeta: '25 units',
-          secondaryMeta: '05 Feb 2025',
-          date: '05 Feb 2025',
-          amount: 2450,
-          details: <String, String>{
-            'Date': '05 Feb 2025',
-            'Part name': 'Engine Oil 5W30',
-            'Category': 'Lubricants',
-            'Vendor': 'AutoLube Traders',
-            'Stock': '25 units',
-            'Price': '₹450',
-            'Manufacturer name': 'Servo (IOC)',
-            'Warranty': '12 Month',
-          },
-        ),
-        ReceptionistInventoryItem(
-          code: 'PC-001',
-          title: 'Engine Oil 5W30',
-          subtitle: 'AutoLube Traders',
-          status: 'Out stock',
-          primaryMeta: '25 units',
-          secondaryMeta: '05 Feb 2025',
-          date: '05 Feb 2025',
-          amount: 2450,
-          details: <String, String>{
-            'Date': '05 Feb 2025',
-            'Part name': 'Engine Oil 5W30',
-            'Category': 'Lubricants',
-            'Vendor': 'AutoLube Traders',
-            'Stock': '25 units',
-            'Price': '₹450',
-            'Manufacturer name': 'Servo (IOC)',
-            'Warranty': '12 Month',
-          },
-        ),
-      ]);
-
-    vendorItems
-      ..clear()
-      ..addAll(const <ReceptionistInventoryItem>[
-        ReceptionistInventoryItem(
-          code: 'V001',
-          title: 'AutoSpare Distributors',
-          subtitle: 'Ramesh Patel',
-          headerSubtitle: 'ravi.patel@example.com',
-          status: 'Available',
-          primaryMeta: 'sales@autospare.in',
-          secondaryMeta: '05 Feb 2025',
-          date: '05 Feb 2025',
-          amount: 9876543210,
-          details: <String, String>{
-            'Contact Person': 'Ramesh Patel',
-            'Mobile no.': '9090909090',
-            'Vendor name': 'AutoSpare Distributors',
-            'Address': 'Katargam, surat',
-            'Categories Supplied': 'Engine Oil, Filters, Brake Parts',
-            'Gender': 'Male',
-          },
-        ),
-        ReceptionistInventoryItem(
-          code: 'V001',
-          title: 'AutoSpare Distributors',
-          subtitle: 'Ramesh Patel',
-          headerSubtitle: 'ravi.patel@example.com',
-          status: 'Available',
-          primaryMeta: 'sales@autospare.in',
-          secondaryMeta: '05 Feb 2025',
-          date: '05 Feb 2025',
-          amount: 9876543210,
-          details: <String, String>{
-            'Contact Person': 'Ramesh Patel',
-            'Mobile no.': '9090909090',
-            'Vendor name': 'AutoSpare Distributors',
-            'Address': 'Katargam, surat',
-            'Categories Supplied': 'Engine Oil, Filters, Brake Parts',
-            'Gender': 'Male',
-          },
-        ),
-        ReceptionistInventoryItem(
-          code: 'V001',
-          title: 'AutoSpare Distributors',
-          subtitle: 'Ramesh Patel',
-          headerSubtitle: 'ravi.patel@example.com',
-          status: 'Available',
-          primaryMeta: 'sales@autospare.in',
-          secondaryMeta: '05 Feb 2025',
-          date: '05 Feb 2025',
-          amount: 9876543210,
-          details: <String, String>{
-            'Contact Person': 'Ramesh Patel',
-            'Mobile no.': '9090909090',
-            'Vendor name': 'AutoSpare Distributors',
-            'Address': 'Katargam, surat',
-            'Categories Supplied': 'Engine Oil, Filters, Brake Parts',
-            'Gender': 'Male',
-          },
-        ),
-      ]);
-
-    purchaseOrderItems
-      ..clear()
-      ..addAll(const <ReceptionistInventoryItem>[
-        ReceptionistInventoryItem(
-          code: 'V001',
-          title: 'TechSupply Co.',
-          subtitle: 'Ramesh Patel',
-          headerSubtitle: 'ravi.patel@example.com',
-          status: 'Active',
-          primaryMeta: 'sales@autospare.in',
-          secondaryMeta: '05 Feb 2025',
-          date: '05 Feb 2025',
-          amount: 9876543210,
-          details: <String, String>{
-            'Purchase date': '05/16/2024',
-            'Mobile no.': '9090909090',
-            'Address': 'Katargam, surat',
-            'Manufacturer name': 'Alpha Industries',
-            'Part name': 'Servo (IOC)',
-            'Price': '5000',
-            'Quantity': '24',
-            'Amount': '5000',
-          },
-        ),
-        ReceptionistInventoryItem(
-          code: 'V001',
-          title: 'AutoSpare Distributors',
-          subtitle: 'Ramesh Patel',
-          headerSubtitle: 'ravi.patel@example.com',
-          status: 'Inactive',
-          primaryMeta: 'sales@autospare.in',
-          secondaryMeta: '05 Feb 2025',
-          date: '05 Feb 2025',
-          amount: 9876543210,
-          details: <String, String>{
-            'Purchase date': '05/16/2024',
-            'Mobile no.': '9090909090',
-            'Address': 'Katargam, surat',
-            'Manufacturer name': 'Alpha Industries',
-            'Part name': 'Servo (IOC)',
-            'Price': '5000',
-            'Quantity': '24',
-            'Amount': '5000',
-          },
-        ),
-        ReceptionistInventoryItem(
-          code: 'V001',
-          title: 'AutoSpare Distributors',
-          subtitle: 'Ramesh Patel',
-          headerSubtitle: 'ravi.patel@example.com',
-          status: 'Active',
-          primaryMeta: 'sales@autospare.in',
-          secondaryMeta: '05 Feb 2025',
-          date: '05 Feb 2025',
-          amount: 9876543210,
-          details: <String, String>{
-            'Purchase date': '05/16/2024',
-            'Mobile no.': '9090909090',
-            'Address': 'Katargam, surat',
-            'Manufacturer name': 'Alpha Industries',
-            'Part name': 'Servo (IOC)',
-            'Price': '5000',
-            'Quantity': '24',
-            'Amount': '5000',
-          },
-        ),
-      ]);
   }
 
   void _listenJobCards() {
@@ -500,6 +271,52 @@ class HomeReceptionistController extends GetxController {
         ..clear()
         ..addAll(data);
       _applySearch();
+      update();
+    });
+  }
+
+  void _listenBillingEstimates() {
+    _billingSubscription?.cancel();
+    _billingSubscription = _billingService.watchEstimates().listen((
+      List<BillingEstimateModel> data,
+    ) {
+      billingItems
+        ..clear()
+        ..addAll(data.map(_mapBillingToItem));
+      _applySearch();
+      update();
+    });
+  }
+
+  void _listenInventory() {
+    _partSubscription?.cancel();
+    _vendorSubscription?.cancel();
+    _purchaseOrderSubscription?.cancel();
+
+    _partSubscription = _inventoryService.watchParts().listen((
+      List<PartRecordModel> data,
+    ) {
+      partItems
+        ..clear()
+        ..addAll(data.map(_mapPartToItem));
+      update();
+    });
+
+    _vendorSubscription = _inventoryService.watchVendors().listen((
+      List<VendorRecordModel> data,
+    ) {
+      vendorItems
+        ..clear()
+        ..addAll(data.map(_mapVendorToItem));
+      update();
+    });
+
+    _purchaseOrderSubscription = _inventoryService.watchPurchaseOrders().listen((
+      List<PurchaseOrderRecordModel> data,
+    ) {
+      purchaseOrderItems
+        ..clear()
+        ..addAll(data.map(_mapPurchaseOrderToItem));
       update();
     });
   }
@@ -536,6 +353,83 @@ class HomeReceptionistController extends GetxController {
       amount: estimate.totalAmount,
       date: estimate.createdAt,
       statusTone: tone,
+    );
+  }
+
+  ReceptionistInventoryItem _mapPartToItem(PartRecordModel model) {
+    final String stockLabel = '${model.stockQuantity} units';
+    return ReceptionistInventoryItem(
+      documentId: model.documentId,
+      code: model.code,
+      title: model.partName,
+      subtitle: model.vendorName,
+      imagePath: model.imageUrl,
+      status: _inventoryStockStatus(stockLabel),
+      primaryMeta: stockLabel,
+      secondaryMeta: model.date,
+      date: model.date,
+      amount: model.price,
+      details: <String, String>{
+        'Date': model.date,
+        'Part name': model.partName,
+        'Category': model.category,
+        'Vendor': model.vendorName,
+        'Stock': stockLabel,
+        'Price': _formatRupee(model.price.toString()),
+        'Manufacturer name': model.manufacturerName,
+        'Warranty': model.warranty,
+      },
+    );
+  }
+
+  ReceptionistInventoryItem _mapVendorToItem(VendorRecordModel model) {
+    return ReceptionistInventoryItem(
+      documentId: model.documentId,
+      code: model.code,
+      title: model.vendorName,
+      subtitle: model.contactPersonName,
+      imagePath: model.logoUrl,
+      headerSubtitle: model.email,
+      status: 'Available',
+      primaryMeta: model.email,
+      secondaryMeta: formatDate(model.updatedAt ?? model.createdAt ?? DateTime.now()),
+      date: formatDate(model.updatedAt ?? model.createdAt ?? DateTime.now()),
+      amount: _parseAmount(model.mobileNumber),
+      details: <String, String>{
+        'Contact Person': model.contactPersonName,
+        'Mobile no.': model.mobileNumber,
+        'Vendor name': model.vendorName,
+        'Address': model.address,
+        'Categories Supplied': model.categories.join(', '),
+        'Gender': model.gender,
+      },
+    );
+  }
+
+  ReceptionistInventoryItem _mapPurchaseOrderToItem(
+    PurchaseOrderRecordModel model,
+  ) {
+    return ReceptionistInventoryItem(
+      documentId: model.documentId,
+      code: model.code,
+      title: model.vendorName,
+      subtitle: model.partName,
+      headerSubtitle: model.email,
+      status: 'Active',
+      primaryMeta: model.email,
+      secondaryMeta: model.purchaseDate,
+      date: model.purchaseDate,
+      amount: model.amount,
+      details: <String, String>{
+        'Purchase date': model.purchaseDate,
+        'Mobile no.': model.mobileNumber,
+        'Address': model.address,
+        'Manufacturer name': model.manufacturerName,
+        'Part name': model.partName,
+        'Price': model.price.toString(),
+        'Quantity': model.quantity.toString(),
+        'Amount': _formatRupee(model.amount.toString()),
+      },
     );
   }
 
@@ -634,19 +528,20 @@ class HomeReceptionistController extends GetxController {
     final dynamic result = await Get.toNamed(
       RoutesConstants.createBillingEstimateScreen,
     );
-    final BillingEstimateModel? created =
-        result is BillingEstimateModel ? result : null;
-    if (created == null) {
+    final String? message =
+        result is Map ? result['message']?.toString() : null;
+    if (message == null || message.trim().isEmpty) {
       return;
     }
-
-    final String estimateId =
-        'EST-${(billingItems.length + 1).toString().padLeft(4, '0')}';
-    final BillingEstimateModel estimate = created.copyWith(id: estimateId);
-    billingItems.insert(0, _mapBillingToItem(estimate));
-    filteredBillingItems = List<ReceptionistBillingItem>.from(billingItems);
     selectedNavIndex = 3;
     currentSection = ReceptionistHomeSection.billing;
+    Get.snackbar(
+      AppConstants.successText.tr,
+      message,
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: ColorConstants.greenSuccess,
+      colorText: ColorConstants.white,
+    );
     update();
   }
 
@@ -899,21 +794,33 @@ class HomeReceptionistController extends GetxController {
     }
   }
 
-  void onCreateInventoryItemTap() {
+  Future<void> onCreateInventoryItemTap() async {
+    dynamic result;
     switch (selectedInventoryTab) {
       case ReceptionistInventoryTab.part:
-        Get.toNamed(RoutesConstants.addPartScreen);
+        result = await Get.toNamed(RoutesConstants.addPartScreen);
         break;
       case ReceptionistInventoryTab.vendor:
-        Get.toNamed(RoutesConstants.addVendorScreen);
+        result = await Get.toNamed(RoutesConstants.addVendorScreen);
         break;
       case ReceptionistInventoryTab.purchaseOrder:
-        Get.toNamed(RoutesConstants.addPurchaseOrderScreen);
+        result = await Get.toNamed(RoutesConstants.addPurchaseOrderScreen);
         break;
+    }
+    final String? message =
+        result is Map ? result['message']?.toString() : null;
+    if (message != null && message.trim().isNotEmpty) {
+      Get.snackbar(
+        AppConstants.successText.tr,
+        message,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: ColorConstants.greenSuccess,
+        colorText: ColorConstants.white,
+      );
     }
   }
 
-  ReceptionistInventoryItem createPartItem({
+  Future<ReceptionistInventoryItem> savePart({
     ReceptionistInventoryItem? existingItem,
     required String date,
     required String partName,
@@ -924,40 +831,35 @@ class HomeReceptionistController extends GetxController {
     required String manufacturerName,
     required String warranty,
     String imagePath = '',
-  }) {
-    final int amount = _parseAmount(price);
-    final String code = existingItem?.code ?? _nextInventoryCode('PC', partItems);
-    final String normalizedStock = stock.trim().isEmpty ? '0 units' : stock.trim();
-    final String normalizedPrice = _formatRupee(price);
-    final String status = _inventoryStockStatus(normalizedStock);
-    final ReceptionistInventoryItem item = ReceptionistInventoryItem(
-      code: code,
-      title: partName.trim(),
-      subtitle: vendorName.trim(),
-      imagePath: imagePath.trim(),
-      status: status,
-      primaryMeta: normalizedStock,
-      secondaryMeta: date.trim(),
-      date: date.trim(),
-      amount: amount,
-      details: <String, String>{
-        'Date': date.trim(),
-        'Part name': partName.trim(),
-        'Category': category.trim(),
-        'Vendor': vendorName.trim(),
-        'Stock': normalizedStock,
-        'Price': normalizedPrice,
-        'Manufacturer name': manufacturerName.trim(),
-        'Warranty': warranty.trim(),
-      },
+    dynamic imageFile,
+    dynamic imageBytes,
+    String? imageFileName,
+  }) async {
+    final String normalizedStock = stock.trim().isEmpty ? '0' : stock.trim();
+    final PartRecordModel saved = await _inventoryService.savePart(
+      PartRecordModel(
+        documentId: existingItem?.documentId ?? '',
+        code: existingItem?.code ?? _nextInventoryCode('PC', partItems),
+        date: date.trim(),
+        partName: partName.trim(),
+        category: category.trim(),
+        vendorName: vendorName.trim(),
+        stockQuantity: _parseAmount(normalizedStock),
+        price: _parseAmount(price),
+        manufacturerName: manufacturerName.trim(),
+        warranty: warranty.trim(),
+        imageUrl: imagePath.trim(),
+        createdAt: null,
+        updatedAt: null,
+      ),
+      imageFile: imageFile,
+      imageBytes: imageBytes,
+      imageFileName: imageFileName,
     );
-
-    _upsertInventoryItem(partItems, item, existingItem: existingItem);
-    update();
-    return item;
+    return _mapPartToItem(saved);
   }
 
-  ReceptionistInventoryItem createVendorItem({
+  Future<ReceptionistInventoryItem> saveVendor({
     ReceptionistInventoryItem? existingItem,
     required String contactPersonName,
     required String vendorName,
@@ -966,35 +868,37 @@ class HomeReceptionistController extends GetxController {
     required String address,
     required List<String> categories,
     required String gender,
-  }) {
-    final String code = existingItem?.code ?? _nextInventoryCode('V', vendorItems);
-    final String categoryLabel = categories.join(', ');
-    final ReceptionistInventoryItem item = ReceptionistInventoryItem(
-      code: code,
-      title: vendorName.trim(),
-      subtitle: contactPersonName.trim(),
-      headerSubtitle: email.trim(),
-      status: 'Available',
-      primaryMeta: email.trim(),
-      secondaryMeta: formatDate(DateTime.now()),
-      date: formatDate(DateTime.now()),
-      amount: _parseAmount(mobileNumber),
-      details: <String, String>{
-        'Contact Person': contactPersonName.trim(),
-        'Mobile no.': mobileNumber.trim(),
-        'Vendor name': vendorName.trim(),
-        'Address': address.trim(),
-        'Categories Supplied': categoryLabel,
-        'Gender': gender.trim(),
-      },
+    String logoUrl = '',
+    dynamic logoFile,
+    dynamic logoBytes,
+    String? logoFileName,
+  }) async {
+    final VendorRecordModel saved = await _inventoryService.saveVendor(
+      VendorRecordModel(
+        documentId: existingItem?.documentId ?? '',
+        code: existingItem?.code ?? _nextInventoryCode('V', vendorItems),
+        contactPersonName: contactPersonName.trim(),
+        vendorName: vendorName.trim(),
+        mobileNumber: mobileNumber.trim(),
+        email: email.trim(),
+        address: address.trim(),
+        categories: categories
+            .map((String value) => value.trim())
+            .where((String value) => value.isNotEmpty)
+            .toList(),
+        gender: gender.trim(),
+        logoUrl: logoUrl.trim(),
+        createdAt: null,
+        updatedAt: null,
+      ),
+      logoFile: logoFile,
+      logoBytes: logoBytes,
+      logoFileName: logoFileName,
     );
-
-    _upsertInventoryItem(vendorItems, item, existingItem: existingItem);
-    update();
-    return item;
+    return _mapVendorToItem(saved);
   }
 
-  ReceptionistInventoryItem createPurchaseOrderItem({
+  Future<ReceptionistInventoryItem> savePurchaseOrder({
     ReceptionistInventoryItem? existingItem,
     required String purchaseDate,
     required String vendorName,
@@ -1005,41 +909,30 @@ class HomeReceptionistController extends GetxController {
     required String partName,
     required String price,
     required String quantity,
-  }) {
+  }) async {
     final int unitPrice = _parseAmount(price);
-    final int quantityValue = int.tryParse(quantity.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-    final int totalAmount = unitPrice * quantityValue;
-    final String code =
-        existingItem?.code ?? _nextInventoryCode('PUR', purchaseOrderItems);
-    final ReceptionistInventoryItem item = ReceptionistInventoryItem(
-      code: code,
-      title: vendorName.trim(),
-      subtitle: partName.trim(),
-      headerSubtitle: email.trim(),
-      status: 'Active',
-      primaryMeta: email.trim(),
-      secondaryMeta: purchaseDate.trim(),
-      date: purchaseDate.trim(),
-      amount: totalAmount,
-      details: <String, String>{
-        'Purchase date': purchaseDate.trim(),
-        'Mobile no.': mobileNumber.trim(),
-        'Address': address.trim(),
-        'Manufacturer name': manufacturerName.trim(),
-        'Part name': partName.trim(),
-        'Price': _formatPlainNumber(price),
-        'Quantity': quantityValue.toString(),
-        'Amount': _formatRupee(totalAmount.toString()),
-      },
+    final int quantityValue =
+        int.tryParse(quantity.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+    final PurchaseOrderRecordModel saved =
+        await _inventoryService.savePurchaseOrder(
+      PurchaseOrderRecordModel(
+        documentId: existingItem?.documentId ?? '',
+        code: existingItem?.code ?? _nextInventoryCode('PUR', purchaseOrderItems),
+        purchaseDate: purchaseDate.trim(),
+        vendorName: vendorName.trim(),
+        mobileNumber: mobileNumber.trim(),
+        email: email.trim(),
+        address: address.trim(),
+        manufacturerName: manufacturerName.trim(),
+        partName: partName.trim(),
+        price: unitPrice,
+        quantity: quantityValue,
+        amount: unitPrice * quantityValue,
+        createdAt: null,
+        updatedAt: null,
+      ),
     );
-
-    _upsertInventoryItem(
-      purchaseOrderItems,
-      item,
-      existingItem: existingItem,
-    );
-    update();
-    return item;
+    return _mapPurchaseOrderToItem(saved);
   }
 
   List<String> availableVendorNames() {
@@ -1084,23 +977,6 @@ class HomeReceptionistController extends GetxController {
     return _nextInventoryCode('PUR', purchaseOrderItems);
   }
 
-  void _upsertInventoryItem(
-    List<ReceptionistInventoryItem> target,
-    ReceptionistInventoryItem item, {
-    ReceptionistInventoryItem? existingItem,
-  }) {
-    if (existingItem != null) {
-      final int existingIndex = target.indexWhere(
-        (ReceptionistInventoryItem current) => identical(current, existingItem),
-      );
-      if (existingIndex >= 0) {
-        target[existingIndex] = item;
-        return;
-      }
-    }
-    target.insert(0, item);
-  }
-
   String _nextInventoryCode(
     String prefix,
     List<ReceptionistInventoryItem> items,
@@ -1139,10 +1015,6 @@ class HomeReceptionistController extends GetxController {
   String _formatRupee(String value) {
     final int amount = _parseAmount(value);
     return '${AppConstants.currencySymbol.tr}$amount';
-  }
-
-  String _formatPlainNumber(String value) {
-    return _parseAmount(value).toString();
   }
 
   void onExportEarningsTap() {

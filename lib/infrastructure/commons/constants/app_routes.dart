@@ -102,6 +102,28 @@ class RoutesConstants {
   static const String homeScreen = "/homeScreen";
   static const String homeCustomerScreen = "/homeCustomerScreen";
   static const String homeReceptionistScreen = "/homeReceptionistScreen";
+  static const String homeInventoryManagerScreen =
+      "/homeInventoryManagerScreen";
+  static const String inventoryManagerJobBaseInventoryScreen =
+      "/inventoryManagerJobBaseInventoryScreen";
+  static const String inventoryManagerPartsScreen =
+      "/inventoryManagerPartsScreen";
+  static const String inventoryManagerAddPartScreen =
+      "/inventoryManagerAddPartScreen";
+  static const String inventoryManagerPartDetailsScreen =
+      "/inventoryManagerPartDetailsScreen";
+  static const String inventoryManagerVendorsScreen =
+      "/inventoryManagerVendorsScreen";
+  static const String inventoryManagerAddVendorScreen =
+      "/inventoryManagerAddVendorScreen";
+  static const String inventoryManagerVendorDetailsScreen =
+      "/inventoryManagerVendorDetailsScreen";
+  static const String inventoryManagerPurchaseOrdersScreen =
+      "/inventoryManagerPurchaseOrdersScreen";
+  static const String inventoryManagerAddPurchaseOrderScreen =
+      "/inventoryManagerAddPurchaseOrderScreen";
+  static const String inventoryManagerPurchaseOrderDetailsScreen =
+      "/inventoryManagerPurchaseOrderDetailsScreen";
   static const String vehicleServiceHistoryScreen =
       "/vehicleServiceHistoryScreen";
   static const String suggestedRepairsScreen = "/suggestedRepairsScreen";

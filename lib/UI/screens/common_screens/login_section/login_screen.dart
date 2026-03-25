@@ -64,7 +64,63 @@ class LoginScreen extends GetView<LoginController> {
                     ),
                   ),
                   SizedBox(height: h * 0.05),
-
+                  // ── Login with Google Button ──
+                  controller.isGoogleLoading
+                      ? PrimaryActionButton(
+                          onPressed: () {},
+                          child: const SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2.5,
+                            ),
+                          ),
+                        )
+                      : PrimaryActionButton(
+                          onPressed: controller.onGoogleLogin,
+                          text: AppConstants.loginWithGoogleText.tr,
+                          backgroundColor: ColorConstants.white,
+                          borderColor: ColorConstants.primaryBtnBorderColor,
+                          icon: Image.asset(
+                            ImageConstants.googleIcon,
+                            width: w * 0.055,
+                            height: h * 0.025,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                  SizedBox(height: h * 0.02),
+                  // ── OR Divider ──
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Divider(
+                          color: ColorConstants.authDividerTextColor,
+                          thickness: 1,
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: w * 0.03),
+                        child: Text(
+                          AppConstants.orText.tr,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: ColorConstants.authDividerTextColor,
+                            fontFamily: FontConstant.archivoMedium,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Divider(
+                          color: ColorConstants.authDividerTextColor,
+                          thickness: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: h * 0.02),
                   // ── Email ID Label ──
                   buildLabel(AppConstants.emailIdText.tr),
                   SizedBox(height: h * 0.008),
@@ -112,7 +168,7 @@ class LoginScreen extends GetView<LoginController> {
                             child: Checkbox(
                               value: controller.rememberMe,
                               onChanged: controller.toggleRememberMe,
-                              activeColor: ColorConstants.black,
+                              activeColor: ColorConstants.primaryBtnColor,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(3),
                               ),
@@ -173,62 +229,9 @@ class LoginScreen extends GetView<LoginController> {
                         ),
                   SizedBox(height: h * 0.02),
 
-                  // ── OR Divider ──
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Divider(
-                          color: ColorConstants.greyE8,
-                          thickness: 1,
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: w * 0.03),
-                        child: Text(
-                          AppConstants.orText.tr,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: ColorConstants.greyBB,
-                            fontFamily: FontConstant.archivoMedium,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Divider(
-                          color: ColorConstants.greyE8,
-                          thickness: 1,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: h * 0.02),
 
-                  // ── Login with Google Button ──
-                  controller.isGoogleLoading
-                      ? PrimaryActionButton(
-                          onPressed: () {},
-                          child: const SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2.5,
-                            ),
-                          ),
-                        )
-                      : PrimaryActionButton(
-                          onPressed: controller.onGoogleLogin,
-                          text: AppConstants.loginWithGoogleText.tr,
-                          icon: Image.asset(
-                            ImageConstants.googleIcon,
-                            width: w * 0.055,
-                            height: h * 0.025,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                  SizedBox(height: h * 0.02),
+
+
 
                   // ── Don't have an account ──
                   Center(
@@ -245,7 +248,7 @@ class LoginScreen extends GetView<LoginController> {
                           TextSpan(
                             text: AppConstants.signUpText.tr,
                             style: TextStyle(
-                              color: ColorConstants.black,
+                              color: ColorConstants.authLinkTextColor,
                               fontFamily: FontConstant.archivoBold,
                               fontWeight: FontWeight.w600,
                             ),

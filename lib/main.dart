@@ -20,6 +20,8 @@ import 'package:garage_hub/infrastructure/shared/network/no_internet_view.dart';
 import 'package:garage_hub/infrastructure/shared/shared_preference_service.dart';
 import 'package:garage_hub/infrastructure/services/auth_service.dart';
 import 'package:garage_hub/infrastructure/services/customer_service.dart';
+import 'package:garage_hub/infrastructure/services/billing_service.dart';
+import 'package:garage_hub/infrastructure/services/inventory_service.dart';
 import 'package:garage_hub/infrastructure/services/profile_service.dart';
 import 'package:toastification/toastification.dart';
 
@@ -156,7 +158,9 @@ class MyAppState extends State<MyApp> {
         navigatorKey: Keys.navKey,
         initialBinding: BindingsBuilder(() {
           Get.put(AuthService());
+          Get.put(BillingService());
           Get.put(CustomerService());
+          Get.put(InventoryService());
           Get.put(ProfileService());
         }),
         theme: ThemeData(

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:garage_hub/infrastructure/models/job_card_details_model.dart';
+import 'package:garage_hub/infrastructure/models/job_card_part_request_status.dart';
 import 'package:garage_hub/infrastructure/models/job_card_status.dart';
 
 class JobCardCreationModel {
@@ -33,6 +34,7 @@ class JobCardCreationModel {
   String partCode;
   String quantityRequired;
   String partPrice;
+  String partRequestStatus;
   List<JobCardNote> notes;
 
   JobCardCreationModel({
@@ -66,6 +68,7 @@ class JobCardCreationModel {
     this.partCode = '',
     this.quantityRequired = '',
     this.partPrice = '',
+    this.partRequestStatus = 'none',
     this.notes = const <JobCardNote>[],
   });
 
@@ -99,6 +102,7 @@ class JobCardCreationModel {
       'partCode': partCode,
       'quantityRequired': quantityRequired,
       'partPrice': partPrice,
+      'partRequestStatus': partRequestStatus,
       'notes': notes.map((JobCardNote note) => note.toJson()).toList(),
     };
   }
@@ -107,6 +111,13 @@ class JobCardCreationModel {
 
   set statusEnum(JobCardStatus value) {
     status = value.value;
+  }
+
+  JobCardPartRequestStatus get partRequestStatusEnum =>
+      JobCardPartRequestStatusX.fromValue(partRequestStatus);
+
+  set partRequestStatusEnum(JobCardPartRequestStatus value) {
+    partRequestStatus = value.value;
   }
 
   factory JobCardCreationModel.fromJson(
@@ -159,6 +170,7 @@ class JobCardCreationModel {
       partCode: json['partCode']?.toString() ?? '',
       quantityRequired: json['quantityRequired']?.toString() ?? '',
       partPrice: json['partPrice']?.toString() ?? '',
+      partRequestStatus: json['partRequestStatus']?.toString() ?? 'none',
       notes: ((json['notes'] as List<dynamic>?) ?? const <dynamic>[])
           .whereType<Map<dynamic, dynamic>>()
           .map(

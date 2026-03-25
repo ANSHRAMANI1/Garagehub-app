@@ -5,6 +5,22 @@ import 'package:garage_hub/UI/screens/mechanic_screens/home_section_mechanic/hom
 import 'package:garage_hub/UI/screens/mechanic_screens/home_section_mechanic/home_screen_mechanic.dart';
 import 'package:garage_hub/UI/screens/mechanic_screens/upload_image_to_job_section/upload_image_to_job_binding.dart';
 import 'package:garage_hub/UI/screens/mechanic_screens/upload_image_to_job_section/upload_image_to_job_screen.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/home_inventory_manager_binding.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/home_screen_inventory_manager.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/job_base_inventory_section/inventory_manager_job_base_inventory_binding.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/job_base_inventory_section/inventory_manager_job_base_inventory_screen.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/parts_section/inventory_manager_add_part_screen.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/parts_section/inventory_manager_part_details_screen.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/parts_section/inventory_manager_parts_binding.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/parts_section/inventory_manager_parts_screen.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/purchase_orders_section/inventory_manager_add_purchase_order_screen.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/purchase_orders_section/inventory_manager_purchase_order_details_screen.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/purchase_orders_section/inventory_manager_purchase_orders_binding.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/purchase_orders_section/inventory_manager_purchase_orders_screen.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/vendor_section/inventory_manager_add_vendor_screen.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/vendor_section/inventory_manager_vendor_details_screen.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/vendor_section/inventory_manager_vendors_binding.dart';
+import 'package:garage_hub/UI/screens/inventory_manager_screens/vendor_section/inventory_manager_vendors_screen.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_pop_scope.dart';
 
@@ -193,6 +209,56 @@ class AppPages {
         child: const HomeReceptionistScreen(),
       ),
       binding: HomeReceptionistBinding(),
+    ),
+    GetPage(
+      name: RoutesConstants.homeInventoryManagerScreen,
+      page: () => AppPopScope(child: const HomeInventoryManagerScreen()),
+      binding: InventoryManagerHomeBinding(),
+    ),
+    GetPage(
+      name: RoutesConstants.inventoryManagerJobBaseInventoryScreen,
+      page: () => AppPopScope(child: const InventoryManagerJobBaseInventoryScreen()),
+      binding: InventoryManagerJobBaseInventoryBinding(),
+    ),
+    GetPage(
+      name: RoutesConstants.inventoryManagerPartsScreen,
+      page: () => AppPopScope(child: const InventoryManagerPartsScreen()),
+      binding: InventoryManagerPartsBinding(),
+    ),
+    GetPage(
+      name: RoutesConstants.inventoryManagerAddPartScreen,
+      page: () => AppPopScope(child: const InventoryManagerAddPartScreen()),
+    ),
+    GetPage(
+      name: RoutesConstants.inventoryManagerPartDetailsScreen,
+      page: () => AppPopScope(child: const InventoryManagerPartDetailsScreen()),
+    ),
+    GetPage(
+      name: RoutesConstants.inventoryManagerVendorsScreen,
+      page: () => AppPopScope(child: const InventoryManagerVendorsScreen()),
+      binding: InventoryManagerVendorsBinding(),
+    ),
+    GetPage(
+      name: RoutesConstants.inventoryManagerAddVendorScreen,
+      page: () => AppPopScope(child: const InventoryManagerAddVendorScreen()),
+    ),
+    GetPage(
+      name: RoutesConstants.inventoryManagerVendorDetailsScreen,
+      page: () => AppPopScope(child: const InventoryManagerVendorDetailsScreen()),
+    ),
+    GetPage(
+      name: RoutesConstants.inventoryManagerPurchaseOrdersScreen,
+      page: () => AppPopScope(child: const InventoryManagerPurchaseOrdersScreen()),
+      binding: InventoryManagerPurchaseOrdersBinding(),
+    ),
+    GetPage(
+      name: RoutesConstants.inventoryManagerAddPurchaseOrderScreen,
+      page: () => AppPopScope(child: const InventoryManagerAddPurchaseOrderScreen()),
+    ),
+    GetPage(
+      name: RoutesConstants.inventoryManagerPurchaseOrderDetailsScreen,
+      page: () =>
+          AppPopScope(child: const InventoryManagerPurchaseOrderDetailsScreen()),
     ),
     GetPage(
       name: RoutesConstants.vehicleServiceHistoryScreen,

@@ -244,13 +244,16 @@ class HomeCustomerScreen extends GetView<HomeCustomerController> {
         SizedBox(height: screenHeight * 0.015),
         ...controller.filteredRepairs
             .map(
-              (SuggestedRepairCard card) => SuggestedRepairCardWidget(
-                jobId: card.jobId,
-                status: card.status,
-                title: card.title,
-                description: card.description,
-                showApproveAction: card.isApprovalRequired,
-                onApproveTap: () => controller.onApproveRepairTap(card),
+              (SuggestedRepairCard card) => GestureDetector(
+                onTap: () => controller.openSuggestedRepair(card),
+                child: SuggestedRepairCardWidget(
+                  jobId: card.jobId,
+                  status: card.status,
+                  title: card.title,
+                  description: card.description,
+                  showApproveAction: card.isApprovalRequired,
+                  onApproveTap: () => controller.onApproveRepairTap(card),
+                ),
               ),
             ),
       ],

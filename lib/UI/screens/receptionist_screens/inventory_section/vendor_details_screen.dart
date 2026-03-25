@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
@@ -74,21 +77,7 @@ class VendorDetailsScreen extends StatelessWidget {
               ),
             ),
             SizedBox(height: screenHeight * 0.016),
-            Container(
-              width: screenWidth * 0.17,
-              height: screenWidth * 0.17,
-              decoration: BoxDecoration(
-                color: ColorConstants.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: ColorConstants.greyE0),
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.person_outline,
-                size: screenHeight * 0.04,
-                color: ColorConstants.grey888,
-              ),
-            ),
+            _VendorAvatar(imagePath: item.imagePath),
             SizedBox(height: screenHeight * 0.016),
             Text(
               item.title,
@@ -115,6 +104,62 @@ class VendorDetailsScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _VendorAvatar extends StatelessWidget {
+  const _VendorAvatar({required this.imagePath});
+
+  final String imagePath;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool hasImage = imagePath.trim().isNotEmpty;
+    final bool hasRemoteImage =
+        imagePath.trim().startsWith('http://') ||
+        imagePath.trim().startsWith('https://');
+
+    return Container(
+      width: screenWidth * 0.17,
+      height: screenWidth * 0.17,
+      decoration: BoxDecoration(
+        color: ColorConstants.white,
+        shape: BoxShape.circle,
+        border: Border.all(color: ColorConstants.greyE0),
+      ),
+      alignment: Alignment.center,
+      clipBehavior: Clip.antiAlias,
+      child: hasImage
+          ? (!kIsWeb && !hasRemoteImage
+              ? Image.file(
+                  File(imagePath),
+                  width: double.infinity,
+                  height: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => _VendorAvatarPlaceholder(),
+                )
+              : Image.network(
+                  imagePath,
+                  width: double.infinity,
+                  height: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => _VendorAvatarPlaceholder(),
+                ))
+          : const _VendorAvatarPlaceholder(),
+    );
+  }
+}
+
+class _VendorAvatarPlaceholder extends StatelessWidget {
+  const _VendorAvatarPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return Icon(
+      Icons.person_outline,
+      size: screenHeight * 0.04,
+      color: ColorConstants.grey888,
     );
   }
 }

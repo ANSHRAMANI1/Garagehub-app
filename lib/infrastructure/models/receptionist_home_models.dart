@@ -106,6 +106,7 @@ class ReceptionistPaymentRecord {
 }
 
 class ReceptionistInventoryItem {
+  final String documentId;
   final String code;
   final String title;
   final String subtitle;
@@ -119,6 +120,7 @@ class ReceptionistInventoryItem {
   final Map<String, String> details;
 
   const ReceptionistInventoryItem({
+    this.documentId = '',
     required this.code,
     required this.title,
     required this.subtitle,

@@ -1,7 +1,11 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_dialog.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/UI/screens/receptionist_screens/home_section_receptionist/home_receptionist_controller.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -10,6 +14,7 @@ import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
 import 'package:garage_hub/infrastructure/models/receptionist_home_models.dart';
+import 'package:image_picker/image_picker.dart';
 
 class AddVendorScreen extends StatefulWidget {
   const AddVendorScreen({super.key});
@@ -27,6 +32,7 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController addressController = TextEditingController();
   final TextEditingController categoriesController = TextEditingController();
+  final ImagePicker _imagePicker = ImagePicker();
   final List<String> _categoryOptions = <String>[
     'Lubricants',
     'Filters',
@@ -47,6 +53,10 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
   final List<String> _selectedCategories = <String>[];
   ReceptionistInventoryItem? editingItem;
   String selectedGender = 'Male';
+  XFile? selectedLogo;
+  Uint8List? selectedLogoBytes;
+  String existingLogoUrl = '';
+  bool isSaving = false;
 
   bool get isEditMode => editingItem != null;
 
@@ -96,6 +106,47 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
       categoriesController.text = _selectedCategories.join(', ');
     }
     selectedGender = item.details['Gender'] ?? 'Male';
+    existingLogoUrl = item.imagePath;
+  }
+
+  Future<void> _pickLogo(ImageSource source) async {
+    try {
+      final XFile? file = await _imagePicker.pickImage(
+        source: source,
+        imageQuality: 85,
+      );
+      if (file == null) {
+        return;
+      }
+      final Uint8List? bytes = kIsWeb ? await file.readAsBytes() : null;
+      setState(() {
+        selectedLogo = file;
+        selectedLogoBytes = bytes;
+      });
+    } catch (_) {
+      Get.snackbar(
+        AppConstants.errorText.tr,
+        'Unable to select company logo.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
+  void _showImageSourceDialog() {
+    Get.dialog<void>(
+      _ImageSourceDialog(
+        onGalleryTap: () async {
+          Get.back<void>();
+          await _pickLogo(ImageSource.gallery);
+        },
+        onCameraTap: () async {
+          Get.back<void>();
+          await _pickLogo(ImageSource.camera);
+        },
+      ),
+      barrierDismissible: true,
+      barrierColor: ColorConstants.blackWithAlpha30,
+    );
   }
 
   Future<void> _selectCategories() async {
@@ -197,7 +248,10 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
     });
   }
 
-  void _saveVendor() {
+  Future<void> _saveVendor() async {
+    if (isSaving) {
+      return;
+    }
     if (contactController.text.trim().isEmpty ||
         vendorController.text.trim().isEmpty ||
         mobileController.text.trim().isEmpty ||
@@ -221,23 +275,50 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
       return;
     }
 
-    final ReceptionistInventoryItem item = homeController.createVendorItem(
-      existingItem: editingItem,
-      contactPersonName: contactController.text,
-      vendorName: vendorController.text,
-      mobileNumber: mobileController.text,
-      email: emailController.text,
-      address: addressController.text,
-      categories: _selectedCategories,
-      gender: selectedGender,
-    );
+    setState(() {
+      isSaving = true;
+    });
 
-    Get.snackbar(
-      AppConstants.successText.tr,
-      isEditMode ? 'Vendor updated successfully.' : 'Vendor created successfully.',
-      snackPosition: SnackPosition.BOTTOM,
-    );
-    Get.back(result: item);
+    try {
+      final ReceptionistInventoryItem item = await homeController.saveVendor(
+        existingItem: editingItem,
+        contactPersonName: contactController.text,
+        vendorName: vendorController.text,
+        mobileNumber: mobileController.text,
+        email: emailController.text,
+        address: addressController.text,
+        categories: _selectedCategories,
+        gender: selectedGender,
+        logoUrl: existingLogoUrl,
+        logoFile: kIsWeb || selectedLogo == null ? null : File(selectedLogo!.path),
+        logoBytes: selectedLogoBytes,
+        logoFileName: selectedLogo?.name,
+      );
+
+      if (!mounted) {
+        return;
+      }
+      Get.back(
+        result: <String, dynamic>{
+          'item': item,
+          'message': isEditMode
+              ? 'Vendor updated successfully.'
+              : 'Vendor created successfully.',
+        },
+      );
+    } catch (_) {
+      Get.snackbar(
+        AppConstants.errorText.tr,
+        'Unable to save vendor right now.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
+    }
   }
 
   @override
@@ -259,7 +340,14 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: _VendorUploadCard(label: 'Company logo')),
+                      Expanded(
+                        child: _VendorUploadCard(
+                          label: 'Company logo',
+                          imagePath: selectedLogo?.path ?? existingLogoUrl,
+                          imageBytes: selectedLogoBytes,
+                          onTap: _showImageSourceDialog,
+                        ),
+                      ),
                       SizedBox(width: screenWidth * 0.02),
                       Expanded(
                         child: _VendorField(
@@ -386,6 +474,7 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
               textColor: ColorConstants.white,
               height: screenHeight * 0.065,
               borderRadius: 12,
+              isLoading: isSaving,
             ),
           ),
         ],
@@ -463,37 +552,104 @@ class _VendorField extends StatelessWidget {
 }
 
 class _VendorUploadCard extends StatelessWidget {
-  const _VendorUploadCard({required this.label});
+  const _VendorUploadCard({
+    required this.label,
+    this.imagePath = '',
+    this.imageBytes,
+    this.onTap,
+  });
+
+  final String label;
+  final String imagePath;
+  final Uint8List? imageBytes;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool hasImage = imagePath.trim().isNotEmpty || imageBytes != null;
+    final bool hasRemoteImage =
+        imagePath.trim().startsWith('http://') ||
+        imagePath.trim().startsWith('https://');
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: screenHeight * 0.135,
+        decoration: BoxDecoration(
+          color: ColorConstants.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: ColorConstants.greyE8),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: hasImage
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (imageBytes != null)
+                      Image.memory(imageBytes!, fit: BoxFit.cover)
+                    else if (!kIsWeb &&
+                        imagePath.trim().isNotEmpty &&
+                        !hasRemoteImage)
+                      Image.file(File(imagePath), fit: BoxFit.cover)
+                    else if (imagePath.trim().isNotEmpty)
+                      Image.network(
+                        imagePath,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) =>
+                            _VendorUploadPlaceholder(label: label),
+                      )
+                    else
+                      _VendorUploadPlaceholder(label: label),
+                    Positioned(
+                      right: 8,
+                      bottom: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: ColorConstants.blackWithAlpha30,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Icon(
+                          Icons.edit_outlined,
+                          color: ColorConstants.white,
+                          size: screenHeight * 0.02,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : _VendorUploadPlaceholder(label: label),
+        ),
+      ),
+    );
+  }
+}
+
+class _VendorUploadPlaceholder extends StatelessWidget {
+  const _VendorUploadPlaceholder({required this.label});
+
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: screenHeight * 0.135,
-      decoration: BoxDecoration(
-        color: ColorConstants.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ColorConstants.greyE8),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.cloud_upload_outlined,
-            size: screenHeight * 0.04,
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(
+          Icons.cloud_upload_outlined,
+          size: screenHeight * 0.04,
+          color: ColorConstants.grey888,
+        ),
+        SizedBox(height: screenHeight * 0.008),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
             color: ColorConstants.grey888,
+            fontFamily: FontConstant.archivoRegular,
           ),
-          SizedBox(height: screenHeight * 0.008),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              color: ColorConstants.grey888,
-              fontFamily: FontConstant.archivoRegular,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -533,6 +689,97 @@ class _GenderOption extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ImageSourceDialog extends StatelessWidget {
+  const _ImageSourceDialog({
+    required this.onGalleryTap,
+    required this.onCameraTap,
+  });
+
+  final VoidCallback onGalleryTap;
+  final VoidCallback onCameraTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return CommonDialog(
+      padding: EdgeInsets.fromLTRB(
+        screenWidth * 0.05,
+        screenHeight * 0.02,
+        screenWidth * 0.05,
+        screenHeight * 0.035,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _ImageSourceOptionCard(
+              label: AppConstants.galleryText.tr,
+              icon: Icons.photo_library_outlined,
+              onTap: onGalleryTap,
+            ),
+          ),
+          SizedBox(width: screenWidth * 0.05),
+          Expanded(
+            child: _ImageSourceOptionCard(
+              label: AppConstants.cameraText.tr,
+              icon: Icons.photo_camera_outlined,
+              onTap: onCameraTap,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ImageSourceOptionCard extends StatelessWidget {
+  const _ImageSourceOptionCard({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: screenWidth * 0.04,
+          vertical: screenHeight * 0.018,
+        ),
+        decoration: BoxDecoration(
+          color: ColorConstants.greyF5,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              color: ColorConstants.black,
+              size: screenHeight * 0.032,
+            ),
+            SizedBox(height: screenHeight * 0.01),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                color: ColorConstants.black,
+                fontFamily: FontConstant.archivoMedium,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

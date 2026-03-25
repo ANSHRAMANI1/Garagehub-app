@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class BillingEstimateModel {
   BillingEstimateModel({
     this.id = '',
@@ -88,4 +90,70 @@ class BillingEstimateModel {
       createdAt: createdAt ?? this.createdAt,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'id': id,
+      'customerName': customerName,
+      'email': email,
+      'mobileNumber': mobileNumber,
+      'address': address,
+      'brandName': brandName,
+      'vehicleType': vehicleType,
+      'vehicleNumber': vehicleNumber,
+      'fuelType': fuelType,
+      'vehicleMake': vehicleMake,
+      'yearOfManufacture': yearOfManufacture,
+      'laborCost': laborCost,
+      'partsCost': partsCost,
+      'partName': partName,
+      'partCode': partCode,
+      'quantityRequired': quantityRequired,
+      'partPrice': partPrice,
+      'status': status,
+      'createdAt': createdAt,
+    };
+  }
+
+  factory BillingEstimateModel.fromJson(
+    Map<String, dynamic> json, {
+    String documentId = '',
+  }) {
+    final dynamic createdAtRaw = json['createdAt'];
+    DateTime? parsedCreatedAt;
+    if (createdAtRaw is Timestamp) {
+      parsedCreatedAt = createdAtRaw.toDate();
+    } else if (createdAtRaw is DateTime) {
+      parsedCreatedAt = createdAtRaw;
+    }
+
+    return BillingEstimateModel(
+      id: (json['id'] ?? documentId).toString(),
+      customerName: (json['customerName'] ?? '').toString(),
+      email: (json['email'] ?? '').toString(),
+      mobileNumber: (json['mobileNumber'] ?? '').toString(),
+      address: (json['address'] ?? '').toString(),
+      brandName: (json['brandName'] ?? '').toString(),
+      vehicleType: (json['vehicleType'] ?? '').toString(),
+      vehicleNumber: (json['vehicleNumber'] ?? '').toString(),
+      fuelType: (json['fuelType'] ?? '').toString(),
+      vehicleMake: (json['vehicleMake'] ?? '').toString(),
+      yearOfManufacture: (json['yearOfManufacture'] ?? '').toString(),
+      laborCost: _readInt(json['laborCost']),
+      partsCost: _readInt(json['partsCost']),
+      partName: (json['partName'] ?? '').toString(),
+      partCode: (json['partCode'] ?? '').toString(),
+      quantityRequired: _readInt(json['quantityRequired']),
+      partPrice: _readInt(json['partPrice']),
+      status: (json['status'] ?? 'approved').toString(),
+      createdAt: parsedCreatedAt,
+    );
+  }
+}
+
+int _readInt(dynamic value) {
+  if (value is int) {
+    return value;
+  }
+  return int.tryParse((value ?? '').toString()) ?? 0;
 }

@@ -374,6 +374,7 @@ const Map<String, String> en = {
   "Mon": "Mon",
   "PremiumPlan": "Premium plan",
   "Receptionist": "Receptionist",
+  "Inventory Manager": "Inventory Manager",
   "Sat": "Sat",
   "Sun": "Sun",
   "Thu": "Thu",

@@ -174,6 +174,9 @@ class _ImageBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool hasImage = imagePath.trim().isNotEmpty;
+    final bool hasRemoteImage =
+        imagePath.trim().startsWith('http://') ||
+        imagePath.trim().startsWith('https://');
     return Container(
       height: screenHeight * 0.23,
       decoration: BoxDecoration(
@@ -190,7 +193,7 @@ class _ImageBox extends StatelessWidget {
       alignment: Alignment.center,
       clipBehavior: Clip.antiAlias,
       child: hasImage
-          ? (!kIsWeb
+          ? (!kIsWeb && !hasRemoteImage
               ? Image.file(
                   File(imagePath),
                   width: double.infinity,

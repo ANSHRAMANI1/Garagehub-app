@@ -25,14 +25,14 @@ class RegisterScreen extends GetView<RegisterController> {
           backgroundColor: ColorConstants.backgroundColor,
 
           // ── Body ──
-          body: SafeArea(
+          body: Center(
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: w * 0.06),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(height: h * 0.08),
+                  SizedBox(height: h * 0.06),
 
                   // ── Title ──
                   Center(
@@ -63,7 +63,66 @@ class RegisterScreen extends GetView<RegisterController> {
                       ),
                     ),
                   ),
-                  SizedBox(height: h * 0.04),
+                  SizedBox(height: h * 0.05),
+
+                  // ── Sign Up with Google Button ──
+                  controller.isGoogleLoading
+                      ? PrimaryActionButton(
+                          onPressed: () {},
+                          child: const SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2.5,
+                            ),
+                          ),
+                        )
+                      : PrimaryActionButton(
+                          onPressed: controller.onSignUpWithGoogle,
+                          text: AppConstants.signUpWithGoogleText.tr,
+                          backgroundColor: ColorConstants.white,
+                          borderColor: ColorConstants.primaryBtnBorderColor,
+                          icon: Image.asset(
+                            ImageConstants.googleIcon,
+                            width: w * 0.055,
+                            height: h * 0.025,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                  SizedBox(height: h * 0.02),
+
+                  // ── OR Divider ──
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Divider(
+                          color: ColorConstants.authDividerTextColor,
+                          thickness: 1,
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: w * 0.03),
+                        child: Text(
+                          AppConstants.orText.tr,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: ColorConstants.authDividerTextColor,
+                            fontFamily: FontConstant.archivoMedium,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Divider(
+                          color: ColorConstants.authDividerTextColor,
+                          thickness: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: h * 0.02),
 
                   // ── User Role Label ──
                   _buildLabel(AppConstants.selectRoleText.tr),
@@ -148,63 +207,6 @@ class RegisterScreen extends GetView<RegisterController> {
                         ),
                   SizedBox(height: h * 0.02),
 
-                  // ── OR Divider ──
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Divider(
-                          color: ColorConstants.greyE8,
-                          thickness: 1,
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: w * 0.03),
-                        child: Text(
-                          AppConstants.orText.tr,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: ColorConstants.greyBB,
-                            fontFamily: FontConstant.archivoMedium,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Divider(
-                          color: ColorConstants.greyE8,
-                          thickness: 1,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: h * 0.02),
-
-                  // ── Sign Up with Google Button ──
-                  controller.isGoogleLoading
-                      ? PrimaryActionButton(
-                          onPressed: () {},
-                          child: const SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2.5,
-                            ),
-                          ),
-                        )
-                      : PrimaryActionButton(
-                          onPressed: controller.onSignUpWithGoogle,
-                          text: AppConstants.signUpWithGoogleText.tr,
-                          icon: Image.asset(
-                            ImageConstants.googleIcon,
-                            width: w * 0.055,
-                            height: h * 0.025,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                  SizedBox(height: h * 0.02),
-
                   // ── Already have an account ──
                   Center(
                     child: RichText(
@@ -220,7 +222,7 @@ class RegisterScreen extends GetView<RegisterController> {
                           TextSpan(
                             text: AppConstants.loginText.tr,
                             style: TextStyle(
-                              color: ColorConstants.black,
+                              color: ColorConstants.authLinkTextColor,
                               fontFamily: FontConstant.archivoBold,
                               fontWeight: FontWeight.w600,
                             ),
@@ -247,7 +249,7 @@ class RegisterScreen extends GetView<RegisterController> {
     return Text(
       text,
       style: TextStyle(
-        fontSize: 14,
+        fontSize: 16,
         fontWeight: FontWeight.w500,
         color: ColorConstants.black,
         fontFamily: FontConstant.archivoMedium,
@@ -263,7 +265,10 @@ class RegisterScreen extends GetView<RegisterController> {
       decoration: BoxDecoration(
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ColorConstants.greyE8, width: 1),
+        border: Border.all(
+          color: ColorConstants.primaryBtnBorderColor,
+          width: 1,
+        ),
       ),
       child: DropdownButtonHideUnderline(
         child: ButtonTheme(

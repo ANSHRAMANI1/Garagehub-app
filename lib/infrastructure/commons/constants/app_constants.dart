@@ -121,6 +121,7 @@ class AppConstants {
   static const String mechanicText = "Mechanic";
   static const String customerText = "Customer";
   static const String receptionistText = "Receptionist";
+  static const String inventoryManagerRoleText = "Inventory Manager";
 
   ///Profile Setup
   static const String profileSetupTitleText = "profileSetupTitleText";
