@@ -411,10 +411,7 @@ class JobCardDetailsController extends GetxController {
       update();
       Get.snackbar('Sent', 'Part request sent successfully');
     } on StateError catch (error) {
-      Get.snackbar(
-        'Part request',
-        error.message ?? 'Unable to send part request',
-      );
+      Get.snackbar('Part request', error.message);
     } catch (_) {
       Get.snackbar('Error', 'Unable to send part request');
     } finally {
@@ -454,10 +451,7 @@ class JobCardDetailsController extends GetxController {
         '${result.partName} issued successfully. Remaining stock: ${result.stockAfter}',
       );
     } on StateError catch (error) {
-      Get.snackbar(
-        'Inventory',
-        error.message ?? 'Unable to approve part request',
-      );
+      Get.snackbar('Inventory', error.message);
     } catch (_) {
       Get.snackbar('Error', 'Unable to approve part request');
     } finally {
