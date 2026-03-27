@@ -14,6 +14,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 class CreateCustomerScreen extends GetView<CreateCustomerController> {
   const CreateCustomerScreen({super.key});
 
+  double get _fieldHeight => screenHeight * 0.058;
+
   EdgeInsetsGeometry get _fieldContentPadding => EdgeInsets.symmetric(
         horizontal: screenWidth * 0.03,
         vertical: screenHeight * 0.013,
@@ -60,6 +62,7 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
                               child: AppTextField(
                                 controller: controller.nameController,
                                 hintText: AppConstants.customerNameHintText.tr,
+                                height: _fieldHeight,
                                 fontSize: 15,
                                 hintFontSize: 14.5,
                                 contentPadding: _fieldContentPadding,
@@ -78,6 +81,7 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
                                 controller: controller.emailController,
                                 hintText: AppConstants.emailHintText.tr,
                                 keyboardType: TextInputType.emailAddress,
+                                height: _fieldHeight,
                                 fontSize: 15,
                                 hintFontSize: 14.5,
                                 contentPadding: _fieldContentPadding,
@@ -91,6 +95,7 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
                               child: CommonPhoneField(
                                 controller: controller.mobileNumberController,
                                 hintText: AppConstants.mobileNumberHintText.tr,
+                                height: _fieldHeight,
                                 fontSize: 15,
                                 hintFontSize: 14.5,
                                 contentPadding: _fieldContentPadding,
@@ -108,6 +113,7 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
                               child: CommonPhoneField(
                                 controller: controller.alternateMobileNumberController,
                                 hintText: AppConstants.alternateMobileNumberHintText.tr,
+                                height: _fieldHeight,
                                 fontSize: 15,
                                 hintFontSize: 14.5,
                                 contentPadding: _fieldContentPadding,
@@ -121,6 +127,7 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
                               child: AppTextField(
                                 controller: controller.addressController,
                                 hintText: AppConstants.addressHintText.tr,
+                                height: _fieldHeight,
                                 fontSize: 15,
                                 hintFontSize: 14.5,
                                 contentPadding: _fieldContentPadding,
@@ -141,6 +148,7 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
                                 hintText: AppConstants.selectDateText.tr,
                                 readOnly: true,
                                 onTap: () => controller.pickDate(context),
+                                height: _fieldHeight,
                                 fontSize: 15,
                                 hintFontSize: 14.5,
                                 contentPadding: _fieldContentPadding,
@@ -156,8 +164,19 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
                           Expanded(
                             child: _buildLabeledField(
                               label: AppConstants.gender.tr,
-                              child: Padding(
-                                padding: EdgeInsets.only(top: screenHeight * 0.008),
+                              child: Container(
+                                height: _fieldHeight,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: screenWidth * 0.03,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: ColorConstants.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: ColorConstants.primaryBtnBorderColor,
+                                    width: 1,
+                                  ),
+                                ),
                                 child: Row(
                                   children: [
                                     _buildGenderOption(
@@ -225,7 +244,7 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
         GestureDetector(
           onTap: controller.isUploadingPhoto ? null : controller.pickProfileImage,
           child: Container(
-            height: screenHeight * 0.1,
+            height: _fieldHeight,
             decoration: BoxDecoration(
               color: ColorConstants.white,
               borderRadius: BorderRadius.circular(12),
@@ -234,34 +253,55 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
             child: hasLocalImage || hasRemoteImage
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Stack(
-                      fit: StackFit.expand,
+                    child: Row(
                       children: [
-                        hasLocalImage
-                            ? Image.memory(
-                                controller.profileImageBytes!,
-                                fit: BoxFit.cover,
-                              )
-                            : CachedNetworkImage(
-                                imageUrl: controller.profileImageUrl,
-                                fit: BoxFit.cover,
-                                errorWidget: (_, __, ___) => Container(
-                                  color: ColorConstants.greyF5,
+                        SizedBox(
+                          width: _fieldHeight,
+                          height: _fieldHeight,
+                          child: hasLocalImage
+                              ? Image.memory(
+                                  controller.profileImageBytes!,
+                                  fit: BoxFit.cover,
+                                )
+                              : CachedNetworkImage(
+                                  imageUrl: controller.profileImageUrl,
+                                  fit: BoxFit.cover,
+                                  errorWidget: (_, __, ___) => Container(
+                                    color: ColorConstants.greyF5,
+                                  ),
                                 ),
-                              ),
-                        Positioned(
-                          right: 8,
-                          bottom: 8,
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: ColorConstants.blackWithAlpha30,
-                              borderRadius: BorderRadius.circular(20),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: screenWidth * 0.03,
                             ),
-                            child: Icon(
-                              Icons.edit_outlined,
-                              color: ColorConstants.white,
-                              size: screenHeight * 0.02,
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.image_outlined,
+                                  size: screenHeight * 0.022,
+                                  color: ColorConstants.grey888,
+                                ),
+                                SizedBox(width: screenWidth * 0.015),
+                                Expanded(
+                                  child: Text(
+                                    'Photo selected',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 14.5,
+                                      color: ColorConstants.grey888,
+                                      fontFamily: FontConstant.archivoRegular,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.edit_outlined,
+                                  color: ColorConstants.grey888,
+                                  size: screenHeight * 0.02,
+                                ),
+                              ],
                             ),
                           ),
                         ),

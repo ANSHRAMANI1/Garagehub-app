@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'dart:io';
+import 'dart:async';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -24,6 +25,9 @@ import 'package:garage_hub/infrastructure/services/customer_service.dart';
 import 'package:garage_hub/infrastructure/services/billing_service.dart';
 import 'package:garage_hub/infrastructure/services/inventory_service.dart';
 import 'package:garage_hub/infrastructure/services/profile_service.dart';
+import 'package:garage_hub/infrastructure/services/android_home_widget_service.dart';
+import 'package:garage_hub/infrastructure/services/notification_navigation_service.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:toastification/toastification.dart';
 
 import 'package:flutter/services.dart';
@@ -113,6 +117,10 @@ void main() async {
     log("⚠️ Failed to load theme pref: $e");
   }
 
+  if(!kIsWeb){
+    await AndroidHomeWidgetService.initialize();
+    await AndroidHomeWidgetService.syncMechanicWidget();
+  }
   log("🚀 Calling runApp()");
   runApp(MyApp());
 }
@@ -125,10 +133,44 @@ class MyApp extends StatefulWidget {
 }
 
 class MyAppState extends State<MyApp> {
+  StreamSubscription<Uri?>? _widgetLaunchSubscription;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {});
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _handleInitialHomeWidgetLaunch();
+      _widgetLaunchSubscription = HomeWidget.widgetClicked.listen((Uri? uri) {
+        _handleHomeWidgetLaunch(uri);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _widgetLaunchSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _handleInitialHomeWidgetLaunch() async {
+    final Uri? uri = await HomeWidget.initiallyLaunchedFromHomeWidget();
+    await _handleHomeWidgetLaunch(uri);
+  }
+
+  Future<void> _handleHomeWidgetLaunch(Uri? uri) async {
+    if (uri == null || uri.host.trim().toLowerCase() != 'open') {
+      return;
+    }
+
+    final String jobId = uri.queryParameters['jobId']?.trim() ?? '';
+    if (jobId.isEmpty) {
+      return;
+    }
+
+    await NotificationNavigationService.instance.openNotification(
+      referenceId: jobId,
+      referenceType: 'job_card',
+    );
   }
 
   @override

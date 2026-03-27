@@ -89,6 +89,15 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                         items: controller.suggestedRepairInfo,
                       ),
                     ),
+                  if (controller.showSavedDeclineReasons)
+                    CommonInfoCard(
+                      title: 'Decline Reasons',
+                      showBorder: true,
+                      showShadow: true,
+                      child: _DeclineReasonsSection(
+                        reasons: controller.selectedDeclineReasons.toList(),
+                      ),
+                    ),
                   if (controller.savedNotes.isNotEmpty)
                     CommonInfoCard(
                       title: 'Notes',
@@ -1039,6 +1048,46 @@ class _EstimatedCostSection extends StatelessWidget {
           bottomSpacing: isLast ? 0 : null,
         );
       }).toList(),
+    );
+  }
+}
+
+class _DeclineReasonsSection extends StatelessWidget {
+  const _DeclineReasonsSection({required this.reasons});
+
+  final List<String> reasons;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: w * 0.025,
+      runSpacing: h * 0.012,
+      children: reasons
+          .map(
+            (String reason) => Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: w * 0.032,
+                vertical: h * 0.010,
+              ),
+              decoration: BoxDecoration(
+                color: ColorConstants.primaryBtnLightColor,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: ColorConstants.primaryBtnMediumLightColor,
+                ),
+              ),
+              child: Text(
+                reason,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: ColorConstants.authLinkTextColor,
+                  fontFamily: FontConstant.archivoMedium,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          )
+          .toList(),
     );
   }
 }

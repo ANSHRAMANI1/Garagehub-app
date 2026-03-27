@@ -85,7 +85,18 @@ class VehicleServiceHistoryController extends GetxController {
   }
 
   bool _isActiveCustomerJob(JobCardCreationModel model) {
-    return !_isHistoryCustomerJob(model);
+    switch (model.statusEnum) {
+      case JobCardStatus.jobCardCreated:
+      case JobCardStatus.diagnosisStarted:
+      case JobCardStatus.sentForApproval:
+      case JobCardStatus.estimateApproved:
+      case JobCardStatus.workInProgress:
+      case JobCardStatus.testing:
+        return true;
+      case JobCardStatus.estimationDeclined:
+      case JobCardStatus.completed:
+        return false;
+    }
   }
 
   bool _isHistoryCustomerJob(JobCardCreationModel model) {
@@ -132,6 +143,11 @@ class VehicleServiceHistoryController extends GetxController {
           ? AppConstants.noInformationYet.tr
           : _dateFormatter.format(model.createdAt!),
       imageUrl: model.workRequestedImageUrl,
+      diagnosisDurationSeconds: model.diagnosisDurationSeconds,
+      repairDurationSeconds: model.repairDurationSeconds,
+      activeTimerType: model.activeTimerType,
+      activeTimerStartedAt: model.activeTimerStartedAt,
+      declineReasons: model.declineReasons,
       details: _buildJobCardDetails(
         model: model,
         vehicleNumber: card.vehicleNumber,
@@ -163,6 +179,11 @@ class VehicleServiceHistoryController extends GetxController {
       price: _buildPrice(model),
       date: entry.date,
       imageUrl: model.workRequestedImageUrl,
+      diagnosisDurationSeconds: model.diagnosisDurationSeconds,
+      repairDurationSeconds: model.repairDurationSeconds,
+      activeTimerType: model.activeTimerType,
+      activeTimerStartedAt: model.activeTimerStartedAt,
+      declineReasons: model.declineReasons,
       details: _buildJobCardDetails(
         model: model,
         vehicleNumber: entry.vehicleNumber,
@@ -214,10 +235,8 @@ class VehicleServiceHistoryController extends GetxController {
         serviceType: _valueOrFallback(model.serviceType),
         serviceName: _valueOrFallback(model.recommendedService),
         complaint: _valueOrFallback(model.customerComplaint),
-        imageCount: model.workRequestedImageUrl.isEmpty ? 0 : 1,
-        imageUrls: model.workRequestedImageUrl.isEmpty
-            ? const <String>[]
-            : <String>[model.workRequestedImageUrl],
+        imageCount: model.resolvedWorkRequestedImageUrls.length,
+        imageUrls: model.resolvedWorkRequestedImageUrls,
       ),
       notes: model.notes,
       timeline: _buildTimelineItems(currentStageIndex),

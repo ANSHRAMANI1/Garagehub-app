@@ -573,7 +573,7 @@ class _WorkRequestedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String imageUrl = controller.jobCard.workRequestedImageUrl;
+    final List<String> imageUrls = controller.jobCard.resolvedWorkRequestedImageUrls;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
@@ -613,17 +613,33 @@ class _WorkRequestedCard extends StatelessWidget {
             labelKey: AppConstants.customerComplaintLabelText,
             valueText: controller.jobCard.customerComplaint,
           ),
+          _InfoRow(
+            labelKey: 'Diagnosis time',
+            valueText: controller.diagnosisTimeLabel,
+          ),
+          _InfoRow(
+            labelKey: 'Repair time',
+            valueText: controller.repairTimeLabel,
+          ),
           SizedBox(height: screenHeight * 0.012),
-          Row(
-            children: [
-              Expanded(
-                child: imageUrl.isNotEmpty
-                    ? _NetworkImagePlaceholder(imageUrl: imageUrl)
-                    : _ImagePlaceholder(),
-              ),
-              SizedBox(width: screenWidth * 0.02),
-              Expanded(child: _ImagePlaceholder()),
-            ],
+          Wrap(
+            spacing: screenWidth * 0.02,
+            runSpacing: screenHeight * 0.012,
+            children: imageUrls.isEmpty
+                ? <Widget>[
+                    SizedBox(
+                      width: (screenWidth - (screenWidth * 0.14)) / 2,
+                      child: _ImagePlaceholder(),
+                    ),
+                  ]
+                : imageUrls
+                    .map(
+                      (String imageUrl) => SizedBox(
+                        width: (screenWidth - (screenWidth * 0.14)) / 2,
+                        child: _NetworkImagePlaceholder(imageUrl: imageUrl),
+                      ),
+                    )
+                    .toList(),
           ),
         ],
       ),
@@ -720,7 +736,6 @@ class _InfoCard extends StatelessWidget {
                 .map(
                   (item) => _InfoRow(
                     labelKey: item.labelKey,
-                    valueKey: item.valueKey,
                     valueText: item.valueText,
                     isEmphasized: item.isEmphasized,
                   ),
@@ -800,7 +815,6 @@ class _CustomerVehicleInfoCard extends StatelessWidget {
                       .map(
                         (item) => _InfoRow(
                           labelKey: item.labelKey,
-                          valueKey: item.valueKey,
                           valueText: item.valueText,
                           isEmphasized: item.isEmphasized,
                         ),
@@ -815,7 +829,6 @@ class _CustomerVehicleInfoCard extends StatelessWidget {
                       .map(
                         (item) => _InfoRow(
                           labelKey: item.labelKey,
-                          valueKey: item.valueKey,
                           valueText: item.valueText,
                           isEmphasized: item.isEmphasized,
                         ),
@@ -898,7 +911,6 @@ class _PartsCostInfoCard extends StatelessWidget {
                       .map(
                         (item) => _InfoRow(
                           labelKey: item.labelKey,
-                          valueKey: item.valueKey,
                           valueText: item.valueText,
                           isEmphasized: item.isEmphasized,
                         ),
@@ -913,7 +925,6 @@ class _PartsCostInfoCard extends StatelessWidget {
                       .map(
                         (item) => _InfoRow(
                           labelKey: item.labelKey,
-                          valueKey: item.valueKey,
                           valueText: item.valueText,
                           isEmphasized: item.isEmphasized,
                         ),
@@ -932,20 +943,17 @@ class _PartsCostInfoCard extends StatelessWidget {
 class _InfoRow extends StatelessWidget {
   const _InfoRow({
     required this.labelKey,
-    this.valueKey,
     this.valueText,
     this.isEmphasized = false,
   });
 
   final String labelKey;
-  final String? valueKey;
   final String? valueText;
   final bool isEmphasized;
 
   @override
   Widget build(BuildContext context) {
-    final String resolvedValue =
-        valueText ?? (valueKey == null ? '' : valueKey!.tr);
+    final String resolvedValue = valueText ?? '';
     final String displayValue =
         resolvedValue.trim().isEmpty ? AppConstants.noInformationYet.tr : resolvedValue;
     return Padding(
@@ -1013,13 +1021,11 @@ class _StatusChip extends StatelessWidget {
 class _InfoItem {
   const _InfoItem({
     required this.labelKey,
-    this.valueKey,
     this.valueText,
     this.isEmphasized = false,
   });
 
   final String labelKey;
-  final String? valueKey;
   final String? valueText;
   final bool isEmphasized;
 }

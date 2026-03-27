@@ -9,6 +9,7 @@ import 'package:garage_hub/infrastructure/services/customer_service.dart';
 import 'package:garage_hub/infrastructure/services/fcm_service.dart';
 import 'package:garage_hub/infrastructure/services/profile_service.dart';
 import 'package:garage_hub/infrastructure/services/permission_service.dart';
+import 'package:garage_hub/infrastructure/services/android_home_widget_service.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:garage_hub/infrastructure/shared/shared_preference_service.dart';
@@ -110,6 +111,7 @@ class AuthService extends GetxService {
         await _saveUserToFirestore(userCredential.user!, role);
         await _saveUserToPreferences(userCredential.user!);
         await FCMService.instance.syncCurrentUserToken();
+        await AndroidHomeWidgetService.syncMechanicWidget();
       }
       
       log('AuthService → Registered standard user: ${userCredential.user?.email} as $role');
@@ -138,6 +140,7 @@ class AuthService extends GetxService {
       if (userCredential.user != null) {
         await _saveUserToPreferences(userCredential.user!);
         await FCMService.instance.syncCurrentUserToken();
+        await AndroidHomeWidgetService.syncMechanicWidget();
       }
       
       log('AuthService → Logged in: ${userCredential.user?.email}');
@@ -145,8 +148,8 @@ class AuthService extends GetxService {
     } on FirebaseAuthException catch (e) {
       _handleAuthException(e);
       return null;
-    } catch (e) {
-      log('AuthService → login error: $e');
+    } catch (e,s) {
+      log('AuthService → login error: $e $s');
       _showErrorSnackbar('An unexpected error occurred during login.');
       return null;
     }
@@ -191,6 +194,7 @@ class AuthService extends GetxService {
       if (userCredential.user != null) {
         await _saveUserToPreferences(userCredential.user!);
         await FCMService.instance.syncCurrentUserToken();
+        await AndroidHomeWidgetService.syncMechanicWidget();
       }
 
       return userCredential;
@@ -243,6 +247,7 @@ class AuthService extends GetxService {
 
     await _auth.signOut();
     await _clearUserFromPreferences();
+    await AndroidHomeWidgetService.syncMechanicWidget();
     log('AuthService → User signed out');
   }
 

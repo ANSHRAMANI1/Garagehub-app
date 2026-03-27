@@ -8,6 +8,11 @@ class JobCardCreationModel {
   String jobCardNumber;
   String status;
   DateTime? createdAt;
+  DateTime? completedAt;
+  int diagnosisDurationSeconds;
+  int repairDurationSeconds;
+  String activeTimerType;
+  DateTime? activeTimerStartedAt;
   String createdBy;
   String customerName;
   String email;
@@ -23,6 +28,7 @@ class JobCardCreationModel {
   String customerComplaint;
   String workRequestedImagePath;
   String workRequestedImageUrl;
+  List<String> workRequestedImageUrls;
   String recommendedService;
   String recommendationReason;
   String laborCost;
@@ -35,6 +41,13 @@ class JobCardCreationModel {
   String quantityRequired;
   String partPrice;
   String partRequestStatus;
+  String inventoryPartId;
+  int issuedQuantity;
+  int stockAvailableBeforeIssue;
+  int stockAvailableAfterIssue;
+  DateTime? partRequestedAt;
+  DateTime? partApprovedAt;
+  List<String> declineReasons;
   int? orderPriority;
   double? canvasPositionX;
   double? canvasPositionY;
@@ -45,6 +58,11 @@ class JobCardCreationModel {
     this.jobCardNumber = '',
     this.status = 'job_card_created',
     this.createdAt,
+    this.completedAt,
+    this.diagnosisDurationSeconds = 0,
+    this.repairDurationSeconds = 0,
+    this.activeTimerType = '',
+    this.activeTimerStartedAt,
     this.createdBy = '',
     this.customerName = '',
     this.email = '',
@@ -60,6 +78,7 @@ class JobCardCreationModel {
     this.customerComplaint = '',
     this.workRequestedImagePath = '',
     this.workRequestedImageUrl = '',
+    this.workRequestedImageUrls = const <String>[],
     this.recommendedService = '',
     this.recommendationReason = '',
     this.laborCost = '',
@@ -72,6 +91,13 @@ class JobCardCreationModel {
     this.quantityRequired = '',
     this.partPrice = '',
     this.partRequestStatus = 'none',
+    this.inventoryPartId = '',
+    this.issuedQuantity = 0,
+    this.stockAvailableBeforeIssue = 0,
+    this.stockAvailableAfterIssue = 0,
+    this.partRequestedAt,
+    this.partApprovedAt,
+    this.declineReasons = const <String>[],
     this.orderPriority,
     this.canvasPositionX,
     this.canvasPositionY,
@@ -83,6 +109,11 @@ class JobCardCreationModel {
       'jobCardNumber': jobCardNumber,
       'status': status,
       'createdAt': createdAt,
+      'completedAt': completedAt,
+      'diagnosisDurationSeconds': diagnosisDurationSeconds,
+      'repairDurationSeconds': repairDurationSeconds,
+      'activeTimerType': activeTimerType,
+      'activeTimerStartedAt': activeTimerStartedAt,
       'createdBy': createdBy,
       'customerName': customerName,
       'email': email,
@@ -97,6 +128,7 @@ class JobCardCreationModel {
       'serviceType': serviceType,
       'customerComplaint': customerComplaint,
       'workRequestedImageUrl': workRequestedImageUrl,
+      'workRequestedImageUrls': workRequestedImageUrls,
       'recommendedService': recommendedService,
       'recommendationReason': recommendationReason,
       'laborCost': laborCost,
@@ -109,6 +141,13 @@ class JobCardCreationModel {
       'quantityRequired': quantityRequired,
       'partPrice': partPrice,
       'partRequestStatus': partRequestStatus,
+      'inventoryPartId': inventoryPartId,
+      'issuedQuantity': issuedQuantity,
+      'stockAvailableBeforeIssue': stockAvailableBeforeIssue,
+      'stockAvailableAfterIssue': stockAvailableAfterIssue,
+      'partRequestedAt': partRequestedAt,
+      'partApprovedAt': partApprovedAt,
+      'declineReasons': declineReasons,
       if (orderPriority != null) 'orderPriority': orderPriority,
       if (canvasPositionX != null) 'canvasPositionX': canvasPositionX,
       if (canvasPositionY != null) 'canvasPositionY': canvasPositionY,
@@ -129,28 +168,36 @@ class JobCardCreationModel {
     partRequestStatus = value.value;
   }
 
+  List<String> get resolvedWorkRequestedImageUrls {
+    final List<String> normalized = workRequestedImageUrls
+        .map((String value) => value.trim())
+        .where((String value) => value.isNotEmpty)
+        .toList();
+    if (normalized.isNotEmpty) {
+      return normalized;
+    }
+    return workRequestedImageUrl.trim().isEmpty
+        ? const <String>[]
+        : <String>[workRequestedImageUrl.trim()];
+  }
+
   factory JobCardCreationModel.fromJson(
     Map<String, dynamic> json, {
     String id = '',
   }) {
-    DateTime? createdAt;
-    final dynamic createdAtRaw = json['createdAt'];
-    if (createdAtRaw is Timestamp) {
-      createdAt = createdAtRaw.toDate();
-    } else if (createdAtRaw is DateTime) {
-      createdAt = createdAtRaw;
-    } else if (createdAtRaw != null &&
-        createdAtRaw is Map &&
-        createdAtRaw['seconds'] != null) {
-      final int seconds = createdAtRaw['seconds'] as int;
-      createdAt = DateTime.fromMillisecondsSinceEpoch(seconds * 1000);
-    }
+    final DateTime? createdAt = _parseDateTime(json['createdAt']);
+    final DateTime? completedAt = _parseDateTime(json['completedAt']);
 
     return JobCardCreationModel(
       id: id,
       jobCardNumber: json['jobCardNumber']?.toString() ?? '',
       status: json['status']?.toString() ?? JobCardStatus.jobCardCreated.value,
       createdAt: createdAt,
+      completedAt: completedAt,
+      diagnosisDurationSeconds: _parseInt(json['diagnosisDurationSeconds']),
+      repairDurationSeconds: _parseInt(json['repairDurationSeconds']),
+      activeTimerType: json['activeTimerType']?.toString() ?? '',
+      activeTimerStartedAt: _parseDateTime(json['activeTimerStartedAt']),
       createdBy: json['createdBy']?.toString() ?? '',
       customerName: json['customerName']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
@@ -165,6 +212,12 @@ class JobCardCreationModel {
       serviceType: json['serviceType']?.toString() ?? '',
       customerComplaint: json['customerComplaint']?.toString() ?? '',
       workRequestedImageUrl: json['workRequestedImageUrl']?.toString() ?? '',
+      workRequestedImageUrls:
+          ((json['workRequestedImageUrls'] as List<dynamic>?) ??
+                  const <dynamic>[])
+              .map((dynamic value) => value.toString().trim())
+              .where((String value) => value.isNotEmpty)
+              .toList(),
       recommendedService: json['recommendedService']?.toString() ?? '',
       recommendationReason: json['recommendationReason']?.toString() ?? '',
       laborCost: json['laborCost']?.toString() ?? '',
@@ -177,6 +230,17 @@ class JobCardCreationModel {
       quantityRequired: json['quantityRequired']?.toString() ?? '',
       partPrice: json['partPrice']?.toString() ?? '',
       partRequestStatus: json['partRequestStatus']?.toString() ?? 'none',
+      inventoryPartId: json['inventoryPartId']?.toString() ?? '',
+      issuedQuantity: _parseInt(json['issuedQuantity']),
+      stockAvailableBeforeIssue: _parseInt(json['stockAvailableBeforeIssue']),
+      stockAvailableAfterIssue: _parseInt(json['stockAvailableAfterIssue']),
+      partRequestedAt: _parseDateTime(json['partRequestedAt']),
+      partApprovedAt: _parseDateTime(json['partApprovedAt']),
+      declineReasons:
+          ((json['declineReasons'] as List<dynamic>?) ?? const <dynamic>[])
+              .map((dynamic value) => value.toString().trim())
+              .where((String value) => value.isNotEmpty)
+              .toList(),
       orderPriority: json['orderPriority'] is int
           ? json['orderPriority'] as int
           : int.tryParse(
@@ -194,5 +258,29 @@ class JobCardCreationModel {
           )
           .toList(),
     );
+  }
+
+  static DateTime? _parseDateTime(dynamic rawValue) {
+    if (rawValue is Timestamp) {
+      return rawValue.toDate();
+    }
+    if (rawValue is DateTime) {
+      return rawValue;
+    }
+    if (rawValue != null && rawValue is Map && rawValue['seconds'] != null) {
+      final int seconds = rawValue['seconds'] as int;
+      return DateTime.fromMillisecondsSinceEpoch(seconds * 1000);
+    }
+    return null;
+  }
+
+  static int _parseInt(dynamic rawValue) {
+    if (rawValue is int) {
+      return rawValue;
+    }
+    if (rawValue is num) {
+      return rawValue.toInt();
+    }
+    return int.tryParse(rawValue?.toString() ?? '') ?? 0;
   }
 }

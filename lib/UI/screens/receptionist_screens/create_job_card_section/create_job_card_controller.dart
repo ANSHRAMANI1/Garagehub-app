@@ -22,9 +22,10 @@ class CreateJobCardController extends GetxController {
   String? selectedFuelTypeKey;
   String? selectedServiceTypeKey;
   bool isSubmitting = false;
-  File? workImageFile;
-  Uint8List? workImageBytes;
-  String? workImageFileName;
+  final Map<String, String> fieldErrors = <String, String>{};
+  final List<File> workImageFiles = <File>[];
+  final List<Uint8List> workImageBytesList = <Uint8List>[];
+  final List<String> workImageFileNames = <String>[];
 
   List<String> get vehicleTypeOptions => [
         AppConstants.vehicleTypeSedanText,
@@ -190,6 +191,7 @@ class CreateJobCardController extends GetxController {
   }
 
   void onCustomerEmailChanged(String value) {
+    clearFieldError('customerEmail');
     final String normalized = value.trim().toLowerCase();
     final CustomerSuggestion? exactMatch = _customerSuggestions.cast<CustomerSuggestion?>().firstWhere(
       (CustomerSuggestion? item) => item?.email.toLowerCase() == normalized,
@@ -202,6 +204,10 @@ class CreateJobCardController extends GetxController {
 
   void onCustomerSelected(CustomerSuggestion selection) {
     _applyCustomerSuggestion(selection);
+    clearFieldError('customerEmail');
+    clearFieldError('customerName');
+    clearFieldError('mobileNumber');
+    clearFieldError('address');
     update();
   }
 
@@ -219,6 +225,7 @@ class CreateJobCardController extends GetxController {
   }
 
   void onMechanicEmailChanged(String value) {
+    clearFieldError('employeeId');
     final String normalized = value.trim().toLowerCase();
     final MechanicSuggestion? exactMatch = _mechanicSuggestions.cast<MechanicSuggestion?>().firstWhere(
       (MechanicSuggestion? item) =>
@@ -233,6 +240,8 @@ class CreateJobCardController extends GetxController {
 
   void onMechanicSelected(MechanicSuggestion selection) {
     _applyMechanicSuggestion(selection);
+    clearFieldError('employeeId');
+    clearFieldError('mechanicName');
     update();
   }
 
@@ -263,18 +272,21 @@ class CreateJobCardController extends GetxController {
   void onVehicleTypeChanged(String? value) {
     selectedVehicleTypeKey = value;
     vehicleTypeController.text = value?.tr ?? '';
+    clearFieldError('vehicleType');
     update();
   }
 
   void onFuelTypeChanged(String? value) {
     selectedFuelTypeKey = value;
     fuelTypeController.text = value?.tr ?? '';
+    clearFieldError('fuelType');
     update();
   }
 
   void onServiceTypeChanged(String? value) {
     selectedServiceTypeKey = value;
     serviceTypeController.text = value?.tr ?? '';
+    clearFieldError('serviceType');
     update();
   }
 
@@ -326,27 +338,27 @@ class CreateJobCardController extends GetxController {
         "${picked.day.toString().padLeft(2, '0')}-"
         "${picked.month.toString().padLeft(2, '0')}-"
         "${picked.year}";
+    clearFieldError('assignedDateTime');
     update();
   }
 
   Future<void> pickWorkImage(ImageSource source) async {
     try {
-      final XFile? selected = await _imagePicker.pickImage(source: source);
-      if (selected == null) {
-        return;
-      }
-
-      workImageFileName =
-          selected.name.isNotEmpty ? selected.name : selected.path;
-      if (kIsWeb) {
-        workImageBytes = await selected.readAsBytes();
-        workImageFile = null;
+      if (source == ImageSource.gallery) {
+        final List<XFile> selectedImages = await _imagePicker.pickMultiImage();
+        if (selectedImages.isEmpty) {
+          return;
+        }
+        for (final XFile selected in selectedImages) {
+          await _addWorkImage(selected);
+        }
       } else {
-        workImageFile = File(selected.path);
-        workImageBytes = null;
+        final XFile? selected = await _imagePicker.pickImage(source: source);
+        if (selected == null) {
+          return;
+        }
+        await _addWorkImage(selected);
       }
-      workImageController.text =
-          workImageFileName!;
       update();
     } catch (_) {
       Get.snackbar(
@@ -356,7 +368,28 @@ class CreateJobCardController extends GetxController {
     }
   }
 
+  Future<void> _addWorkImage(XFile selected) async {
+    final String fileName = selected.name.isNotEmpty ? selected.name : selected.path;
+    workImageFileNames.add(fileName);
+    if (kIsWeb) {
+      workImageBytesList.add(await selected.readAsBytes());
+    } else {
+      workImageFiles.add(File(selected.path));
+    }
+    workImageController.text = workImageFileNames.join(', ');
+  }
+
   Future<void> onContinue() async {
+    if (!_validateCurrentStep()) {
+      Get.snackbar(
+        AppConstants.errorText.tr,
+        'Please fix the highlighted fields before continuing.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      update();
+      return;
+    }
+
     _saveCurrentStep();
 
     if (currentStep < totalSteps - 1) {
@@ -373,15 +406,25 @@ class CreateJobCardController extends GetxController {
       return;
     }
 
+    if (!_validateAllSteps()) {
+      Get.snackbar(
+        AppConstants.errorText.tr,
+        'Please complete the required job card details before saving.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      update();
+      return;
+    }
+
     isSubmitting = true;
     update();
 
     try {
       await _jobCardService.createJobCard(
         jobCard,
-        workImageFile: workImageFile,
-        workImageBytes: workImageBytes,
-        workImageFileName: workImageFileName,
+        workImageFiles: workImageFiles,
+        workImageBytesList: workImageBytesList,
+        workImageFileNames: workImageFileNames,
       );
       Get.snackbar(
         AppConstants.successText.tr,
@@ -424,6 +467,7 @@ class CreateJobCardController extends GetxController {
         jobCard.customerComplaint =
             customerComplaintController.text.trim();
         jobCard.workRequestedImagePath = workImageController.text.trim();
+        jobCard.workRequestedImageUrls = <String>[];
         break;
       case 3:
         jobCard.recommendedService =
@@ -448,6 +492,307 @@ class CreateJobCardController extends GetxController {
         jobCard.partPrice = partPriceController.text.trim();
         break;
     }
+  }
+
+  String? errorFor(String fieldKey) => fieldErrors[fieldKey];
+
+  void clearFieldError(String fieldKey) {
+    if (fieldErrors.remove(fieldKey) != null) {
+      update();
+    }
+  }
+
+  bool _validateCurrentStep() {
+    fieldErrors.removeWhere(
+      (String key, String value) => _fieldBelongsToStep(key, currentStep),
+    );
+
+    switch (currentStep) {
+      case 0:
+        return _validateCustomerStep();
+      case 1:
+        return _validateVehicleStep();
+      case 2:
+        return _validateWorkRequestedStep();
+      case 3:
+        return _validateRecommendationStep();
+      case 4:
+        return _validateCostStep();
+      case 5:
+        return _validateMechanicStep();
+      case 6:
+        return _validatePartsStep();
+      default:
+        return true;
+    }
+  }
+
+  bool _validateAllSteps() {
+    fieldErrors.clear();
+    final bool isValid = _validateCustomerStep() &&
+        _validateVehicleStep() &&
+        _validateWorkRequestedStep() &&
+        _validateRecommendationStep() &&
+        _validateCostStep() &&
+        _validateMechanicStep() &&
+        _validatePartsStep();
+    return isValid;
+  }
+
+  bool _validateCustomerStep() {
+    bool isValid = true;
+    if (customerNameController.text.trim().isEmpty) {
+      fieldErrors['customerName'] = 'Customer name is required.';
+      isValid = false;
+    }
+
+    final String email = emailController.text.trim();
+    if (email.isEmpty) {
+      fieldErrors['customerEmail'] = 'Customer email is required.';
+      isValid = false;
+    } else if (!GetUtils.isEmail(email)) {
+      fieldErrors['customerEmail'] = 'Enter a valid email address.';
+      isValid = false;
+    }
+
+    final String mobile = _digitsOnly(mobileNumberController.text);
+    if (mobile.isEmpty) {
+      fieldErrors['mobileNumber'] = 'Mobile number is required.';
+      isValid = false;
+    } else if (mobile.length < 10) {
+      fieldErrors['mobileNumber'] = 'Enter a valid mobile number.';
+      isValid = false;
+    }
+
+    if (addressController.text.trim().isEmpty) {
+      fieldErrors['address'] = 'Address is required.';
+      isValid = false;
+    }
+    return isValid;
+  }
+
+  bool _validateVehicleStep() {
+    bool isValid = true;
+    if (brandNameController.text.trim().isEmpty) {
+      fieldErrors['brandName'] = 'Brand name is required.';
+      isValid = false;
+    }
+    if (vehicleTypeController.text.trim().isEmpty) {
+      fieldErrors['vehicleType'] = 'Vehicle type is required.';
+      isValid = false;
+    }
+    if (vehicleNumberController.text.trim().isEmpty) {
+      fieldErrors['vehicleNumber'] = 'Vehicle number is required.';
+      isValid = false;
+    }
+    if (fuelTypeController.text.trim().isEmpty) {
+      fieldErrors['fuelType'] = 'Fuel type is required.';
+      isValid = false;
+    }
+    if (vehicleMakeController.text.trim().isEmpty) {
+      fieldErrors['vehicleMake'] = 'Vehicle make is required.';
+      isValid = false;
+    }
+
+    final String year = yearOfManufactureController.text.trim();
+    final int currentYear = DateTime.now().year;
+    final int? parsedYear = int.tryParse(year);
+    if (year.isEmpty) {
+      fieldErrors['yearOfManufacture'] = 'Year of manufacture is required.';
+      isValid = false;
+    } else if (parsedYear == null || year.length != 4) {
+      fieldErrors['yearOfManufacture'] = 'Enter a valid 4-digit year.';
+      isValid = false;
+    } else if (parsedYear < 1900 || parsedYear > currentYear + 1) {
+      fieldErrors['yearOfManufacture'] =
+          'Year of manufacture looks invalid.';
+      isValid = false;
+    }
+    return isValid;
+  }
+
+  bool _validateWorkRequestedStep() {
+    bool isValid = true;
+    if (serviceTypeController.text.trim().isEmpty) {
+      fieldErrors['serviceType'] = 'Service type is required.';
+      isValid = false;
+    }
+    if (customerComplaintController.text.trim().isEmpty) {
+      fieldErrors['customerComplaint'] =
+          'Customer complaint is required.';
+      isValid = false;
+    }
+    return isValid;
+  }
+
+  bool _validateRecommendationStep() {
+    final String recommendedService = recommendedServiceController.text.trim();
+    final String recommendationReason =
+        recommendationReasonController.text.trim();
+    bool isValid = true;
+
+    if (recommendedService.isNotEmpty && recommendationReason.isEmpty) {
+      fieldErrors['recommendationReason'] =
+          'Add a reason for the recommended service.';
+      isValid = false;
+    }
+    if (recommendationReason.isNotEmpty && recommendedService.isEmpty) {
+      fieldErrors['recommendedService'] = 'Recommended service is required.';
+      isValid = false;
+    }
+    return isValid;
+  }
+
+  bool _validateCostStep() {
+    bool isValid = true;
+    isValid = _validateCurrencyField(
+          fieldKey: 'laborCost',
+          controller: laborCostController,
+          label: 'Labor cost',
+          required: true,
+        ) &&
+        isValid;
+    isValid = _validateCurrencyField(
+          fieldKey: 'partsCost',
+          controller: partsCostController,
+          label: 'Parts cost',
+          required: true,
+        ) &&
+        isValid;
+    return isValid;
+  }
+
+  bool _validateMechanicStep() {
+    bool isValid = true;
+    final String mechanicValue = employeeIdController.text.trim();
+    if (mechanicValue.isEmpty) {
+      fieldErrors['employeeId'] = 'Assigned mechanic is required.';
+      isValid = false;
+    }
+    if (mechanicNameController.text.trim().isEmpty) {
+      fieldErrors['mechanicName'] = 'Mechanic name is required.';
+      isValid = false;
+    }
+    if (assignedDateTimeController.text.trim().isEmpty) {
+      fieldErrors['assignedDateTime'] = 'Assigned date is required.';
+      isValid = false;
+    }
+    return isValid;
+  }
+
+  bool _validatePartsStep() {
+    final String partName = partNameController.text.trim();
+    final String partCode = partCodeController.text.trim();
+    final String quantity = quantityRequiredController.text.trim();
+    final String price = partPriceController.text.trim();
+    final bool hasAnyValue = partName.isNotEmpty ||
+        partCode.isNotEmpty ||
+        quantity.isNotEmpty ||
+        price.isNotEmpty;
+
+    if (!hasAnyValue) {
+      return true;
+    }
+
+    bool isValid = true;
+    if (partName.isEmpty) {
+      fieldErrors['partName'] = 'Part name is required.';
+      isValid = false;
+    }
+    if (partCode.isEmpty) {
+      fieldErrors['partCode'] = 'Part code is required.';
+      isValid = false;
+    }
+
+    final int? quantityValue = int.tryParse(quantity);
+    if (quantity.isEmpty) {
+      fieldErrors['quantityRequired'] = 'Quantity is required.';
+      isValid = false;
+    } else if (quantityValue == null || quantityValue <= 0) {
+      fieldErrors['quantityRequired'] = 'Enter a valid quantity.';
+      isValid = false;
+    }
+
+    isValid = _validateCurrencyField(
+          fieldKey: 'partPrice',
+          controller: partPriceController,
+          label: 'Part price',
+          required: true,
+        ) &&
+        isValid;
+    return isValid;
+  }
+
+  bool _validateCurrencyField({
+    required String fieldKey,
+    required TextEditingController controller,
+    required String label,
+    required bool required,
+  }) {
+    final String value = controller.text.trim();
+    if (value.isEmpty) {
+      if (required) {
+        fieldErrors[fieldKey] = '$label is required.';
+        return false;
+      }
+      return true;
+    }
+
+    final double? parsedValue = double.tryParse(value);
+    if (parsedValue == null || parsedValue < 0) {
+      fieldErrors[fieldKey] = 'Enter a valid $label.';
+      return false;
+    }
+    return true;
+  }
+
+  bool _fieldBelongsToStep(String fieldKey, int step) {
+    switch (step) {
+      case 0:
+        return <String>{
+          'customerName',
+          'customerEmail',
+          'mobileNumber',
+          'address',
+        }.contains(fieldKey);
+      case 1:
+        return <String>{
+          'brandName',
+          'vehicleType',
+          'vehicleNumber',
+          'fuelType',
+          'vehicleMake',
+          'yearOfManufacture',
+        }.contains(fieldKey);
+      case 2:
+        return <String>{'serviceType', 'customerComplaint'}.contains(fieldKey);
+      case 3:
+        return <String>{
+          'recommendedService',
+          'recommendationReason',
+        }.contains(fieldKey);
+      case 4:
+        return <String>{'laborCost', 'partsCost'}.contains(fieldKey);
+      case 5:
+        return <String>{
+          'employeeId',
+          'mechanicName',
+          'assignedDateTime',
+        }.contains(fieldKey);
+      case 6:
+        return <String>{
+          'partName',
+          'partCode',
+          'quantityRequired',
+          'partPrice',
+        }.contains(fieldKey);
+      default:
+        return false;
+    }
+  }
+
+  String _digitsOnly(String value) {
+    return value.replaceAll(RegExp(r'[^0-9]'), '');
   }
 
   @override

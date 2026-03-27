@@ -4,6 +4,7 @@ import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 import 'package:garage_hub/infrastructure/models/job_card.dart';
 import 'package:garage_hub/infrastructure/models/job_card_creation_model.dart';
 import 'package:garage_hub/infrastructure/models/job_card_details_model.dart';
+import 'package:garage_hub/infrastructure/models/job_card_part_request_status.dart';
 import 'package:garage_hub/infrastructure/models/job_card_status.dart';
 import 'package:garage_hub/infrastructure/services/app_notification_service.dart';
 import 'package:garage_hub/infrastructure/services/job_card_service.dart';
@@ -11,9 +12,8 @@ import 'package:garage_hub/infrastructure/services/profile_service.dart';
 import 'package:intl/intl.dart';
 
 class NotificationNavigationService {
-  NotificationNavigationService({
-    JobCardService? jobCardService,
-  }) : _jobCardService = jobCardService ?? JobCardService();
+  NotificationNavigationService({JobCardService? jobCardService})
+    : _jobCardService = jobCardService ?? JobCardService();
 
   static final NotificationNavigationService instance =
       NotificationNavigationService();
@@ -34,8 +34,9 @@ class NotificationNavigationService {
       return;
     }
 
-    final JobCardCreationModel? model =
-        await _jobCardService.fetchJobCardById(referenceId);
+    final JobCardCreationModel? model = await _jobCardService.fetchJobCardById(
+      referenceId,
+    );
     if (model == null) {
       Get.snackbar('Unavailable', 'Unable to open this job card right now.');
       return;
@@ -103,10 +104,23 @@ class NotificationNavigationService {
           ? AppConstants.noInformationYet.tr
           : DateFormat('dd MMM yyyy').format(model.createdAt!),
       imageUrl: model.workRequestedImageUrl,
+      diagnosisDurationSeconds: model.diagnosisDurationSeconds,
+      repairDurationSeconds: model.repairDurationSeconds,
+      activeTimerType: model.activeTimerType,
+      activeTimerStartedAt: model.activeTimerStartedAt,
+      declineReasons: model.declineReasons,
       partRequestStatus: model.partRequestStatusEnum,
+      inventoryPartId: model.inventoryPartId,
+      issuedQuantity: model.issuedQuantity,
+      stockAvailableBeforeIssue: model.stockAvailableBeforeIssue,
+      stockAvailableAfterIssue: model.stockAvailableAfterIssue,
+      partRequestedAt: model.partRequestedAt,
+      partApprovedAt: model.partApprovedAt,
       details: JobCardDetailsData(
         headingStatus: model.statusEnum.label,
-        elapsedTime: '01 : 20 : 11',
+        elapsedTime: _formatDuration(
+          Duration(seconds: model.diagnosisDurationSeconds),
+        ),
         progressLabel: model.statusEnum.progressLabel,
         progressValue: model.statusEnum.progressValue,
         suggestedRepairReason: _valueOrFallback(model.recommendationReason),
@@ -159,31 +173,12 @@ class NotificationNavigationService {
                 : model.serviceType,
           ),
           complaint: _valueOrFallback(model.customerComplaint),
-          imageCount: model.workRequestedImageUrl.isNotEmpty ? 1 : 0,
-          imageUrls: model.workRequestedImageUrl.isNotEmpty
-              ? <String>[model.workRequestedImageUrl]
-              : const <String>[],
+          imageCount: model.resolvedWorkRequestedImageUrls.length,
+          imageUrls: model.resolvedWorkRequestedImageUrls,
         ),
         notes: model.notes,
         timeline: _buildTimelineItems(model.statusEnum),
-        partsInfo: <DetailInfoRow>[
-          DetailInfoRow(
-            label: 'Part code',
-            value: _valueOrFallback(model.partCode),
-          ),
-          DetailInfoRow(
-            label: 'Part name',
-            value: _valueOrFallback(model.partName),
-          ),
-          DetailInfoRow(
-            label: 'Quantity Required',
-            value: _valueOrFallback(model.quantityRequired),
-          ),
-          DetailInfoRow(
-            label: 'Price',
-            value: _formatCurrency(_parseAmount(model.partPrice)),
-          ),
-        ],
+        partsInfo: _buildPartsInfoRows(model),
         estimatedCost: <CostInfoRow>[
           CostInfoRow(
             label: 'Labor cost',
@@ -234,7 +229,10 @@ class NotificationNavigationService {
       ),
     ];
 
-    final int safeIndex = status.timelineStageIndex.clamp(0, baseItems.length - 1);
+    final int safeIndex = status.timelineStageIndex.clamp(
+      0,
+      baseItems.length - 1,
+    );
     return List<JobCardTimelineItem>.generate(baseItems.length, (int index) {
       final JobCardTimelineItem item = baseItems[index];
       return JobCardTimelineItem(
@@ -251,6 +249,15 @@ class NotificationNavigationService {
     return int.tryParse(cleaned) ?? 0;
   }
 
+  String _formatDuration(Duration duration) {
+    final int hours = duration.inHours;
+    final int minutes = duration.inMinutes.remainder(60);
+    final int seconds = duration.inSeconds.remainder(60);
+    return '${hours.toString().padLeft(2, '0')} : '
+        '${minutes.toString().padLeft(2, '0')} : '
+        '${seconds.toString().padLeft(2, '0')}';
+  }
+
   String _formatCurrency(int amount) {
     if (amount == 0) {
       return AppConstants.noInformationYet.tr;
@@ -261,5 +268,50 @@ class NotificationNavigationService {
   String _valueOrFallback(String value) {
     final String trimmed = value.trim();
     return trimmed.isEmpty ? AppConstants.noInformationYet.tr : trimmed;
+  }
+
+  List<DetailInfoRow> _buildPartsInfoRows(JobCardCreationModel model) {
+    final List<DetailInfoRow> rows = <DetailInfoRow>[
+      DetailInfoRow(
+        label: 'Part code',
+        value: _valueOrFallback(model.partCode),
+      ),
+      DetailInfoRow(
+        label: 'Part name',
+        value: _valueOrFallback(model.partName),
+      ),
+      DetailInfoRow(
+        label: 'Quantity Required',
+        value: _valueOrFallback(model.quantityRequired),
+      ),
+      DetailInfoRow(
+        label: 'Price',
+        value: _formatCurrency(_parseAmount(model.partPrice)),
+      ),
+      DetailInfoRow(
+        label: 'Part request status',
+        value: model.partRequestStatusEnum.label,
+      ),
+    ];
+
+    if (model.partRequestStatusEnum == JobCardPartRequestStatus.approved) {
+      rows.addAll(<DetailInfoRow>[
+        DetailInfoRow(
+          label: 'Issued quantity',
+          value:
+              '${model.issuedQuantity} unit${model.issuedQuantity == 1 ? '' : 's'}',
+        ),
+        DetailInfoRow(
+          label: 'Stock before issue',
+          value: '${model.stockAvailableBeforeIssue} units',
+        ),
+        DetailInfoRow(
+          label: 'Stock after issue',
+          value: '${model.stockAvailableAfterIssue} units',
+        ),
+      ]);
+    }
+
+    return rows;
   }
 }

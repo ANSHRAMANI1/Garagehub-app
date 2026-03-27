@@ -169,38 +169,9 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildLabeledField(
-              label: AppConstants.customerNameLabelText.tr,
-              child: AppTextField(
-                controller: controller.customerNameController,
-                hintText: AppConstants.customerNameHintText.tr,
-                fontSize: _fieldFontSize,
-                hintFontSize: _fieldHintFontSize,
-                contentPadding: _fieldContentPadding,
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.016),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildLabeledField(
-                    label: AppConstants.emailLabelText.tr,
-                    child: _buildCustomerEmailAutocomplete(controller),
-                  ),
-                ),
-                SizedBox(width: screenWidth * 0.04),
-                Expanded(
-                  child: _buildLabeledField(
-                    label: AppConstants.mobileNumberLabelText.tr,
-                    child: CommonPhoneField(
-                      controller: controller.mobileNumberController,
-                      hintText: AppConstants.mobileNumberHintText.tr,
-                      fontSize: _fieldFontSize,
-                      hintFontSize: _fieldHintFontSize,
-                      contentPadding: _fieldContentPadding,
-                    ),
-                  ),
-                ),
-              ],
+              label: AppConstants.emailLabelText.tr,
+              errorText: controller.errorFor('customerEmail'),
+              child: _buildCustomerEmailAutocomplete(controller),
             ),
             SizedBox(height: screenHeight * 0.012),
             Align(
@@ -218,11 +189,39 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
             ),
             SizedBox(height: screenHeight * 0.016),
             _buildLabeledField(
+              label: AppConstants.mobileNumberLabelText.tr,
+              errorText: controller.errorFor('mobileNumber'),
+              child: CommonPhoneField(
+                controller: controller.mobileNumberController,
+                hintText: AppConstants.mobileNumberHintText.tr,
+                onChanged: (_) => controller.clearFieldError('mobileNumber'),
+                fontSize: _fieldFontSize,
+                hintFontSize: _fieldHintFontSize,
+                contentPadding: _fieldContentPadding,
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.016),
+            _buildLabeledField(
+              label: AppConstants.customerNameLabelText.tr,
+              errorText: controller.errorFor('customerName'),
+              child: AppTextField(
+                controller: controller.customerNameController,
+                hintText: AppConstants.customerNameHintText.tr,
+                onChanged: (_) => controller.clearFieldError('customerName'),
+                fontSize: _fieldFontSize,
+                hintFontSize: _fieldHintFontSize,
+                contentPadding: _fieldContentPadding,
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.016),
+            _buildLabeledField(
               label: AppConstants.addressLabelText.tr,
+              errorText: controller.errorFor('address'),
               child: AppTextField(
                 controller: controller.addressController,
                 hintText: AppConstants.addressHintText.tr,
                 textInputAction: TextInputAction.next,
+                onChanged: (_) => controller.clearFieldError('address'),
                 fontSize: _fieldFontSize,
                 hintFontSize: _fieldHintFontSize,
                 contentPadding: _fieldContentPadding,
@@ -239,9 +238,11 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.brandNameLabelText.tr,
+                    errorText: controller.errorFor('brandName'),
                     child: AppTextField(
                       controller: controller.brandNameController,
                       hintText: AppConstants.brandNameHintText.tr,
+                      onChanged: (_) => controller.clearFieldError('brandName'),
                       fontSize: _fieldFontSize,
                       hintFontSize: _fieldHintFontSize,
                       contentPadding: _fieldContentPadding,
@@ -252,6 +253,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.vehicleTypeLabelText.tr,
+                    errorText: controller.errorFor('vehicleType'),
                     child: _buildDropdownField(
                       hintText: AppConstants.selectText.tr,
                       items: controller.vehicleTypeOptions,
@@ -268,9 +270,11 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.vehicleNumberLabelText.tr,
+                    errorText: controller.errorFor('vehicleNumber'),
                     child: AppTextField(
                       controller: controller.vehicleNumberController,
                       hintText: AppConstants.vehicleNumberHintText.tr,
+                      onChanged: (_) => controller.clearFieldError('vehicleNumber'),
                       fontSize: _fieldFontSize,
                       hintFontSize: _fieldHintFontSize,
                       contentPadding: _fieldContentPadding,
@@ -281,6 +285,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.fuelTypeLabelText.tr,
+                    errorText: controller.errorFor('fuelType'),
                     child: _buildDropdownField(
                       hintText: AppConstants.selectText.tr,
                       items: controller.fuelTypeOptions,
@@ -297,9 +302,11 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.vehicleMakeLabelText.tr,
+                    errorText: controller.errorFor('vehicleMake'),
                     child: AppTextField(
                       controller: controller.vehicleMakeController,
                       hintText: AppConstants.vehicleMakeHintText.tr,
+                      onChanged: (_) => controller.clearFieldError('vehicleMake'),
                       fontSize: _fieldFontSize,
                       hintFontSize: _fieldHintFontSize,
                       contentPadding: _fieldContentPadding,
@@ -310,10 +317,13 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.yearOfManufactureLabelText.tr,
+                    errorText: controller.errorFor('yearOfManufacture'),
                     child: AppTextField(
                       controller: controller.yearOfManufactureController,
                       hintText: AppConstants.yearOfManufactureHintText.tr,
                       keyboardType: TextInputType.number,
+                      onChanged: (_) =>
+                          controller.clearFieldError('yearOfManufacture'),
                       fontSize: _fieldFontSize,
                       hintFontSize: _fieldHintFontSize,
                       contentPadding: _fieldContentPadding,
@@ -330,6 +340,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
           children: [
             _buildLabeledField(
               label: AppConstants.serviceTypeLabelText.tr,
+              errorText: controller.errorFor('serviceType'),
               child: _buildDropdownField(
                 hintText: AppConstants.selectText.tr,
                 items: controller.serviceTypeOptions,
@@ -340,9 +351,12 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
             SizedBox(height: screenHeight * 0.016),
             _buildLabeledField(
               label: AppConstants.customerComplaintLabelText.tr,
+              errorText: controller.errorFor('customerComplaint'),
               child: AppTextField(
                 controller: controller.customerComplaintController,
                 hintText: AppConstants.customerComplaintHintText.tr,
+                onChanged: (_) =>
+                    controller.clearFieldError('customerComplaint'),
                 fontSize: _fieldFontSize,
                 hintFontSize: _fieldHintFontSize,
                 contentPadding: _fieldContentPadding,
@@ -361,9 +375,12 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
           children: [
             _buildLabeledField(
               label: AppConstants.recommendedServiceLabelText.tr,
+              errorText: controller.errorFor('recommendedService'),
               child: AppTextField(
                 controller: controller.recommendedServiceController,
                 hintText: AppConstants.recommendedServiceHintText.tr,
+                onChanged: (_) =>
+                    controller.clearFieldError('recommendedService'),
                 fontSize: _fieldFontSize,
                 hintFontSize: _fieldHintFontSize,
                 contentPadding: _fieldContentPadding,
@@ -372,9 +389,12 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
             SizedBox(height: screenHeight * 0.016),
             _buildLabeledField(
               label: AppConstants.recommendationReasonLabelText.tr,
+              errorText: controller.errorFor('recommendationReason'),
               child: AppTextField(
                 controller: controller.recommendationReasonController,
                 hintText: AppConstants.recommendationReasonHintText.tr,
+                onChanged: (_) =>
+                    controller.clearFieldError('recommendationReason'),
                 fontSize: _fieldFontSize,
                 hintFontSize: _fieldHintFontSize,
                 contentPadding: _fieldContentPadding,
@@ -388,11 +408,13 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
           children: [
             _buildLabeledField(
               label: AppConstants.laborCostLabelText.tr,
+              errorText: controller.errorFor('laborCost'),
               child: AppTextField(
                 controller: controller.laborCostController,
                 hintText: AppConstants.laborCostHintText.tr,
                 keyboardType: TextInputType.number,
                 prefixText: '${AppConstants.currencySymbol.tr} ',
+                onChanged: (_) => controller.clearFieldError('laborCost'),
                 fontSize: _fieldFontSize,
                 hintFontSize: _fieldHintFontSize,
                 contentPadding: _fieldContentPadding,
@@ -401,11 +423,13 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
             SizedBox(height: screenHeight * 0.016),
             _buildLabeledField(
               label: AppConstants.partsCostLabelText.tr,
+              errorText: controller.errorFor('partsCost'),
               child: AppTextField(
                 controller: controller.partsCostController,
                 hintText: AppConstants.partsCostHintText.tr,
                 keyboardType: TextInputType.number,
                 prefixText: '${AppConstants.currencySymbol.tr} ',
+                onChanged: (_) => controller.clearFieldError('partsCost'),
                 fontSize: _fieldFontSize,
                 hintFontSize: _fieldHintFontSize,
                 contentPadding: _fieldContentPadding,
@@ -422,6 +446,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.employeeIdLabelText.tr,
+                    errorText: controller.errorFor('employeeId'),
                     child: _buildMechanicEmailAutocomplete(controller),
                   ),
                 ),
@@ -429,9 +454,11 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.mechanicNameLabelText.tr,
+                    errorText: controller.errorFor('mechanicName'),
                     child: AppTextField(
                       controller: controller.mechanicNameController,
                       hintText: AppConstants.mechanicNameHintText.tr,
+                      onChanged: (_) => controller.clearFieldError('mechanicName'),
                       fontSize: _fieldFontSize,
                       hintFontSize: _fieldHintFontSize,
                       contentPadding: _fieldContentPadding,
@@ -457,6 +484,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
             SizedBox(height: screenHeight * 0.016),
             _buildLabeledField(
               label: AppConstants.dateTimeLabelText.tr,
+              errorText: controller.errorFor('assignedDateTime'),
               child: AppTextField(
                 controller: controller.assignedDateTimeController,
                 hintText: AppConstants.selectText.tr,
@@ -483,9 +511,11 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.partNameLabelText.tr,
+                    errorText: controller.errorFor('partName'),
                     child: AppTextField(
                       controller: controller.partNameController,
                       hintText: AppConstants.partNameHintText.tr,
+                      onChanged: (_) => controller.clearFieldError('partName'),
                       fontSize: _fieldFontSize,
                       hintFontSize: _fieldHintFontSize,
                       contentPadding: _fieldContentPadding,
@@ -496,9 +526,11 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.partCodeLabelText.tr,
+                    errorText: controller.errorFor('partCode'),
                     child: AppTextField(
                       controller: controller.partCodeController,
                       hintText: AppConstants.partCodeHintText.tr,
+                      onChanged: (_) => controller.clearFieldError('partCode'),
                       fontSize: _fieldFontSize,
                       hintFontSize: _fieldHintFontSize,
                       contentPadding: _fieldContentPadding,
@@ -513,10 +545,13 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.quantityRequiredLabelText.tr,
+                    errorText: controller.errorFor('quantityRequired'),
                     child: AppTextField(
                       controller: controller.quantityRequiredController,
                       hintText: AppConstants.quantityRequiredHintText.tr,
                       keyboardType: TextInputType.number,
+                      onChanged: (_) =>
+                          controller.clearFieldError('quantityRequired'),
                       fontSize: _fieldFontSize,
                       hintFontSize: _fieldHintFontSize,
                       contentPadding: _fieldContentPadding,
@@ -527,10 +562,12 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.priceLabelText.tr,
+                    errorText: controller.errorFor('partPrice'),
                     child: AppTextField(
                       controller: controller.partPriceController,
                       hintText: AppConstants.priceHintText.tr,
                       keyboardType: TextInputType.number,
+                      onChanged: (_) => controller.clearFieldError('partPrice'),
                       fontSize: _fieldFontSize,
                       hintFontSize: _fieldHintFontSize,
                       contentPadding: _fieldContentPadding,
@@ -549,6 +586,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
   Widget _buildLabeledField({
     required String label,
     required Widget child,
+    String? errorText,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -564,6 +602,17 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
         ),
         SizedBox(height: screenHeight * 0.008),
         child,
+        if (errorText != null) ...[
+          SizedBox(height: screenHeight * 0.006),
+          Text(
+            errorText,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: Colors.red.shade700,
+              fontFamily: FontConstant.archivoRegular,
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -625,6 +674,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
 
   Widget _buildImageUploadField(CreateJobCardController controller) {
     final double fieldHeight = screenHeight * 0.14;
+    final bool hasImages = controller.workImageFileNames.isNotEmpty;
     return GestureDetector(
       onTap: () => _showImageSourceDialog(controller),
       child: Container(
@@ -636,9 +686,9 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
           color: ColorConstants.primaryBtnLightColor,
           width: 1,
         ),
-      ),
+        ),
         child: Center(
-          child: controller.workImageFile == null
+          child: !hasImages
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -673,15 +723,13 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
-                                Icons.image_outlined,
+                                Icons.collections_outlined,
                                 color: ColorConstants.grey888,
                                 size: screenHeight * 0.03,
                               ),
                               SizedBox(height: screenHeight * 0.01),
                               Text(
-                                controller.workImageController.text.isEmpty
-                                    ? AppConstants.uploadText.tr
-                                    : controller.workImageController.text,
+                                '${controller.workImageFileNames.length} image${controller.workImageFileNames.length == 1 ? '' : 's'} selected',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
@@ -694,11 +742,39 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                             ],
                           ),
                         )
-                      : Image.file(
-                          controller.workImageFile!,
-                          width: double.infinity,
-                          height: double.infinity,
-                          fit: BoxFit.cover,
+                      : Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.file(
+                              controller.workImageFiles.first,
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
+                            if (controller.workImageFileNames.length > 1)
+                              Positioned(
+                                right: 10,
+                                bottom: 10,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.025,
+                                    vertical: screenHeight * 0.006,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: ColorConstants.blackWithAlpha20,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    '+${controller.workImageFileNames.length - 1} more',
+                                    style: TextStyle(
+                                      color: ColorConstants.white,
+                                      fontSize: 11,
+                                      fontFamily: FontConstant.archivoMedium,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                 ),
         ),

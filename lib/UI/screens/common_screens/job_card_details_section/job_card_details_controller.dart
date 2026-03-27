@@ -8,6 +8,7 @@ import 'package:garage_hub/infrastructure/models/job_card.dart';
 import 'package:garage_hub/infrastructure/models/job_card_details_model.dart';
 import 'package:garage_hub/infrastructure/models/job_card_part_request_status.dart';
 import 'package:garage_hub/infrastructure/models/job_card_status.dart';
+import 'package:garage_hub/infrastructure/services/android_home_widget_service.dart';
 import 'package:garage_hub/infrastructure/services/job_card_invoice_pdf_service.dart';
 import 'package:garage_hub/infrastructure/services/job_card_service.dart';
 import 'package:image_picker/image_picker.dart';
@@ -31,7 +32,8 @@ class JobCardDetailsController extends GetxController {
   final TextEditingController partPriceController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
   final JobCardService _jobCardService = JobCardService();
-  final JobCardInvoicePdfService _invoicePdfService = JobCardInvoicePdfService();
+  final JobCardInvoicePdfService _invoicePdfService =
+      JobCardInvoicePdfService();
   late final List<JobCardNote> savedNotes;
   late JobCardStatus currentStatus;
   String? selectedVehicleImagePath;
@@ -46,7 +48,10 @@ class JobCardDetailsController extends GetxController {
   bool isDiagnosisRunning = false;
   bool isRepairRunning = false;
   late Duration diagnosisElapsed;
-  Timer? _diagnosisTimer;
+  late Duration repairElapsed;
+  DateTime? activeTimerStartedAt;
+  String activeTimerType = '';
+  Timer? _elapsedTimer;
 
   @override
   void onInit() {
@@ -64,10 +69,19 @@ class JobCardDetailsController extends GetxController {
     }
     details = jobCard.details;
     currentStatus = jobCard.status;
-    isDiagnosisRunning = currentStatus == JobCardStatus.diagnosisStarted;
-    isRepairRunning = currentStatus == JobCardStatus.workInProgress;
-    diagnosisElapsed = _parseElapsed(details.elapsedTime);
+    diagnosisElapsed = Duration(seconds: jobCard.diagnosisDurationSeconds);
+    repairElapsed = Duration(seconds: jobCard.repairDurationSeconds);
+    activeTimerType = jobCard.activeTimerType.trim();
+    activeTimerStartedAt = jobCard.activeTimerStartedAt;
+    isDiagnosisRunning =
+        activeTimerType == 'diagnosis' && activeTimerStartedAt != null;
+    isRepairRunning =
+        activeTimerType == 'repair' && activeTimerStartedAt != null;
+    if (isDiagnosisRunning || isRepairRunning) {
+      _startElapsedTicker();
+    }
     savedNotes = List<JobCardNote>.from(details.notes);
+    selectedDeclineReasons.addAll(jobCard.declineReasons);
     _hydrateSuggestedRepairDraft();
   }
 
@@ -75,7 +89,20 @@ class JobCardDetailsController extends GetxController {
     Get.toNamed(RoutesConstants.statusTimelineScreen, arguments: jobCard);
   }
 
-  String get elapsedTimeLabel => _formatDuration(diagnosisElapsed);
+  String get elapsedTimeLabel {
+    if (isRepairRunning ||
+        currentStatus == JobCardStatus.workInProgress ||
+        currentStatus == JobCardStatus.testing ||
+        currentStatus == JobCardStatus.completed) {
+      return _formatDuration(_currentRepairDuration);
+    }
+    return _formatDuration(_currentDiagnosisDuration);
+  }
+
+  String get diagnosisElapsedLabel =>
+      _formatDuration(_currentDiagnosisDuration);
+
+  String get repairElapsedLabel => _formatDuration(_currentRepairDuration);
 
   String get currentStatusLabel => currentStatus.label;
 
@@ -146,18 +173,24 @@ class JobCardDetailsController extends GetxController {
               currentStatus == JobCardStatus.estimationDeclined) &&
           suggestedRepairController.text.trim().isNotEmpty);
 
+  bool get showSavedDeclineReasons =>
+      selectedDeclineReasons.isNotEmpty &&
+      currentStatus == JobCardStatus.estimationDeclined;
+
   List<DetailInfoRow> get suggestedRepairInfo => <DetailInfoRow>[
-        DetailInfoRow(
-          label: AppConstants.recommendedServiceLabelText.tr,
-          value: _valueOrFallback(suggestedRepairController.text),
-        ),
-        DetailInfoRow(
-          label: AppConstants.recommendationReasonLabelText.tr,
-          value: _valueOrFallback(recommendationReasonController.text),
-        ),
-      ];
+    DetailInfoRow(
+      label: AppConstants.recommendedServiceLabelText.tr,
+      value: _valueOrFallback(suggestedRepairController.text),
+    ),
+    DetailInfoRow(
+      label: AppConstants.recommendationReasonLabelText.tr,
+      value: _valueOrFallback(recommendationReasonController.text),
+    ),
+  ];
 
   Future<void> onCustomerApprove() async {
+    selectedDeclineReasons.clear();
+    showDeclineReasons = false;
     await _updateStatus(
       JobCardStatus.estimateApproved,
       successTitle: 'Approved',
@@ -170,6 +203,7 @@ class JobCardDetailsController extends GetxController {
       JobCardStatus.estimationDeclined,
       successTitle: 'Declined',
       successMessage: 'Estimate declined successfully',
+      declineReasons: selectedDeclineReasons.toList(),
     );
   }
 
@@ -218,11 +252,11 @@ class JobCardDetailsController extends GetxController {
   }
 
   List<String> get declineReasons => <String>[
-        AppConstants.declineReasonNotNeeded.tr,
-        AppConstants.declineReasonTooCostly.tr,
-        AppConstants.declineReasonAlreadyRepaired.tr,
-        AppConstants.declineReasonOther.tr,
-      ];
+    AppConstants.declineReasonNotNeeded.tr,
+    AppConstants.declineReasonTooCostly.tr,
+    AppConstants.declineReasonAlreadyRepaired.tr,
+    AppConstants.declineReasonOther.tr,
+  ];
 
   void toggleDeclineReason(String reason) {
     if (selectedDeclineReasons.contains(reason)) {
@@ -294,6 +328,9 @@ class JobCardDetailsController extends GetxController {
       return;
     }
     if (currentStatus == JobCardStatus.diagnosisStarted) {
+      if (jobCard.recordId.trim().isNotEmpty) {
+        await _jobCardService.stopDiagnosisTimer(jobCard.recordId);
+      }
       _stopDiagnosisTimer();
     }
     final bool didSave = await _persistSuggestedRepairDraft(
@@ -315,6 +352,9 @@ class JobCardDetailsController extends GetxController {
   Future<void> onSendForTestingTap() async {
     if (isActionInProgress) {
       return;
+    }
+    if (isRepairRunning && jobCard.recordId.trim().isNotEmpty) {
+      await _jobCardService.stopRepairTimer(jobCard.recordId);
     }
     _stopRepairTimer();
     await _updateStatus(
@@ -361,15 +401,20 @@ class JobCardDetailsController extends GetxController {
     }
     try {
       _setActionLoading('send_part_request', true);
-      await _jobCardService.updatePartRequestStatus(
-        jobCard.recordId,
-        JobCardPartRequestStatus.requested,
-      );
+      await _jobCardService.submitPartRequest(jobCard.recordId);
       _rebuildLocalJobCard(
         partRequestStatus: JobCardPartRequestStatus.requested,
       );
+      await AndroidHomeWidgetService.syncMechanicWidget(
+        notice: 'Part request sent.',
+      );
       update();
       Get.snackbar('Sent', 'Part request sent successfully');
+    } on StateError catch (error) {
+      Get.snackbar(
+        'Part request',
+        error.message ?? 'Unable to send part request',
+      );
     } catch (_) {
       Get.snackbar('Error', 'Unable to send part request');
     } finally {
@@ -387,15 +432,32 @@ class JobCardDetailsController extends GetxController {
     }
     try {
       _setActionLoading('approve_part_request', true);
-      await _jobCardService.updatePartRequestStatus(
-        jobCard.recordId,
-        JobCardPartRequestStatus.approved,
-      );
+      final PartApprovalResult result = await _jobCardService
+          .approvePartRequest(jobCard.recordId);
       _rebuildLocalJobCard(
         partRequestStatus: JobCardPartRequestStatus.approved,
+        inventoryPartId: result.partId,
+        issuedQuantity: result.requestedQuantity,
+        stockAvailableBeforeIssue: result.stockBefore,
+        stockAvailableAfterIssue: result.stockAfter,
+        partApprovedAt: DateTime.now(),
+        overridePartCode: result.partCode,
+        overridePartName: result.partName,
+      );
+      await AndroidHomeWidgetService.syncMechanicWidget(
+        notice:
+            '${result.partName} issued to mechanic. Remaining stock: ${result.stockAfter}.',
       );
       update();
-      Get.snackbar('Approved', 'Part request approved successfully');
+      Get.snackbar(
+        'Approved',
+        '${result.partName} issued successfully. Remaining stock: ${result.stockAfter}',
+      );
+    } on StateError catch (error) {
+      Get.snackbar(
+        'Inventory',
+        error.message ?? 'Unable to approve part request',
+      );
     } catch (_) {
       Get.snackbar('Error', 'Unable to approve part request');
     } finally {
@@ -405,7 +467,7 @@ class JobCardDetailsController extends GetxController {
 
   @override
   void onClose() {
-    _diagnosisTimer?.cancel();
+    _elapsedTimer?.cancel();
     scrollController.dispose();
     noteTextController.dispose();
     suggestedRepairController.dispose();
@@ -437,15 +499,18 @@ class JobCardDetailsController extends GetxController {
       return;
     }
     if (isDiagnosisRunning) {
+      if (jobCard.recordId.trim().isNotEmpty) {
+        await _jobCardService.stopDiagnosisTimer(jobCard.recordId);
+      }
       _stopDiagnosisTimer();
     } else {
-      await _updateStatus(
-        JobCardStatus.diagnosisStarted,
-        successTitle: 'Started',
-        successMessage: 'Diagnosis started',
-      );
-      _startDiagnosisTimer();
+      if (jobCard.recordId.trim().isNotEmpty) {
+        await _jobCardService.startDiagnosisTimer(jobCard.recordId);
+      }
+      currentStatus = JobCardStatus.diagnosisStarted;
+      _startDiagnosisTimer(startedAt: DateTime.now());
     }
+    _rebuildLocalJobCard();
     update();
   }
 
@@ -454,15 +519,18 @@ class JobCardDetailsController extends GetxController {
       return;
     }
     if (isRepairRunning) {
+      if (jobCard.recordId.trim().isNotEmpty) {
+        await _jobCardService.stopRepairTimer(jobCard.recordId);
+      }
       _stopRepairTimer();
     } else {
-      await _updateStatus(
-        JobCardStatus.workInProgress,
-        successTitle: 'Started',
-        successMessage: 'Repair started',
-      );
-      _startRepairTimer();
+      if (jobCard.recordId.trim().isNotEmpty) {
+        await _jobCardService.startRepairTimer(jobCard.recordId);
+      }
+      currentStatus = JobCardStatus.workInProgress;
+      _startRepairTimer(startedAt: DateTime.now());
     }
+    _rebuildLocalJobCard();
     update();
   }
 
@@ -510,8 +578,8 @@ class JobCardDetailsController extends GetxController {
     bool requireEstimatedCost = false,
   }) async {
     final String suggestedRepair = suggestedRepairController.text.trim();
-    final String recommendationReason =
-        recommendationReasonController.text.trim();
+    final String recommendationReason = recommendationReasonController.text
+        .trim();
     final String laborCost = laborCostController.text.trim();
     final String partsCost = partsCostController.text.trim();
     final String partName = partNameController.text.trim();
@@ -520,7 +588,10 @@ class JobCardDetailsController extends GetxController {
     final String partPrice = partPriceController.text.trim();
 
     if (suggestedRepair.isEmpty) {
-      Get.snackbar('Missing repair', 'Add a suggested repair before continuing');
+      Get.snackbar(
+        'Missing repair',
+        'Add a suggested repair before continuing',
+      );
       return false;
     }
     if (recommendationReason.isEmpty) {
@@ -580,6 +651,13 @@ class JobCardDetailsController extends GetxController {
 
   void _rebuildLocalJobCard({
     JobCardPartRequestStatus? partRequestStatus,
+    String? inventoryPartId,
+    int? issuedQuantity,
+    int? stockAvailableBeforeIssue,
+    int? stockAvailableAfterIssue,
+    DateTime? partApprovedAt,
+    String? overridePartCode,
+    String? overridePartName,
   }) {
     final WorkRequestedDetails updatedWorkDetails = WorkRequestedDetails(
       serviceType: details.workDetails.serviceType,
@@ -599,25 +677,19 @@ class JobCardDetailsController extends GetxController {
       vehicleInfo: details.vehicleInfo,
       workDetails: updatedWorkDetails,
       notes: List<JobCardNote>.from(savedNotes),
-      timeline: details.timeline,
-      partsInfo: <DetailInfoRow>[
-        DetailInfoRow(
-          label: 'Part code',
-          value: _valueOrFallback(partCodeController.text),
-        ),
-        DetailInfoRow(
-          label: 'Part name',
-          value: _valueOrFallback(partNameController.text),
-        ),
-        DetailInfoRow(
-          label: 'Quantity Required',
-          value: _valueOrFallback(quantityRequiredController.text),
-        ),
-        DetailInfoRow(
-          label: 'Price',
-          value: _formatCurrency(_parseAmount(partPriceController.text)),
-        ),
-      ],
+      timeline: _buildTimelineItems(currentStatus),
+      partsInfo: _buildPartsInfoRows(
+        partCode: overridePartCode ?? partCodeController.text,
+        partName: overridePartName ?? partNameController.text,
+        quantityRequired: quantityRequiredController.text,
+        partPrice: partPriceController.text,
+        nextPartRequestStatus: partRequestStatus ?? jobCard.partRequestStatus,
+        nextIssuedQuantity: issuedQuantity ?? jobCard.issuedQuantity,
+        nextStockAvailableBeforeIssue:
+            stockAvailableBeforeIssue ?? jobCard.stockAvailableBeforeIssue,
+        nextStockAvailableAfterIssue:
+            stockAvailableAfterIssue ?? jobCard.stockAvailableAfterIssue,
+      ),
       estimatedCost: <CostInfoRow>[
         CostInfoRow(
           label: 'Labor cost',
@@ -646,54 +718,138 @@ class JobCardDetailsController extends GetxController {
       customerName: jobCard.customerName,
       vehicleNumber: jobCard.vehicleNumber,
       price: _formatCurrency(
-        _parseAmount(laborCostController.text) + _parseAmount(partsCostController.text),
+        _parseAmount(laborCostController.text) +
+            _parseAmount(partsCostController.text),
       ),
       date: jobCard.date,
       imageUrl: jobCard.imageUrl,
+      diagnosisDurationSeconds: _currentDiagnosisDuration.inSeconds,
+      repairDurationSeconds: _currentRepairDuration.inSeconds,
+      activeTimerType: activeTimerType,
+      activeTimerStartedAt: activeTimerStartedAt,
+      declineReasons: List<String>.from(selectedDeclineReasons),
       details: details,
       partRequestStatus: partRequestStatus ?? jobCard.partRequestStatus,
+      inventoryPartId: inventoryPartId ?? jobCard.inventoryPartId,
+      issuedQuantity: issuedQuantity ?? jobCard.issuedQuantity,
+      stockAvailableBeforeIssue:
+          stockAvailableBeforeIssue ?? jobCard.stockAvailableBeforeIssue,
+      stockAvailableAfterIssue:
+          stockAvailableAfterIssue ?? jobCard.stockAvailableAfterIssue,
+      partRequestedAt: jobCard.partRequestedAt,
+      partApprovedAt: partApprovedAt ?? jobCard.partApprovedAt,
     );
   }
 
-  void _startDiagnosisTimer() {
+  List<DetailInfoRow> _buildPartsInfoRows({
+    required String partCode,
+    required String partName,
+    required String quantityRequired,
+    required String partPrice,
+    required JobCardPartRequestStatus nextPartRequestStatus,
+    required int nextIssuedQuantity,
+    required int nextStockAvailableBeforeIssue,
+    required int nextStockAvailableAfterIssue,
+  }) {
+    final List<DetailInfoRow> rows = <DetailInfoRow>[
+      DetailInfoRow(label: 'Part code', value: _valueOrFallback(partCode)),
+      DetailInfoRow(label: 'Part name', value: _valueOrFallback(partName)),
+      DetailInfoRow(
+        label: 'Quantity Required',
+        value: _valueOrFallback(quantityRequired),
+      ),
+      DetailInfoRow(
+        label: 'Price',
+        value: _formatCurrency(_parseAmount(partPrice)),
+      ),
+      DetailInfoRow(
+        label: 'Part request status',
+        value: nextPartRequestStatus.label,
+      ),
+    ];
+
+    if (nextPartRequestStatus == JobCardPartRequestStatus.approved) {
+      rows.addAll(<DetailInfoRow>[
+        DetailInfoRow(
+          label: 'Issued quantity',
+          value: nextIssuedQuantity > 0
+              ? '$nextIssuedQuantity unit${nextIssuedQuantity == 1 ? '' : 's'}'
+              : AppConstants.noInformationYet.tr,
+        ),
+        DetailInfoRow(
+          label: 'Stock before issue',
+          value: '$nextStockAvailableBeforeIssue units',
+        ),
+        DetailInfoRow(
+          label: 'Stock after issue',
+          value: '$nextStockAvailableAfterIssue units',
+        ),
+      ]);
+    }
+
+    return rows;
+  }
+
+  void _startDiagnosisTimer({DateTime? startedAt}) {
     isDiagnosisRunning = true;
-    _diagnosisTimer?.cancel();
-    _diagnosisTimer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
-      diagnosisElapsed += const Duration(seconds: 1);
-      update();
-    });
+    isRepairRunning = false;
+    activeTimerType = 'diagnosis';
+    activeTimerStartedAt = startedAt ?? DateTime.now();
+    _startElapsedTicker();
   }
 
   void _stopDiagnosisTimer() {
+    if (activeTimerType == 'diagnosis' && activeTimerStartedAt != null) {
+      diagnosisElapsed = _currentDiagnosisDuration;
+    }
     isDiagnosisRunning = false;
-    _diagnosisTimer?.cancel();
-    _diagnosisTimer = null;
+    activeTimerType = '';
+    activeTimerStartedAt = null;
+    _stopElapsedTicker();
   }
 
-  void _startRepairTimer() {
+  void _startRepairTimer({DateTime? startedAt}) {
     isRepairRunning = true;
-    _diagnosisTimer?.cancel();
-    _diagnosisTimer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
-      diagnosisElapsed += const Duration(seconds: 1);
+    isDiagnosisRunning = false;
+    activeTimerType = 'repair';
+    activeTimerStartedAt = startedAt ?? DateTime.now();
+    _startElapsedTicker();
+  }
+
+  void _stopRepairTimer() {
+    if (activeTimerType == 'repair' && activeTimerStartedAt != null) {
+      repairElapsed = _currentRepairDuration;
+    }
+    isRepairRunning = false;
+    activeTimerType = '';
+    activeTimerStartedAt = null;
+    _stopElapsedTicker();
+  }
+
+  Duration get _currentDiagnosisDuration {
+    if (activeTimerType != 'diagnosis' || activeTimerStartedAt == null) {
+      return diagnosisElapsed;
+    }
+    return diagnosisElapsed + DateTime.now().difference(activeTimerStartedAt!);
+  }
+
+  Duration get _currentRepairDuration {
+    if (activeTimerType != 'repair' || activeTimerStartedAt == null) {
+      return repairElapsed;
+    }
+    return repairElapsed + DateTime.now().difference(activeTimerStartedAt!);
+  }
+
+  void _startElapsedTicker() {
+    _elapsedTimer?.cancel();
+    _elapsedTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       update();
     });
   }
 
-  void _stopRepairTimer() {
-    isRepairRunning = false;
-    _diagnosisTimer?.cancel();
-    _diagnosisTimer = null;
-  }
-
-  Duration _parseElapsed(String value) {
-    final List<String> parts = value.split(':');
-    if (parts.length != 3) {
-      return Duration.zero;
-    }
-    final int hours = int.tryParse(parts[0].trim()) ?? 0;
-    final int minutes = int.tryParse(parts[1].trim()) ?? 0;
-    final int seconds = int.tryParse(parts[2].trim()) ?? 0;
-    return Duration(hours: hours, minutes: minutes, seconds: seconds);
+  void _stopElapsedTicker() {
+    _elapsedTimer?.cancel();
+    _elapsedTimer = null;
   }
 
   String _formatDuration(Duration duration) {
@@ -723,11 +879,58 @@ class JobCardDetailsController extends GetxController {
     return trimmed.isEmpty ? AppConstants.noInformationYet.tr : trimmed;
   }
 
+  List<JobCardTimelineItem> _buildTimelineItems(JobCardStatus status) {
+    const List<JobCardTimelineItem> baseItems = <JobCardTimelineItem>[
+      JobCardTimelineItem(
+        title: 'Job Card Created',
+        description: 'Customer drop-off and initial write-up.',
+        timestamp: '2025-12-09 / 09:30',
+      ),
+      JobCardTimelineItem(
+        title: 'Diagnosis Started',
+        description: 'Vehicle moved to the service bay.',
+        timestamp: '2025-12-09 / 10:00',
+      ),
+      JobCardTimelineItem(
+        title: 'Estimate Approved',
+        description: 'Estimate was reviewed by the customer.',
+        timestamp: '2025-12-09 / 11:30',
+      ),
+      JobCardTimelineItem(
+        title: 'Work In Progress',
+        description: 'Repair work is underway.',
+        timestamp: '2025-12-09 / 12:00',
+      ),
+      JobCardTimelineItem(
+        title: 'Completed',
+        description: 'Vehicle service completed successfully.',
+        timestamp: '2025-12-09 / 16:30',
+      ),
+      JobCardTimelineItem(
+        title: 'Ready for Pickup',
+        description: 'Vehicle is ready for customer pickup.',
+        timestamp: '2025-12-09 / 17:00',
+      ),
+    ];
+
+    final int currentIndex = status.timelineStageIndex;
+    return List<JobCardTimelineItem>.generate(baseItems.length, (int index) {
+      final JobCardTimelineItem item = baseItems[index];
+      return JobCardTimelineItem(
+        title: item.title,
+        description: item.description,
+        timestamp: item.timestamp,
+        isCompleted: index <= currentIndex,
+      );
+    });
+  }
+
   Future<void> _updateStatus(
     JobCardStatus nextStatus, {
     required String successTitle,
     required String successMessage,
     bool showToast = true,
+    List<String>? declineReasons,
   }) async {
     if (currentStatus == nextStatus || isActionInProgress) {
       return;
@@ -735,12 +938,25 @@ class JobCardDetailsController extends GetxController {
     try {
       _setActionLoading(nextStatus.value, true);
       if (jobCard.recordId.trim().isNotEmpty) {
-        await _jobCardService.updateJobCardStatus(jobCard.recordId, nextStatus);
+        await _jobCardService.updateJobCardStatus(
+          jobCard.recordId,
+          nextStatus,
+          declineReasons: declineReasons,
+        );
       }
       currentStatus = nextStatus;
-      isDiagnosisRunning = currentStatus == JobCardStatus.diagnosisStarted;
-      isRepairRunning = currentStatus == JobCardStatus.workInProgress;
+      if (nextStatus != JobCardStatus.estimationDeclined) {
+        selectedDeclineReasons.clear();
+        showDeclineReasons = false;
+      }
+      if (nextStatus != JobCardStatus.diagnosisStarted) {
+        _stopDiagnosisTimer();
+      }
+      if (nextStatus != JobCardStatus.workInProgress) {
+        _stopRepairTimer();
+      }
       _rebuildLocalJobCard();
+      await AndroidHomeWidgetService.syncMechanicWidget(notice: successMessage);
       update();
       if (showToast) {
         Get.snackbar(successTitle, successMessage);

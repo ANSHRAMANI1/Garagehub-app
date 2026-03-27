@@ -231,6 +231,11 @@ class HomeCustomerController extends GetxController {
           ? AppConstants.noInformationYet.tr
           : DateFormat('dd MMM yyyy').format(model.createdAt!),
       imageUrl: model.workRequestedImageUrl,
+      diagnosisDurationSeconds: model.diagnosisDurationSeconds,
+      repairDurationSeconds: model.repairDurationSeconds,
+      activeTimerType: model.activeTimerType,
+      activeTimerStartedAt: model.activeTimerStartedAt,
+      declineReasons: model.declineReasons,
       details: _buildJobCardDetails(
         model: model,
         totalCost: price,
@@ -293,10 +298,8 @@ class HomeCustomerController extends GetxController {
               ? model.recommendationReason
               : model.customerComplaint,
         ),
-        imageCount: model.workRequestedImageUrl.isNotEmpty ? 1 : 0,
-        imageUrls: model.workRequestedImageUrl.isNotEmpty
-            ? <String>[model.workRequestedImageUrl]
-            : const <String>[],
+        imageCount: model.resolvedWorkRequestedImageUrls.length,
+        imageUrls: model.resolvedWorkRequestedImageUrls,
       ),
       notes: model.notes,
       timeline: _buildTimelineItems(model.statusEnum.timelineStageIndex),

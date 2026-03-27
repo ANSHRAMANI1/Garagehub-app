@@ -8,12 +8,12 @@ import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 import 'package:garage_hub/infrastructure/models/job_card_creation_model.dart';
 import 'package:garage_hub/infrastructure/models/job_card_details_model.dart';
+import 'package:garage_hub/infrastructure/models/job_card_part_request_status.dart';
 import 'package:garage_hub/infrastructure/models/job_card_status.dart';
 import 'package:garage_hub/infrastructure/services/auth_service.dart';
 import 'package:garage_hub/infrastructure/services/job_card_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-
 
 class HomeController extends GetxController {
   final TextEditingController searchController = TextEditingController();
@@ -72,10 +72,12 @@ class HomeController extends GetxController {
     // TODO: Implement actual activity loading from your data source
     recentActivities.clear();
   }
+
   void _listenJobCards() {
     _jobCardSubscription?.cancel();
-    _jobCardSubscription =
-        _jobCardService.watchJobCards().listen((List<JobCardCreationModel> data) {
+    _jobCardSubscription = _jobCardService.watchJobCards().listen((
+      List<JobCardCreationModel> data,
+    ) {
       jobCards = data
           .where(_isAssignedToMechanic)
           .map(_mapJobCardFromModel)
@@ -94,8 +96,9 @@ class HomeController extends GetxController {
   }
 
   JobCard _mapJobCardFromModel(JobCardCreationModel model) {
-    final String jobId =
-        model.jobCardNumber.isNotEmpty ? model.jobCardNumber : model.id;
+    final String jobId = model.jobCardNumber.isNotEmpty
+        ? model.jobCardNumber
+        : model.id;
     final int totalAmount =
         _parseAmount(model.laborCost) + _parseAmount(model.partsCost);
     final String price = _formatCurrency(totalAmount);
@@ -113,8 +116,19 @@ class HomeController extends GetxController {
       price: price,
       date: date,
       imageUrl: model.workRequestedImageUrl,
+      diagnosisDurationSeconds: model.diagnosisDurationSeconds,
+      repairDurationSeconds: model.repairDurationSeconds,
+      activeTimerType: model.activeTimerType,
+      activeTimerStartedAt: model.activeTimerStartedAt,
+      declineReasons: model.declineReasons,
       details: _buildJobCardDetailsFromModel(model, price),
       partRequestStatus: model.partRequestStatusEnum,
+      inventoryPartId: model.inventoryPartId,
+      issuedQuantity: model.issuedQuantity,
+      stockAvailableBeforeIssue: model.stockAvailableBeforeIssue,
+      stockAvailableAfterIssue: model.stockAvailableAfterIssue,
+      partRequestedAt: model.partRequestedAt,
+      partApprovedAt: model.partApprovedAt,
     );
   }
 
@@ -125,7 +139,9 @@ class HomeController extends GetxController {
     final JobCardStatus status = model.statusEnum;
     return JobCardDetailsData(
       headingStatus: status.label,
-      elapsedTime: '01 : 20 : 11',
+      elapsedTime: _formatDuration(
+        Duration(seconds: model.diagnosisDurationSeconds),
+      ),
       progressLabel: status.progressLabel,
       progressValue: status.progressValue,
       suggestedRepairReason: _valueOrFallback(model.recommendationReason),
@@ -134,18 +150,12 @@ class HomeController extends GetxController {
           label: 'Customer name',
           value: _valueOrFallback(model.customerName),
         ),
-        DetailInfoRow(
-          label: 'Email',
-          value: _valueOrFallback(model.email),
-        ),
+        DetailInfoRow(label: 'Email', value: _valueOrFallback(model.email)),
         DetailInfoRow(
           label: 'Mobile no.',
           value: _valueOrFallback(model.mobileNumber),
         ),
-        DetailInfoRow(
-          label: 'Address',
-          value: _valueOrFallback(model.address),
-        ),
+        DetailInfoRow(label: 'Address', value: _valueOrFallback(model.address)),
       ],
       vehicleInfo: <DetailInfoRow>[
         DetailInfoRow(
@@ -177,31 +187,12 @@ class HomeController extends GetxController {
         serviceType: _valueOrFallback(model.serviceType),
         serviceName: _valueOrFallback(model.recommendedService),
         complaint: _valueOrFallback(model.customerComplaint),
-        imageCount: model.workRequestedImageUrl.isNotEmpty ? 1 : 0,
-        imageUrls: model.workRequestedImageUrl.isNotEmpty
-            ? <String>[model.workRequestedImageUrl]
-            : const <String>[],
+        imageCount: model.resolvedWorkRequestedImageUrls.length,
+        imageUrls: model.resolvedWorkRequestedImageUrls,
       ),
       notes: model.notes,
       timeline: _buildTimelineItems(status),
-      partsInfo: <DetailInfoRow>[
-        DetailInfoRow(
-          label: 'Part code',
-          value: _valueOrFallback(model.partCode),
-        ),
-        DetailInfoRow(
-          label: 'Part name',
-          value: _valueOrFallback(model.partName),
-        ),
-        DetailInfoRow(
-          label: 'Quantity Required',
-          value: _valueOrFallback(model.quantityRequired),
-        ),
-        DetailInfoRow(
-          label: 'Price',
-          value: _formatCurrency(_parseAmount(model.partPrice)),
-        ),
-      ],
+      partsInfo: _buildPartsInfoRows(model),
       estimatedCost: <CostInfoRow>[
         CostInfoRow(
           label: 'Labor cost',
@@ -229,9 +220,63 @@ class HomeController extends GetxController {
     return '${AppConstants.currencySymbol.tr}${_currencyFormatter.format(amount)}';
   }
 
+  String _formatDuration(Duration duration) {
+    final int hours = duration.inHours;
+    final int minutes = duration.inMinutes.remainder(60);
+    final int seconds = duration.inSeconds.remainder(60);
+    return '${hours.toString().padLeft(2, '0')} : '
+        '${minutes.toString().padLeft(2, '0')} : '
+        '${seconds.toString().padLeft(2, '0')}';
+  }
+
   String _valueOrFallback(String value) {
     final String trimmed = value.trim();
     return trimmed.isEmpty ? AppConstants.noInformationYet.tr : trimmed;
+  }
+
+  List<DetailInfoRow> _buildPartsInfoRows(JobCardCreationModel model) {
+    final List<DetailInfoRow> rows = <DetailInfoRow>[
+      DetailInfoRow(
+        label: 'Part code',
+        value: _valueOrFallback(model.partCode),
+      ),
+      DetailInfoRow(
+        label: 'Part name',
+        value: _valueOrFallback(model.partName),
+      ),
+      DetailInfoRow(
+        label: 'Quantity Required',
+        value: _valueOrFallback(model.quantityRequired),
+      ),
+      DetailInfoRow(
+        label: 'Price',
+        value: _formatCurrency(_parseAmount(model.partPrice)),
+      ),
+      DetailInfoRow(
+        label: 'Part request status',
+        value: model.partRequestStatusEnum.label,
+      ),
+    ];
+
+    if (model.partRequestStatusEnum == JobCardPartRequestStatus.approved) {
+      rows.addAll(<DetailInfoRow>[
+        DetailInfoRow(
+          label: 'Issued quantity',
+          value:
+              '${model.issuedQuantity} unit${model.issuedQuantity == 1 ? '' : 's'}',
+        ),
+        DetailInfoRow(
+          label: 'Stock before issue',
+          value: '${model.stockAvailableBeforeIssue} units',
+        ),
+        DetailInfoRow(
+          label: 'Stock after issue',
+          value: '${model.stockAvailableAfterIssue} units',
+        ),
+      ]);
+    }
+
+    return rows;
   }
 
   List<JobCardTimelineItem> _buildTimelineItems(JobCardStatus status) {
@@ -299,12 +344,12 @@ class HomeController extends GetxController {
     Iterable<JobCard> results = jobCards;
 
     if (selectedFilter != 'All') {
-      final String pendingLabel =
-          JobCardStatus.jobCardCreated.label.toLowerCase();
-      final String diagnosisLabel =
-          JobCardStatus.diagnosisStarted.label.toLowerCase();
-      final String approvalLabel =
-          JobCardStatus.sentForApproval.label.toLowerCase();
+      final String pendingLabel = JobCardStatus.jobCardCreated.label
+          .toLowerCase();
+      final String diagnosisLabel = JobCardStatus.diagnosisStarted.label
+          .toLowerCase();
+      final String approvalLabel = JobCardStatus.sentForApproval.label
+          .toLowerCase();
       final String testingLabel = JobCardStatus.testing.label.toLowerCase();
       final String completedLabel = JobCardStatus.completed.label.toLowerCase();
       switch (selectedFilter) {
@@ -484,9 +529,7 @@ class HomeController extends GetxController {
                 child: CircularProgressIndicator(strokeWidth: 2.5),
               ),
               SizedBox(width: 16),
-              Expanded(
-                child: Text('Uploading image to the card'),
-              ),
+              Expanded(child: Text('Uploading image to the card')),
             ],
           ),
         ),

@@ -69,6 +69,20 @@ class ReceptionistJobCardDetailsController extends GetxController {
 
   String get vehicleNumber => jobCard.vehicleNumber;
 
+  String get diagnosisTimeLabel => _formatDuration(
+        _currentDuration(
+          baseSeconds: jobCard.diagnosisDurationSeconds,
+          timerType: 'diagnosis',
+        ),
+      );
+
+  String get repairTimeLabel => _formatDuration(
+        _currentDuration(
+          baseSeconds: jobCard.repairDurationSeconds,
+          timerType: 'repair',
+        ),
+      );
+
   int _parseAmount(String value) {
     final String cleaned = value.replaceAll(RegExp('[^0-9]'), '');
     return int.tryParse(cleaned) ?? 0;
@@ -91,5 +105,25 @@ class ReceptionistJobCardDetailsController extends GetxController {
     } catch (_) {
       return null;
     }
+  }
+
+  Duration _currentDuration({
+    required int baseSeconds,
+    required String timerType,
+  }) {
+    Duration duration = Duration(seconds: baseSeconds);
+    if (jobCard.activeTimerType == timerType && jobCard.activeTimerStartedAt != null) {
+      duration += DateTime.now().difference(jobCard.activeTimerStartedAt!);
+    }
+    return duration;
+  }
+
+  String _formatDuration(Duration duration) {
+    final int hours = duration.inHours;
+    final int minutes = duration.inMinutes.remainder(60);
+    final int seconds = duration.inSeconds.remainder(60);
+    return '${hours.toString().padLeft(2, '0')} : '
+        '${minutes.toString().padLeft(2, '0')} : '
+        '${seconds.toString().padLeft(2, '0')}';
   }
 }
