@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -19,73 +20,78 @@ class BillingEstimateDetailsScreen
       builder: (BillingEstimateDetailsController controller) {
         final double horizontalPadding = screenWidth * 0.05;
         final double maxContentWidth = 860;
-        final MediaQueryData mediaQuery = MediaQuery.of(context);
+        final double viewportWidth = MediaQuery.of(context).size.width;
+        final bool isCompact = viewportWidth < 700;
+        final bool isVeryCompact = viewportWidth < 420;
 
-        return MediaQuery(
-          data: mediaQuery.copyWith(textScaler: const TextScaler.linear(1.4)),
-          child: Scaffold(
-            backgroundColor: ColorConstants.backgroundColor,
-            appBar: CommonAppBar(
-              title: AppConstants.estimateDetailsTitleText.tr,
-              onBack: controller.onBackTap,
-              toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
-              toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.012),
-            ),
-            body: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxContentWidth),
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    horizontalPadding,
-                    screenHeight * 0.02,
-                    horizontalPadding,
-                    screenHeight * 0.04,
-                  ),
-                  child: Column(
-                    children: [
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _PillActionButton(
-                              icon: Icons.ios_share_outlined,
-                              label: AppConstants.share.tr,
-                              isEnabled: !controller.isExporting,
-                              onTap: () {
-                                controller.onShareTap();
-                              },
-                            ),
-                            SizedBox(width: screenWidth * 0.025),
-                            _PillActionButton(
-                              icon: Icons.download_outlined,
-                              label: AppConstants.downloadInvoiceText.tr,
-                              isEnabled: !controller.isExporting,
-                              onTap: () {
-                                controller.onDownloadTap();
-                              },
-                            ),
-                          ],
-                        ),
+        return Scaffold(
+          backgroundColor: ColorConstants.backgroundColor,
+          appBar: CommonAppBar(
+            title: AppConstants.estimateDetailsTitleText.tr,
+            onBack: controller.onBackTap,
+            toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+            toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.012),
+          ),
+          body: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxContentWidth),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  horizontalPadding,
+                  screenHeight * 0.02,
+                  horizontalPadding,
+                  screenHeight * 0.04,
+                ),
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: isCompact
+                          ? Alignment.centerLeft
+                          : Alignment.centerRight,
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        alignment: WrapAlignment.end,
+                        children: [
+                          _PillActionButton(
+                            icon: Icons.ios_share_outlined,
+                            label: kIsWeb ? 'Share PDF' : AppConstants.share.tr,
+                            isEnabled: !controller.isExporting,
+                            isFullWidth: isVeryCompact,
+                            onTap: controller.onShareTap,
+                          ),
+                          _PillActionButton(
+                            icon: Icons.download_outlined,
+                            label: AppConstants.downloadInvoiceText.tr,
+                            isEnabled: !controller.isExporting,
+                            isFullWidth: isVeryCompact,
+                            onTap: controller.onDownloadTap,
+                          ),
+                        ],
                       ),
-                      SizedBox(height: screenHeight * 0.014),
-                      _EstimateIdRow(controller: controller),
-                      SizedBox(height: screenHeight * 0.014),
-                      _DualInfoCard(
-                        leftTitle: AppConstants.customerInformationText.tr,
-                        rightTitle: AppConstants.vehicleInformationText.tr,
-                        leftItems: _customerItems(controller),
-                        rightItems: _vehicleItems(controller),
-                      ),
-                      SizedBox(height: screenHeight * 0.018),
-                      _DualInfoCard(
-                        leftTitle: AppConstants.partsInformationText.tr,
-                        rightTitle: AppConstants.estimatedCostText.tr,
-                        leftItems: _partsItems(controller),
-                        rightItems: _costItems(controller),
-                      ),
-                    ],
-                  ),
+                    ),
+                    SizedBox(height: screenHeight * 0.014),
+                    _EstimateIdRow(
+                      controller: controller,
+                      isCompact: isCompact,
+                    ),
+                    SizedBox(height: screenHeight * 0.014),
+                    _DualInfoCard(
+                      leftTitle: AppConstants.customerInformationText.tr,
+                      rightTitle: AppConstants.vehicleInformationText.tr,
+                      leftItems: _customerItems(controller),
+                      rightItems: _vehicleItems(controller),
+                      isCompact: isCompact,
+                    ),
+                    SizedBox(height: screenHeight * 0.018),
+                    _DualInfoCard(
+                      leftTitle: AppConstants.partsInformationText.tr,
+                      rightTitle: AppConstants.estimatedCostText.tr,
+                      leftItems: _partsItems(controller),
+                      rightItems: _costItems(controller),
+                      isCompact: isCompact,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -203,12 +209,14 @@ class _PillActionButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.isEnabled = true,
+    this.isFullWidth = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final bool isEnabled;
+  final bool isFullWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -222,49 +230,52 @@ class _PillActionButton extends StatelessWidget {
         ignoring: !isEnabled,
         child: GestureDetector(
           onTap: onTap,
-          child: IntrinsicWidth(
-            child: SizedBox(
-              height: height,
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.centerLeft,
-                children: [
-                  Container(
-                    margin: EdgeInsets.only(left: circleSize - overlap),
-                    height: height,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.03,
-                    ),
-                    decoration: BoxDecoration(
-                      color: ColorConstants.primaryBtnColor,
-                      borderRadius: BorderRadius.circular(height / 2),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: ColorConstants.white,
-                        fontFamily: FontConstant.archivoMedium,
-                        fontWeight: FontWeight.w600,
+          child: SizedBox(
+            width: isFullWidth ? double.infinity : null,
+            child: IntrinsicWidth(
+              child: SizedBox(
+                height: height,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.centerLeft,
+                  children: [
+                    Container(
+                      margin: EdgeInsets.only(left: circleSize - overlap),
+                      height: height,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.03,
+                      ),
+                      decoration: BoxDecoration(
+                        color: ColorConstants.primaryBtnColor,
+                        borderRadius: BorderRadius.circular(height / 2),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: ColorConstants.white,
+                          fontFamily: FontConstant.archivoMedium,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                  Container(
-                    width: circleSize,
-                    height: circleSize,
-                    decoration: BoxDecoration(
-                      color: ColorConstants.primaryBtnColor,
-                      shape: BoxShape.circle,
+                    Container(
+                      width: circleSize,
+                      height: circleSize,
+                      decoration: BoxDecoration(
+                        color: ColorConstants.primaryBtnColor,
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        icon,
+                        size: screenHeight * 0.018,
+                        color: ColorConstants.white,
+                      ),
                     ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      icon,
-                      size: screenHeight * 0.018,
-                      color: ColorConstants.white,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -275,9 +286,10 @@ class _PillActionButton extends StatelessWidget {
 }
 
 class _EstimateIdRow extends StatelessWidget {
-  const _EstimateIdRow({required this.controller});
+  const _EstimateIdRow({required this.controller, required this.isCompact});
 
   final BillingEstimateDetailsController controller;
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context) {
@@ -298,8 +310,12 @@ class _EstimateIdRow extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
+      child: Flex(
+        direction: isCompact ? Axis.vertical : Axis.horizontal,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: isCompact
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
         children: [
           RichText(
             text: TextSpan(
@@ -322,6 +338,7 @@ class _EstimateIdRow extends StatelessWidget {
               ],
             ),
           ),
+          if (isCompact) SizedBox(height: screenHeight * 0.012),
           _StatusChip(label: controller.statusLabel),
         ],
       ),
@@ -335,12 +352,14 @@ class _DualInfoCard extends StatelessWidget {
     required this.rightTitle,
     required this.leftItems,
     required this.rightItems,
+    required this.isCompact,
   });
 
   final String leftTitle;
   final String rightTitle;
   final List<_EstimateInfoItem> leftItems;
   final List<_EstimateInfoItem> rightItems;
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context) {
@@ -364,55 +383,88 @@ class _DualInfoCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  leftTitle,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: ColorConstants.black,
-                    fontFamily: FontConstant.archivoBold,
-                    fontWeight: FontWeight.w700,
+          if (isCompact) ...[
+            _SectionBlock(title: leftTitle, items: leftItems),
+            SizedBox(height: screenHeight * 0.014),
+            _SectionBlock(title: rightTitle, items: rightItems),
+          ] else ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    leftTitle,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: ColorConstants.black,
+                      fontFamily: FontConstant.archivoBold,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: Text(
-                  rightTitle,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: ColorConstants.black,
-                    fontFamily: FontConstant.archivoBold,
-                    fontWeight: FontWeight.w700,
+                Expanded(
+                  child: Text(
+                    rightTitle,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: ColorConstants.black,
+                      fontFamily: FontConstant.archivoBold,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          SizedBox(height: screenHeight * 0.012),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  children: leftItems
-                      .map((_EstimateInfoItem item) => _InfoRow(item: item))
-                      .toList(),
+              ],
+            ),
+            SizedBox(height: screenHeight * 0.012),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    children: leftItems
+                        .map((_EstimateInfoItem item) => _InfoRow(item: item))
+                        .toList(),
+                  ),
                 ),
-              ),
-              SizedBox(width: screenWidth * 0.04),
-              Expanded(
-                child: Column(
-                  children: rightItems
-                      .map((_EstimateInfoItem item) => _InfoRow(item: item))
-                      .toList(),
+                SizedBox(width: screenWidth * 0.04),
+                Expanded(
+                  child: Column(
+                    children: rightItems
+                        .map((_EstimateInfoItem item) => _InfoRow(item: item))
+                        .toList(),
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _SectionBlock extends StatelessWidget {
+  const _SectionBlock({required this.title, required this.items});
+
+  final String title;
+  final List<_EstimateInfoItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 12.5,
+            color: ColorConstants.black,
+            fontFamily: FontConstant.archivoBold,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        SizedBox(height: screenHeight * 0.012),
+        ...items.map((_EstimateInfoItem item) => _InfoRow(item: item)),
+      ],
     );
   }
 }

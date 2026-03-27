@@ -742,13 +742,17 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
   }) {
     return ReorderableBuilder<ReceptionistJobCardItem>(
       scrollController: controller.jobCardGridScrollController,
-      onReorder: (
-        ReorderedListFunction<ReceptionistJobCardItem> reorderedListFunction,
-      ) {
-        final List<ReceptionistJobCardItem> reorderedItems =
-            reorderedListFunction(List<ReceptionistJobCardItem>.from(jobCards));
-        controller.persistJobCardOrder(reorderedItems);
-      },
+      onReorder:
+          (
+            ReorderedListFunction<ReceptionistJobCardItem>
+            reorderedListFunction,
+          ) {
+            final List<ReceptionistJobCardItem> reorderedItems =
+                reorderedListFunction(
+                  List<ReceptionistJobCardItem>.from(jobCards),
+                );
+            controller.persistJobCardOrder(reorderedItems);
+          },
       builder: (List<Widget> children) {
         return GridView(
           key: controller.jobCardGridViewKey,
@@ -768,11 +772,7 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
         final ReceptionistJobCardItem item = jobCards[index];
         return KeyedSubtree(
           key: ValueKey<String>('grid-job-card-${item.jobCard.id}'),
-          child: _buildJobCardItem(
-            item,
-            controller,
-            isCanvasView: true,
-          ),
+          child: _buildJobCardItem(item, controller, isCanvasView: true),
         );
       }),
     );
@@ -871,9 +871,7 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                           ),
                         ),
                       ] else if (isCanvasView &&
-                          controller.canArrangeJobCards) ...<
-                        Widget
-                      >[
+                          controller.canArrangeJobCards) ...<Widget>[
                         SizedBox(width: screenWidth * 0.01),
                         Padding(
                           padding: EdgeInsets.symmetric(
@@ -1839,6 +1837,7 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
   ) {
     final bool isPartTab =
         controller.selectedInventoryTab == ReceptionistInventoryTab.part;
+    final ReceptionistStatusTone stockTone = _inventoryStockTone(item.status);
 
     return GestureDetector(
       onTap: () => controller.onInventoryItemTap(item),
@@ -1880,7 +1879,9 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                       vertical: screenHeight * 0.008,
                     ),
                     decoration: BoxDecoration(
-                      color: ColorConstants.greyF5,
+                      color: isPartTab
+                          ? stockTone.backgroundColor
+                          : ColorConstants.greyF5,
                       borderRadius: BorderRadius.circular(50),
                     ),
                     child: Text(
@@ -1888,7 +1889,9 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: ColorConstants.grey888,
+                        color: isPartTab
+                            ? stockTone.textColor
+                            : ColorConstants.grey888,
                         fontFamily: FontConstant.archivoMedium,
                       ),
                     ),
@@ -1950,56 +1953,114 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                   ),
                   SizedBox(width: screenWidth * 0.03),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.title,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: ColorConstants.black,
-                            fontFamily: FontConstant.archivoMedium,
+                    child: isPartTab
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.title,
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                        color: ColorConstants.black,
+                                        fontFamily: FontConstant.archivoMedium,
+                                      ),
+                                    ),
+                                    SizedBox(height: screenHeight * 0.004),
+                                    Text(
+                                      item.subtitle,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: ColorConstants.greyBB,
+                                        fontFamily: FontConstant.archivoRegular,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(width: screenWidth * 0.02),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildInventoryMetaRow(
+                                    label: 'Stock',
+                                    value: item.primaryMeta,
+                                    emphasize: true,
+                                    valueColor: stockTone.textColor,
+                                  ),
+                                  SizedBox(height: screenHeight * 0.008),
+                                  _buildInventoryMetaRow(
+                                    label: 'Price',
+                                    value: controller.formatCurrency(
+                                      item.amount,
+                                    ),
+                                  ),
+                                  SizedBox(height: screenHeight * 0.008),
+                                  _buildInventoryMetaRow(
+                                    label: '',
+                                    value: item.secondaryMeta,
+                                    leadingIcon: Icons.calendar_today_outlined,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          )
+                        : Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.title,
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                        color: ColorConstants.black,
+                                        fontFamily: FontConstant.archivoMedium,
+                                      ),
+                                    ),
+                                    SizedBox(height: screenHeight * 0.004),
+                                    Text(
+                                      item.subtitle,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: ColorConstants.greyBB,
+                                        fontFamily: FontConstant.archivoRegular,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(width: screenWidth * 0.02),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildInventoryMetaRow(
+                                    label: 'Email',
+                                    value: item.primaryMeta,
+                                  ),
+                                  SizedBox(height: screenHeight * 0.008),
+                                  _buildInventoryMetaRow(
+                                    label: 'Mobile no.',
+                                    value: item.amount.toString(),
+                                    emphasize: true,
+                                  ),
+                                  SizedBox(height: screenHeight * 0.008),
+                                  _buildInventoryMetaRow(
+                                    label: '',
+                                    value: item.secondaryMeta,
+                                    leadingIcon: Icons.calendar_today_outlined,
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
-                        ),
-                        SizedBox(height: screenHeight * 0.004),
-                        Text(
-                          item.subtitle,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: ColorConstants.greyBB,
-                            fontFamily: FontConstant.archivoRegular,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: screenWidth * 0.02),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildInventoryMetaRow(
-                        label: isPartTab ? '' : 'Email',
-                        value: item.primaryMeta,
-                        leadingIcon: isPartTab
-                            ? Icons.inventory_2_outlined
-                            : null,
-                      ),
-                      SizedBox(height: screenHeight * 0.008),
-                      _buildInventoryMetaRow(
-                        label: isPartTab ? '' : 'Mobile no.',
-                        value: isPartTab
-                            ? controller.formatCurrency(item.amount)
-                            : item.amount.toString(),
-                        emphasize: true,
-                      ),
-                      SizedBox(height: screenHeight * 0.008),
-                      _buildInventoryMetaRow(
-                        label: '',
-                        value: item.secondaryMeta,
-                        leadingIcon: Icons.calendar_today_outlined,
-                      ),
-                    ],
                   ),
                 ],
               ),
@@ -2010,11 +2071,32 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
     );
   }
 
+  ReceptionistStatusTone _inventoryStockTone(String status) {
+    final String normalizedStatus = status.toLowerCase();
+    if (normalizedStatus.contains('out')) {
+      return const ReceptionistStatusTone(
+        backgroundColor: ColorConstants.redDF0,
+        textColor: ColorConstants.red745,
+      );
+    }
+    if (normalizedStatus.contains('low')) {
+      return const ReceptionistStatusTone(
+        backgroundColor: ColorConstants.primaryBtnLightColor,
+        textColor: ColorConstants.primaryBtnColor,
+      );
+    }
+    return const ReceptionistStatusTone(
+      backgroundColor: Color(0xFFEAF8EF),
+      textColor: ColorConstants.green448,
+    );
+  }
+
   Widget _buildInventoryMetaRow({
     required String label,
     required String value,
     IconData? leadingIcon,
     bool emphasize = false,
+    Color? valueColor,
   }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -2036,7 +2118,9 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
           value,
           style: TextStyle(
             fontSize: emphasize ? 16 : 11,
-            color: emphasize ? ColorConstants.black : ColorConstants.grey888,
+            color:
+                valueColor ??
+                (emphasize ? ColorConstants.black : ColorConstants.grey888),
             fontFamily: emphasize
                 ? FontConstant.archivoBold
                 : FontConstant.archivoRegular,

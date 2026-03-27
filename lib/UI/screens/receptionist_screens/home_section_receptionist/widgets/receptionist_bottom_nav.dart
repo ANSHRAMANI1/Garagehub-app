@@ -8,10 +8,7 @@ class ReceptionistNavItem {
   final IconData icon;
   final String labelKey;
 
-  const ReceptionistNavItem({
-    required this.icon,
-    required this.labelKey,
-  });
+  const ReceptionistNavItem({required this.icon, required this.labelKey});
 }
 
 class ReceptionistBottomNavBar extends StatelessWidget {
@@ -63,17 +60,16 @@ class ReceptionistBottomNavBar extends StatelessWidget {
               height: double.infinity,
               child: Center(
                 child: AnimatedContainer(
-                    width: screenWidth * 0.16,
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOut,
-                    height: selectedItemBackgroundHeight,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: selectedItemHorizontalPadding,
-                      vertical: selectedItemVerticalPadding,
-                    ),
+                  width: screenWidth * 0.16,
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  height: selectedItemBackgroundHeight,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: selectedItemHorizontalPadding,
+                    vertical: selectedItemVerticalPadding,
+                  ),
                   decoration: BoxDecoration(
-                    color:
-                        isActive ? ColorConstants.white : Colors.transparent,
+                    color: isActive ? ColorConstants.white : Colors.transparent,
                     borderRadius: BorderRadius.circular(40),
                     boxShadow: isActive
                         ? [

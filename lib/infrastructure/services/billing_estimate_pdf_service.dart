@@ -1,13 +1,12 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/models/billing_estimate_model.dart';
+import 'package:garage_hub/infrastructure/services/pdf_download_helper.dart';
 
 class BillingEstimatePdfService {
   BillingEstimatePdfService()
@@ -17,18 +16,9 @@ class BillingEstimatePdfService {
   final NumberFormat _currencyFormatter;
   final DateFormat _dateFormatter;
 
-  Future<File> saveEstimatePdf(BillingEstimateModel estimate) async {
-    final Directory targetDirectory = await _resolveDownloadDirectory();
-    if (!targetDirectory.existsSync()) {
-      await targetDirectory.create(recursive: true);
-    }
-
-    final File pdfFile = File(
-      '${targetDirectory.path}/${_buildFileName(estimate)}',
-    );
+  Future<String?> saveEstimatePdf(BillingEstimateModel estimate) async {
     final Uint8List bytes = await buildEstimatePdfBytes(estimate);
-    await pdfFile.writeAsBytes(bytes, flush: true);
-    return pdfFile;
+    return savePdfBytes(bytes, _buildFileName(estimate));
   }
 
   Future<Uint8List> buildEstimatePdfBytes(BillingEstimateModel estimate) async {
@@ -137,17 +127,6 @@ class BillingEstimatePdfService {
     );
 
     return document.save();
-  }
-
-  Future<Directory> _resolveDownloadDirectory() async {
-    try {
-      final Directory? downloadsDirectory = await getDownloadsDirectory();
-      if (downloadsDirectory != null) {
-        return downloadsDirectory;
-      }
-    } catch (_) {}
-
-    return getApplicationDocumentsDirectory();
   }
 
   pw.Widget _buildHeader(BillingEstimateModel estimate) {

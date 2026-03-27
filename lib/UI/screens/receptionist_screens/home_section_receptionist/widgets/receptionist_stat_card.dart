@@ -37,9 +37,7 @@ class ReceptionistStatCard extends StatelessWidget {
             offset: const Offset(0, 8),
           ),
         ],
-        border: Border.all(
-          color: ColorConstants.primaryBtnLightColor,
-        ),
+        border: Border.all(color: ColorConstants.primaryBtnLightColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

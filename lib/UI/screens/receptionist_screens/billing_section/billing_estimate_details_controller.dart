@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:intl/intl.dart';
@@ -80,14 +81,38 @@ class BillingEstimateDetailsController extends GetxController {
     update();
 
     try {
-      final file = await _pdfService.saveEstimatePdf(estimate);
-      await SharePlus.instance.share(
-        ShareParams(
-          files: <XFile>[XFile(file.path)],
-          subject: '${AppConstants.estimateDetailsTitleText.tr} ${estimate.id}',
-          text: '${AppConstants.estimateDetailsTitleText.tr} ${estimate.id}',
-        ),
-      );
+      final String subject =
+          '${AppConstants.estimateDetailsTitleText.tr} ${estimate.id}';
+      if (kIsWeb) {
+        final Uint8List bytes = await _pdfService.buildEstimatePdfBytes(
+          estimate,
+        );
+        await SharePlus.instance.share(
+          ShareParams(
+            files: <XFile>[
+              XFile.fromData(
+                bytes,
+                mimeType: 'application/pdf',
+                name: '${estimate.id}_invoice.pdf',
+              ),
+            ],
+            subject: subject,
+            text: subject,
+          ),
+        );
+      } else {
+        final String? filePath = await _pdfService.saveEstimatePdf(estimate);
+        if (filePath == null || filePath.trim().isEmpty) {
+          throw StateError('Unable to save estimate PDF');
+        }
+        await SharePlus.instance.share(
+          ShareParams(
+            files: <XFile>[XFile(filePath)],
+            subject: subject,
+            text: subject,
+          ),
+        );
+      }
     } catch (_) {
       Get.snackbar(
         AppConstants.errorText.tr,
@@ -114,10 +139,15 @@ class BillingEstimateDetailsController extends GetxController {
     update();
 
     try {
-      await _pdfService.saveEstimatePdf(estimate);
+      final String? filePath = await _pdfService.saveEstimatePdf(estimate);
+      if (filePath == null || filePath.trim().isEmpty) {
+        throw StateError('Unable to save estimate PDF');
+      }
       Get.snackbar(
         AppConstants.successText.tr,
-        AppConstants.estimatePdfSavedText.tr,
+        kIsWeb
+            ? '${AppConstants.estimatePdfSavedText.tr} Browser download started.'
+            : AppConstants.estimatePdfSavedText.tr,
         backgroundColor: ColorConstants.green,
         colorText: ColorConstants.white,
       );
