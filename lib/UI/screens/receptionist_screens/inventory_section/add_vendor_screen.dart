@@ -4,12 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/common_dialog.dart';
+import 'package:garage_hub/UI/common_widgets/common_phone_field.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/UI/screens/receptionist_screens/home_section_receptionist/home_receptionist_controller.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
-import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
@@ -195,7 +195,7 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
                             return CheckboxListTile(
                               value: isSelected,
                               contentPadding: EdgeInsets.zero,
-                              activeColor: ColorConstants.black,
+                              activeColor: ColorConstants.primaryBtnColor,
                               title: Text(
                                 option,
                                 style: TextStyle(
@@ -221,7 +221,7 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
                       PrimaryActionButton(
                         onPressed: () => Navigator.of(context).pop(tempSelection),
                         text: 'Apply',
-                        backgroundColor: ColorConstants.black,
+                        backgroundColor: ColorConstants.primaryBtnColor,
                         textColor: ColorConstants.white,
                         borderRadius: 12,
                         height: screenHeight * 0.06,
@@ -324,16 +324,21 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorConstants.sectionBgGrey,
-      appBar: _VendorAppBar(title: isEditMode ? 'Edit vendor' : 'Add vendor'),
+      backgroundColor: ColorConstants.backgroundColor,
+      appBar: CommonAppBar(
+        title: isEditMode ? 'Edit vendor' : 'Add vendor',
+        onBack: Get.back,
+        toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+        toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.012),
+      ),
       body: Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
-                screenWidth * 0.03,
-                screenHeight * 0.02,
-                screenWidth * 0.03,
+                screenWidth * 0.05,
+                screenHeight * 0.01,
+                screenWidth * 0.05,
                 screenHeight * 0.02,
               ),
               child: Column(
@@ -348,7 +353,7 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
                           onTap: _showImageSourceDialog,
                         ),
                       ),
-                      SizedBox(width: screenWidth * 0.02),
+                      SizedBox(width: screenWidth * 0.04),
                       Expanded(
                         child: _VendorField(
                           label: 'Contact person name *',
@@ -372,14 +377,13 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: screenWidth * 0.02),
+                      SizedBox(width: screenWidth * 0.04),
                       Expanded(
                         child: _VendorField(
                           label: 'Mobile no. *',
-                          child: AppTextField(
+                          child: CommonPhoneField(
                             controller: mobileController,
                             hintText: 'Enter mobile no.',
-                            keyboardType: TextInputType.phone,
                           ),
                         ),
                       ),
@@ -398,7 +402,7 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: screenWidth * 0.02),
+                      SizedBox(width: screenWidth * 0.04),
                       Expanded(
                         child: _VendorField(
                           label: '${AppConstants.addressLabelText.tr} *',
@@ -426,7 +430,7 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: screenWidth * 0.02),
+                      SizedBox(width: screenWidth * 0.04),
                       Expanded(
                         child: _VendorField(
                           label: AppConstants.gender.tr,
@@ -462,15 +466,15 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(
-              screenWidth * 0.03,
+              screenWidth * 0.05,
               screenHeight * 0.01,
-              screenWidth * 0.03,
+              screenWidth * 0.05,
               screenHeight * 0.03,
             ),
             child: PrimaryActionButton(
               onPressed: _saveVendor,
               text: AppConstants.saveText.tr,
-              backgroundColor: ColorConstants.black,
+              backgroundColor: ColorConstants.primaryBtnColor,
               textColor: ColorConstants.white,
               height: screenHeight * 0.065,
               borderRadius: 12,
@@ -479,48 +483,6 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _VendorAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const _VendorAppBar({required this.title});
-  final String title;
-
-  @override
-  Size get preferredSize => Size.fromHeight(kToolbarHeight);
-
-  @override
-  Widget build(BuildContext context) {
-    return AppBar(
-      backgroundColor: ColorConstants.backgroundColor,
-      surfaceTintColor: ColorConstants.transparent,
-      elevation: 3,
-      shadowColor: ColorConstants.blackWithAlpha15,
-      scrolledUnderElevation: 3,
-      leadingWidth: screenWidth * 0.12,
-      leading: Padding(
-        padding: EdgeInsets.only(left: screenWidth * 0.035),
-        child: CommonBackButton(onTap: Get.back),
-      ),
-      titleSpacing: 0,
-      title: Text(
-        title,
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: ColorConstants.black,
-          fontFamily: FontConstant.archivoBold,
-        ),
-      ),
-      actions: [
-        IconButton(onPressed: () {}, icon: const Icon(Icons.search_outlined)),
-        IconButton(
-          onPressed: () => Get.offAllNamed(RoutesConstants.homeReceptionistScreen),
-          icon: const Icon(Icons.home_outlined),
-        ),
-        SizedBox(width: screenWidth * 0.01),
-      ],
     );
   }
 }
@@ -575,9 +537,9 @@ class _VendorUploadCard extends StatelessWidget {
       child: Container(
         height: screenHeight * 0.135,
         decoration: BoxDecoration(
-          color: ColorConstants.white,
+          color: ColorConstants.primaryBtnLightColor,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: ColorConstants.greyE8),
+          border: Border.all(color: ColorConstants.primaryBtnMediumLightColor),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
@@ -638,14 +600,14 @@ class _VendorUploadPlaceholder extends StatelessWidget {
         Icon(
           Icons.cloud_upload_outlined,
           size: screenHeight * 0.04,
-          color: ColorConstants.grey888,
+          color: ColorConstants.primaryBtnColor,
         ),
         SizedBox(height: screenHeight * 0.008),
         Text(
           label,
           style: TextStyle(
             fontSize: 13,
-            color: ColorConstants.grey888,
+            color: ColorConstants.primaryBtnColor,
             fontFamily: FontConstant.archivoRegular,
           ),
         ),
@@ -677,7 +639,9 @@ class _GenderOption extends StatelessWidget {
                 ? Icons.radio_button_checked
                 : Icons.radio_button_off_outlined,
             size: 18,
-            color: isSelected ? ColorConstants.black : ColorConstants.grey888,
+            color: isSelected
+                ? ColorConstants.primaryBtnColor
+                : ColorConstants.grey888,
           ),
           SizedBox(width: screenWidth * 0.01),
           Text(
@@ -757,7 +721,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
           vertical: screenHeight * 0.018,
         ),
         decoration: BoxDecoration(
-          color: ColorConstants.greyF5,
+          color: ColorConstants.primaryBtnLightColor,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Column(
@@ -765,7 +729,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
           children: [
             Icon(
               icon,
-              color: ColorConstants.black,
+              color: ColorConstants.primaryBtnColor,
               size: screenHeight * 0.032,
             ),
             SizedBox(height: screenHeight * 0.01),
@@ -773,7 +737,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 14,
-                color: ColorConstants.black,
+                color: ColorConstants.primaryBtnColor,
                 fontFamily: FontConstant.archivoMedium,
                 fontWeight: FontWeight.w600,
               ),

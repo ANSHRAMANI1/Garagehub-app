@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/infrastructure/models/job_card.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/infrastructure/commons/constants/image_constants.dart';
@@ -24,14 +26,46 @@ class HomeScreen extends GetView<HomeController> {
       builder: (HomeController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-resizeToAvoidBottomInset: false,
-          // ── AppBar ──
-          appBar: PreferredSize(
-            preferredSize: Size.fromHeight(screenHeight * 0.16),
-            child: _buildHomeAppBar(controller),
+          resizeToAvoidBottomInset: false,
+          appBar: CommonAppBar(
+            title: controller.isUploadImageMode
+                ? AppConstants.uploadImageToJobTitle.tr
+                : AppConstants.homeTitle.tr,
+            showBackButton: false,
+            bottomHeight: screenHeight * 0.09,
+            bottomChild: AppTextField(
+              controller: controller.searchController,
+              hintText: AppConstants.searchHintText.tr,
+              onChanged: controller.onSearchChanged,
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.search,
+              prefixIcon: Icon(
+                Icons.search_rounded,
+                color: ColorConstants.greyBB,
+                size: screenHeight * 0.024,
+              ),
+              suffixIcon: controller.searchController.text.isEmpty
+                  ? null
+                  : IconButton(
+                      onPressed: () {
+                        controller.searchController.clear();
+                        controller.onSearchChanged('');
+                      },
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: ColorConstants.greyBB,
+                        size: screenHeight * 0.022,
+                      ),
+                    ),
+              height: screenHeight * 0.06,
+            ),
+            actionItems: <CommonAppBarAction>[
+              CommonAppBarAction(
+                icon: Icons.filter_list,
+                onTap: () => _showFilterPopup(controller),
+              ),
+            ],
           ),
-
-          // ── Body ──
           body: Column(
             children: [
               Expanded(
@@ -65,125 +99,6 @@ resizeToAvoidBottomInset: false,
           ),
         );
       },
-    );
-  }
-
-  Widget _buildHomeAppBar(HomeController controller) {
-    return Container(
-      decoration: BoxDecoration(
-        color: ColorConstants.white,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: ColorConstants.blackWithAlpha08,
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            screenWidth * 0.05,
-            screenHeight * 0.012,
-            screenWidth * 0.05,
-            screenHeight * 0.012,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    controller.isUploadImageMode
-                        ? AppConstants.uploadImageToJobTitle.tr
-                        : AppConstants.homeTitle.tr,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: ColorConstants.black,
-                      fontFamily: FontConstant.archivoBold,
-                    ),
-                  ),
-                  _buildFilterButton(controller),
-                ],
-              ),
-              SizedBox(height: screenHeight * 0.01),
-              _buildAppBarSearchField(controller),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAppBarSearchField(HomeController controller) {
-    return Container(
-      decoration: BoxDecoration(
-        color: ColorConstants.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: ColorConstants.blackWithAlpha06,
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: TextField(
-        controller: controller.searchController,
-        onChanged: controller.onSearchChanged,
-        style: TextStyle(
-          fontSize: 14.5,
-          color: ColorConstants.black,
-          fontFamily: FontConstant.archivoMedium,
-        ),
-        decoration: InputDecoration(
-          hintText: AppConstants.searchHintText.tr,
-          hintStyle: TextStyle(
-            fontSize: 14,
-            color: ColorConstants.grey888,
-            fontFamily: FontConstant.archivoRegular,
-          ),
-          prefixIcon: Icon(
-            Icons.search,
-            color: ColorConstants.grey888,
-            size: screenHeight * 0.024,
-          ),
-          suffixIcon: controller.searchController.text.isEmpty
-              ? null
-              : IconButton(
-                  onPressed: () {
-                    controller.searchController.clear();
-                    controller.onSearchChanged('');
-                  },
-                  icon: Icon(
-                    Icons.close_rounded,
-                    color: ColorConstants.grey888,
-                    size: screenHeight * 0.022,
-                  ),
-                ),
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.02,
-            vertical: screenHeight * 0.012,
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ── Filter Button ──
-  Widget _buildFilterButton(HomeController controller) {
-    return GestureDetector( 
-      onTap: () => _showFilterPopup(controller),
-      child: Icon(
-        Icons.filter_list,
-        color: ColorConstants.black,
-        size: screenHeight * 0.025,
-      ),
     );
   }
 
@@ -293,7 +208,7 @@ resizeToAvoidBottomInset: false,
               SizedBox(height: screenHeight * 0.02),
               Text(
                 isSearchActive
-                    ? AppConstants.noMatchingJobCards
+                    ? AppConstants.noMatchingJobCards.tr
                     : AppConstants.noJobCardsAvailable,
                 style: TextStyle(
                   fontSize: 16,
@@ -368,7 +283,7 @@ resizeToAvoidBottomInset: false,
                       vertical: screenHeight * 0.008,
                     ),
                     decoration: BoxDecoration(
-                      color: ColorConstants.greyF5,
+                      color: ColorConstants.primaryBtnLightColor,
                       borderRadius: BorderRadius.circular(50),
                     ),
                     child: Text(
@@ -376,7 +291,7 @@ resizeToAvoidBottomInset: false,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: ColorConstants.grey888,
+                        color: ColorConstants.primaryBtnColor,
                         fontFamily: FontConstant.archivoMedium,
                       ),
                     ),
@@ -519,7 +434,7 @@ resizeToAvoidBottomInset: false,
       height: barHeight,
       padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.025),
       decoration: BoxDecoration(
-        color: ColorConstants.black,
+        color: ColorConstants.primaryBtnColor,
         borderRadius: BorderRadius.circular(50),
         boxShadow: [
           BoxShadow(

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/screens/customer_screens/home_section_customer/widgets/suggested_repair_card.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:get/get.dart';
@@ -25,182 +28,103 @@ class HomeCustomerScreen extends GetView<HomeCustomerController> {
             ? buildEmptyState()
             : buildContent(controller);
 
-        return Scaffold(
-          backgroundColor: ColorConstants.backgroundColor,
-          resizeToAvoidBottomInset: false,
-          appBar: PreferredSize(
-            preferredSize: Size.fromHeight(screenHeight * 0.16),
-            child: buildHomeAppBar(controller),
+        return Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: <Color>[
+                Color(0xFFE8F3FD),
+                Color(0xFFFAF6ED),
+              ],
+              transform: GradientRotation(46.452 * math.pi / 180),
+            ),
           ),
-          body: controller.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
-                  onRefresh: controller.refreshData,
-                  child: content,
-                ),
-        );
-      },
-    );
-  }
-
-  Widget buildHomeAppBar(HomeCustomerController controller) {
-    return Container(
-      decoration: BoxDecoration(
-        color: ColorConstants.white,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: ColorConstants.blackWithAlpha08,
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            screenWidth * 0.05,
-            screenHeight * 0.012,
-            screenWidth * 0.05,
-            screenHeight * 0.0,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            resizeToAvoidBottomInset: false,
+            appBar: CommonAppBar(
+              title: '',
+              backgroundColor: Colors.transparent,
+              showBackButton: false,
+              titleChild: Row(
                 children: [
-                  SizedBox(
-                    width: screenWidth * 0.8,
-                    child: Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () => Get.toNamed(RoutesConstants.profileScreen),
-                          child: Container(
-                            width: screenWidth * 0.10,
-                            height: screenWidth * 0.10,
-                            decoration: BoxDecoration(
-                              color: ColorConstants.greyE8,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.person_outline,
-                              color: ColorConstants.grey888,
-                              size: screenWidth * 0.05,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: screenWidth * 0.03),
-                        Expanded(
-                          child: Text(
-                            '${AppConstants.heyGreeting.tr} ${controller.userName} 👋',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            softWrap: false,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: ColorConstants.black,
-                              fontFamily: FontConstant.archivoBold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   GestureDetector(
-                    onTap: () =>
-                        Get.toNamed(RoutesConstants.notificationsScreen),
+                    onTap: () => Get.toNamed(RoutesConstants.profileScreen),
                     child: Container(
                       width: screenWidth * 0.10,
                       height: screenWidth * 0.10,
                       decoration: BoxDecoration(
                         color: ColorConstants.white,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: ColorConstants.blackWithAlpha06,
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
                       ),
                       child: Icon(
-                        Icons.notifications_outlined,
-                        color: ColorConstants.black,
+                        Icons.person_outline,
+                        color: ColorConstants.grey888,
                         size: screenWidth * 0.05,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: screenWidth * 0.03),
+                  Expanded(
+                    child: Text(
+                      '${AppConstants.heyGreeting.tr} ${controller.userName} 👋',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: ColorConstants.black,
+                        fontFamily: FontConstant.archivoBold,
                       ),
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: screenHeight * 0.02),
-              buildAppBarSearchField(controller),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget buildAppBarSearchField(HomeCustomerController controller) {
-    return Container(
-      decoration: BoxDecoration(
-        color: ColorConstants.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: ColorConstants.blackWithAlpha06,
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: TextField(
-        controller: controller.searchController,
-        onChanged: controller.onSearchChanged,
-        textAlignVertical: TextAlignVertical.center,
-        style: TextStyle(
-          fontSize: 14.5,
-          color: ColorConstants.black,
-          fontFamily: FontConstant.archivoMedium,
-          fontWeight: FontWeight.w400,
-        ),
-        decoration: InputDecoration(
-          hintText: AppConstants.searchHintText.tr,
-          hintStyle: TextStyle(
-            fontSize: 14,
-            color: ColorConstants.black,
-            fontFamily: FontConstant.archivoRegular,
-            fontWeight: FontWeight.w400,
-          ),
-          prefixIcon: Icon(
-            Icons.search,
-            color: ColorConstants.black,
-            size: screenHeight * 0.024,
-          ),
-          isDense: true,
-          suffixIcon: controller.searchController.text.isEmpty
-              ? null
-              : IconButton(
-                  onPressed: () {
-                    controller.searchController.clear();
-                    controller.onSearchChanged('');
-                  },
-                  icon: Icon(
-                    Icons.close_rounded,
-                    color: ColorConstants.grey888,
-                    size: screenHeight * 0.022,
-                  ),
+              bottomHeight: screenHeight * 0.09,
+              bottomChild: AppTextField(
+                controller: controller.searchController,
+                hintText: AppConstants.searchHintText.tr,
+                onChanged: controller.onSearchChanged,
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.search,
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: ColorConstants.greyBB,
+                  size: screenHeight * 0.024,
                 ),
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.02,
-            vertical: screenHeight * 0.003,
+                suffixIcon: controller.searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        onPressed: () {
+                          controller.searchController.clear();
+                          controller.onSearchChanged('');
+                        },
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: ColorConstants.greyBB,
+                          size: screenHeight * 0.022,
+                        ),
+                      ),
+                height: screenHeight * 0.06,
+              ),
+              actionItems: <CommonAppBarAction>[
+                CommonAppBarAction(
+                  icon: Icons.notifications_outlined,
+                  onTap: () => Get.toNamed(RoutesConstants.notificationsScreen),
+                ),
+              ],
+            ),
+            body: controller.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : RefreshIndicator(
+                    onRefresh: controller.refreshData,
+                    child: content,
+                  ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -220,42 +144,40 @@ class HomeCustomerScreen extends GetView<HomeCustomerController> {
         if (controller.filteredVehicles.isEmpty)
           _buildInlineEmptyState(AppConstants.noActiveJobs.tr)
         else
-          ...controller.filteredVehicles
-              .map(
-                (CustomerVehicleCard card) => GestureDetector(
-                  onTap: () {
-                    final jobCard = controller.buildJobCardFromVehicle(card);
-                    Get.toNamed(
-                      RoutesConstants.jobCardDetailsScreen,
-                      arguments: <String, dynamic>{
-                        'jobCard': jobCard,
-                        'isCustomerView': true,
-                      },
-                    );
+          ...controller.filteredVehicles.take(1).map(
+            (CustomerVehicleCard card) => GestureDetector(
+              onTap: () {
+                final jobCard = controller.buildJobCardFromVehicle(card);
+                Get.toNamed(
+                  RoutesConstants.jobCardDetailsScreen,
+                  arguments: <String, dynamic>{
+                    'jobCard': jobCard,
+                    'isCustomerView': true,
                   },
-                  child: buildVehicleCard(card),
-                ),
-              ),
+                );
+              },
+              child: buildVehicleCard(card),
+            ),
+          ),
         SizedBox(height: screenHeight * 0.02),
         buildSectionHeader(
           title: AppConstants.suggestedRepairs.tr,
           onSeeAll: controller.onSeeAllRepairs,
         ),
         SizedBox(height: screenHeight * 0.015),
-        ...controller.filteredRepairs
-            .map(
-              (SuggestedRepairCard card) => GestureDetector(
-                onTap: () => controller.openSuggestedRepair(card),
-                child: SuggestedRepairCardWidget(
-                  jobId: card.jobId,
-                  status: card.status,
-                  title: card.title,
-                  description: card.description,
-                  showApproveAction: card.isApprovalRequired,
-                  onApproveTap: () => controller.onApproveRepairTap(card),
-                ),
-              ),
+        ...controller.filteredRepairs.map(
+          (SuggestedRepairCard card) => GestureDetector(
+            onTap: () => controller.openSuggestedRepair(card),
+            child: SuggestedRepairCardWidget(
+              jobId: card.jobId,
+              status: card.status,
+              title: card.title,
+              description: card.description,
+              showApproveAction: card.isApprovalRequired,
+              onApproveTap: () => controller.onApproveRepairTap(card),
             ),
+          ),
+        ),
       ],
     );
   }
@@ -312,7 +234,10 @@ class HomeCustomerScreen extends GetView<HomeCustomerController> {
 
     return Container(
       margin: EdgeInsets.only(bottom: screenHeight * 0.015),
-      padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04, vertical: screenWidth * 0.04),
+      padding: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.04,
+        vertical: screenWidth * 0.04,
+      ),
       decoration: BoxDecoration(
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(16),
@@ -345,7 +270,7 @@ class HomeCustomerScreen extends GetView<HomeCustomerController> {
                   vertical: screenHeight * 0.008,
                 ),
                 decoration: BoxDecoration(
-                  color: ColorConstants.greyF5,
+                  color: ColorConstants.primaryBtnLightColor,
                   borderRadius: BorderRadius.circular(50),
                 ),
                 child: Text(
@@ -353,7 +278,7 @@ class HomeCustomerScreen extends GetView<HomeCustomerController> {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: ColorConstants.grey888,
+                    color: ColorConstants.primaryBtnColor,
                     fontFamily: FontConstant.archivoMedium,
                   ),
                 ),
@@ -502,15 +427,16 @@ class HomeCustomerScreen extends GetView<HomeCustomerController> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: List.generate(6, (int dotIndex) {
-                              final bool segmentCompleted = index < currentIndex;
+                              final bool segmentCompleted =
+                                  index < currentIndex;
                               return SizedBox(
                                 width: smallDotSize,
                                 height: smallDotSize,
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
                                     color: segmentCompleted
-                                        ? ColorConstants.black
-                                        : ColorConstants.greyD5,
+                                        ? ColorConstants.primaryBtnColor
+                                        : ColorConstants.primaryBtnMediumLightColor,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -522,8 +448,7 @@ class HomeCustomerScreen extends GetView<HomeCustomerController> {
                     ),
                   for (int index = 0; index < stages.length; index++)
                     Positioned(
-                      left:
-                          (segmentWidth * (index + 0.5)) - (bigDotSize / 2),
+                      left: (segmentWidth * (index + 0.5)) - (bigDotSize / 2),
                       width: bigDotSize,
                       height: bigDotSize,
                       child: Container(
@@ -531,8 +456,8 @@ class HomeCustomerScreen extends GetView<HomeCustomerController> {
                         height: bigDotSize,
                         decoration: BoxDecoration(
                           color: index <= currentIndex
-                              ? ColorConstants.black
-                              : ColorConstants.greyD5,
+                              ? ColorConstants.primaryBtnColor
+                              : ColorConstants.primaryBtnMediumLightColor,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -552,8 +477,9 @@ class HomeCustomerScreen extends GetView<HomeCustomerController> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 9.5,
-                  color:
-                      isCompleted ? ColorConstants.black : ColorConstants.grey888,
+                  color: isCompleted
+                      ? ColorConstants.black
+                      : ColorConstants.grey888,
                   fontFamily: FontConstant.archivoRegular,
                 ),
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
+import 'package:garage_hub/UI/common_widgets/common_phone_field.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
@@ -110,7 +111,7 @@ class _InventoryManagerAddPurchaseOrderScreenState
             SizedBox(height: screenHeight * 0.016),
             _buildLabel('Mobile no.'),
             SizedBox(height: screenHeight * 0.008),
-            AppTextField(
+            CommonPhoneField(
               controller: mobileNumberController,
               hintText: 'Enter mobile no.',
             ),

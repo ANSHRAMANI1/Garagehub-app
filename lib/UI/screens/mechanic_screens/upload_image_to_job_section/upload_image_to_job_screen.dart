@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
@@ -22,6 +23,33 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
           appBar: CommonAppBar(
             title: 'Upload image to job',
             showBackButton: false,
+            bottomHeight: screenHeight * 0.09,
+            bottomChild: AppTextField(
+              controller: controller.searchController,
+              hintText: 'Search job card, customer, vehicle',
+              onChanged: controller.onSearchChanged,
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.search,
+              prefixIcon: Icon(
+                Icons.search_rounded,
+                color: ColorConstants.greyBB,
+                size: screenHeight * 0.024,
+              ),
+              suffixIcon: controller.searchController.text.isEmpty
+                  ? null
+                  : IconButton(
+                      onPressed: () {
+                        controller.searchController.clear();
+                        controller.onSearchChanged('');
+                      },
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: ColorConstants.greyBB,
+                        size: screenHeight * 0.022,
+                      ),
+                    ),
+              height: screenHeight * 0.06,
+            ),
             actionItems: <CommonAppBarAction>[
               CommonAppBarAction(
                 icon: Icons.filter_list,
@@ -31,7 +59,6 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
           ),
           body: Column(
             children: [
-              _buildSearchBar(controller),
               Expanded(
                 child: Stack(
                   children: [
@@ -57,71 +84,6 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildSearchBar(UploadImageToJobController controller) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        screenWidth * 0.05,
-        screenHeight * 0.012,
-        screenWidth * 0.05,
-        screenHeight * 0.018,
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E2E2)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: TextField(
-          controller: controller.searchController,
-          onChanged: controller.onSearchChanged,
-          style: TextStyle(
-            fontSize: 14.5,
-            color: Colors.black,
-            fontFamily: FontConstant.archivoMedium,
-          ),
-          decoration: InputDecoration(
-            hintText: 'Search job card, customer, vehicle',
-            hintStyle: TextStyle(
-              fontSize: 14,
-              color: ColorConstants.grey888,
-              fontFamily: FontConstant.archivoRegular,
-            ),
-            prefixIcon: Icon(
-              Icons.search,
-              color: ColorConstants.grey888,
-              size: screenHeight * 0.024,
-            ),
-            suffixIcon: controller.searchController.text.isEmpty
-                ? null
-                : IconButton(
-                    onPressed: () {
-                      controller.searchController.clear();
-                      controller.onSearchChanged('');
-                    },
-                    icon: Icon(
-                      Icons.close_rounded,
-                      color: ColorConstants.grey888,
-                      size: screenHeight * 0.022,
-                    ),
-                  ),
-            border: InputBorder.none,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: screenWidth * 0.02,
-              vertical: screenHeight * 0.018,
-            ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -295,7 +257,7 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
                       vertical: screenHeight * 0.008,
                     ),
                     decoration: BoxDecoration(
-                      color: ColorConstants.greyF5,
+                      color: ColorConstants.primaryBtnLightColor,
                       borderRadius: BorderRadius.circular(50),
                     ),
                     child: Text(
@@ -414,7 +376,7 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
       height: barHeight,
       padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.025),
       decoration: BoxDecoration(
-        color: ColorConstants.black,
+        color: ColorConstants.primaryBtnColor,
         borderRadius: BorderRadius.circular(50),
         boxShadow: [
           BoxShadow(

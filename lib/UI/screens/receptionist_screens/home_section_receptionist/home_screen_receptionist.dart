@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_reorderable_grid_view/widgets/widgets.dart';
+import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/screens/receptionist_screens/home_section_receptionist/widgets/receptionist_bottom_nav.dart';
 import 'package:garage_hub/UI/screens/receptionist_screens/home_section_receptionist/widgets/receptionist_recent_card.dart';
 import 'package:garage_hub/UI/screens/receptionist_screens/home_section_receptionist/widgets/receptionist_section_header.dart';
@@ -27,14 +30,11 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
   Widget build(BuildContext context) {
     return GetBuilder<HomeReceptionistController>(
       builder: (HomeReceptionistController controller) {
-        final double appBarHeight = screenHeight * 0.13;
         final double barWidth = screenWidth * 0.85;
         final bool isTablet = screenWidth >= 700;
         final double barHeight = isTablet
             ? math.min(screenHeight * 0.078, 80)
             : math.min(screenHeight * 0.078, 80);
-        final double searchBarHeight = screenHeight * 0.052;
-        final double searchOverlap = searchBarHeight * 0.55;
         final bool useCompactAppBar =
             controller.currentSection == ReceptionistHomeSection.jobCard ||
             controller.currentSection == ReceptionistHomeSection.customer ||
@@ -43,26 +43,15 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
             controller.currentSection == ReceptionistHomeSection.earnings;
 
         return Scaffold(
-          backgroundColor: ColorConstants.sectionBgGrey,
+          backgroundColor: ColorConstants.backgroundColor,
           resizeToAvoidBottomInset: false,
           appBar: useCompactAppBar
               ? _buildSectionAppBar(controller)
-              : PreferredSize(
-                  preferredSize: Size.fromHeight(appBarHeight),
-                  child: _buildAppBar(
-                    controller,
-                    searchBarHeight: searchBarHeight,
-                    searchOverlap: searchOverlap,
-                  ),
-                ),
+              : _buildHomeAppBar(controller),
           body: Stack(
             fit: StackFit.expand,
             children: [
-              _buildSectionBody(
-                controller,
-                searchOverlap: searchOverlap,
-                barHeight: barHeight,
-              ),
+              _buildSectionBody(controller, barHeight: barHeight),
               Positioned(
                 bottom: screenHeight * 0.02,
                 left: (screenWidth - barWidth) / 2,
@@ -81,121 +70,78 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
     );
   }
 
-  Widget _buildAppBar(
-    HomeReceptionistController controller, {
-    required double searchBarHeight,
-    required double searchOverlap,
-  }) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: ColorConstants.white,
-            borderRadius: const BorderRadius.vertical(
-              bottom: Radius.circular(60),
+  PreferredSizeWidget _buildHomeAppBar(HomeReceptionistController controller) {
+    final double avatarSize = screenWidth * 0.085;
+    final double profileIconSize = screenWidth * 0.045;
+
+    return CommonAppBar(
+      title: '',
+      showBackButton: false,
+      toolbarHeight: kToolbarHeight + (screenHeight * 0.03),
+      titleChild: GestureDetector(
+        onTap: () => Get.toNamed(RoutesConstants.profileScreen),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: avatarSize,
+              height: avatarSize,
+              decoration: const BoxDecoration(
+                color: ColorConstants.primaryBtnLightColor,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.person_outline,
+                color: ColorConstants.primaryBtnColor,
+                size: profileIconSize,
+              ),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: ColorConstants.blackWithAlpha08,
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                screenWidth * 0.04,
-                screenHeight * 0.014,
-                screenWidth * 0.05,
-                screenHeight * 0.014,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  GestureDetector(
-                    onTap: () => Get.toNamed(RoutesConstants.profileScreen),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: screenWidth * 0.085,
-                          height: screenWidth * 0.085,
-                          decoration: BoxDecoration(
-                            color: ColorConstants.greyE8,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.person_outline,
-                            color: ColorConstants.grey888,
-                            size: screenWidth * 0.05,
-                          ),
-                        ),
-                        SizedBox(width: screenWidth * 0.03),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              controller.userName.isEmpty
-                                  ? AppConstants.defaultUserNameText.tr
-                                  : controller.userName,
-                              style: TextStyle(
-                                fontSize: 26,
-                                color: ColorConstants.black,
-                                fontFamily: FontConstant.archivoBold,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            SizedBox(height: screenHeight * 0.002),
-                            Text(
-                              AppConstants.receptionistText.tr,
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: ColorConstants.grey888,
-                                fontFamily: FontConstant.archivoRegular,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+            SizedBox(width: screenWidth * 0.03),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    controller.userName.isEmpty
+                        ? AppConstants.defaultUserNameText.tr
+                        : controller.userName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: ColorConstants.black,
+                      fontFamily: FontConstant.archivoBold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  Row(
-                    children: [
-                      _buildHeaderIcon(
-                        icon: Icons.notifications_outlined,
-                        bgColor: ColorConstants.sectionBgGrey,
-                        onTap: () =>
-                            Get.toNamed(RoutesConstants.notificationsScreen),
-                      ),
-                      SizedBox(width: screenWidth * 0.02),
-                      _buildHeaderIcon(
-                        isActive:
-                            controller.currentSection ==
-                            ReceptionistHomeSection.home,
-                        icon: Icons.home_outlined,
-                        onTap: controller.onHomeTap,
-                      ),
-                    ],
+                  SizedBox(height: screenHeight * 0.002),
+                  Text(
+                    AppConstants.receptionistText.tr,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: ColorConstants.grey888,
+                      fontFamily: FontConstant.archivoRegular,
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
+          ],
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: -searchOverlap,
-          child: Center(
-            child: SizedBox(
-              height: searchBarHeight,
-              child: _buildSearchField(controller),
-            ),
-          ),
+      ),
+      bottomHeight: screenHeight * 0.09,
+      bottomChild: _buildSectionSearchField(controller),
+      actionItems: <CommonAppBarAction>[
+        CommonAppBarAction(
+          icon: Icons.notifications_outlined,
+          onTap: () => Get.toNamed(RoutesConstants.notificationsScreen),
+        ),
+        CommonAppBarAction(
+          icon: Icons.home_outlined,
+          onTap: controller.onHomeTap,
+          backgroundColor: ColorConstants.primaryBtnColor,
+          borderColor: ColorConstants.primaryBtnColor,
+          iconColor: ColorConstants.white,
         ),
       ],
     );
@@ -204,6 +150,52 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
   PreferredSizeWidget _buildSectionAppBar(
     HomeReceptionistController controller,
   ) {
+    if (controller.currentSection == ReceptionistHomeSection.jobCard ||
+        controller.currentSection == ReceptionistHomeSection.customer ||
+        controller.currentSection == ReceptionistHomeSection.inventory ||
+        controller.currentSection == ReceptionistHomeSection.billing ||
+        controller.currentSection == ReceptionistHomeSection.earnings) {
+      return CommonAppBar(
+        title: controller.currentSection == ReceptionistHomeSection.customer
+            ? AppConstants.customersTitleText.tr
+            : controller.currentSection == ReceptionistHomeSection.inventory
+            ? AppConstants.inventoryText.tr
+            : controller.currentSection == ReceptionistHomeSection.billing
+            ? AppConstants.billingAndPaymentTitleText.tr
+            : controller.currentSection == ReceptionistHomeSection.earnings
+            ? AppConstants.earningsText.tr
+            : AppConstants.jobCardText.tr,
+        showBackButton: false,
+        toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+        bottomHeight: controller.isSectionSearchVisible
+            ? screenHeight * 0.09
+            : 0,
+        bottomChild: controller.isSectionSearchVisible
+            ? _buildSectionSearchField(controller)
+            : null,
+        actionItems: <CommonAppBarAction>[
+          CommonAppBarAction(
+            icon: controller.isSectionSearchVisible
+                ? Icons.close_rounded
+                : Icons.search_rounded,
+            onTap: controller.currentSection == ReceptionistHomeSection.customer
+                ? controller.onCustomerSearchTap
+                : controller.currentSection == ReceptionistHomeSection.inventory
+                ? controller.onInventorySearchTap
+                : controller.currentSection == ReceptionistHomeSection.billing
+                ? controller.onBillingSearchTap
+                : controller.currentSection == ReceptionistHomeSection.earnings
+                ? controller.onEarningsSearchTap
+                : controller.onJobCardSearchTap,
+          ),
+          CommonAppBarAction(
+            icon: Icons.home_outlined,
+            onTap: controller.onHomeTap,
+          ),
+        ],
+      );
+    }
+
     final bool isCustomerSection =
         controller.currentSection == ReceptionistHomeSection.customer;
     final bool isInventorySection =
@@ -264,139 +256,87 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
     );
   }
 
-  Widget _buildHeaderIcon({
-    required IconData icon,
-    required VoidCallback onTap,
-    Color? bgColor,
-    Color? iconColor,
-    bool isActive = false,
-  }) {
-    final Color resolvedBgColor =
-        bgColor ?? (isActive ? ColorConstants.black : ColorConstants.white);
-    final Color resolvedIconColor =
-        iconColor ?? (isActive ? ColorConstants.white : ColorConstants.black);
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: screenWidth * 0.05,
-        height: screenWidth * 0.05,
-        decoration: BoxDecoration(
-          color: resolvedBgColor,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: ColorConstants.blackWithAlpha06,
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Icon(icon, color: resolvedIconColor, size: screenWidth * 0.032),
+  Widget _buildSectionSearchField(HomeReceptionistController controller) {
+    return AppTextField(
+      controller: controller.searchController,
+      hintText: AppConstants.searchHintText.tr,
+      onChanged: controller.onSearchChanged,
+      textInputAction: TextInputAction.search,
+      prefixIcon: Icon(
+        Icons.search_rounded,
+        color: ColorConstants.greyBB,
+        size: screenHeight * 0.024,
       ),
-    );
-  }
-
-  Widget _buildSearchField(HomeReceptionistController controller) {
-    final double fieldWidth = screenWidth * 0.6;
-    final double fieldHeight = screenHeight * 0.062;
-    final double iconSize = fieldHeight * 0.9;
-    final double iconOverlap = iconSize * 0.55;
-    final double searchFieldBodyWidth = fieldWidth - iconOverlap;
-    final double searchFieldBodyLeft = (fieldWidth - searchFieldBodyWidth) / 2;
-    final double iconLeft = searchFieldBodyLeft - (iconOverlap / 2);
-
-    return SizedBox(
-      width: fieldWidth,
-      height: fieldHeight,
-      child: Stack(
-        clipBehavior: Clip.antiAliasWithSaveLayer,
-        children: [
-          Positioned(
-            left: iconLeft,
-            top: 0,
-            bottom: 0,
-            child: Container(
-              width: iconSize,
-              height: iconSize,
-              decoration: BoxDecoration(
-                color: ColorConstants.greyF5,
-
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: ColorConstants.blackWithAlpha08,
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Icon(
-                Icons.search,
-                color: ColorConstants.black,
+      suffixIcon: controller.searchController.text.isEmpty
+          ? null
+          : IconButton(
+              onPressed: () {
+                controller.searchController.clear();
+                controller.onSearchChanged('');
+              },
+              icon: Icon(
+                Icons.close_rounded,
+                color: ColorConstants.greyBB,
                 size: screenHeight * 0.024,
               ),
             ),
-          ),
-          Positioned(
-            left: iconSize - (iconSize / 10),
+      height: screenHeight * 0.06,
+    );
+  }
 
-            top: 0,
-            bottom: 0,
-            child: Container(
-              width: fieldWidth - iconSize,
-              decoration: BoxDecoration(
-                color: ColorConstants.greyF5,
-                borderRadius: BorderRadius.circular(40),
-                boxShadow: [
-                  BoxShadow(
-                    color: ColorConstants.blackWithAlpha06,
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              alignment: Alignment.center,
-              child: TextField(
-                controller: controller.searchController,
-                onChanged: controller.onSearchChanged,
+  Future<void> _showSectionFilterPopup({
+    required BuildContext buttonContext,
+    required List<String> options,
+    required String selectedValue,
+    required ValueChanged<String> onSelected,
+  }) async {
+    final RenderBox button = buttonContext.findRenderObject()! as RenderBox;
+    final RenderBox overlay =
+        Navigator.of(buttonContext).overlay!.context.findRenderObject()!
+            as RenderBox;
+    final RelativeRect position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        button.localToGlobal(Offset.zero, ancestor: overlay),
+        button.localToGlobal(
+          button.size.bottomRight(Offset.zero),
+          ancestor: overlay,
+        ),
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    final String? selected = await showMenu<String>(
+      context: buttonContext,
+      position: position,
+      color: ColorConstants.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 8,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: ColorConstants.primaryBtnLightColor),
+      ),
+      items: options
+          .map(
+            (String option) => PopupMenuItem<String>(
+              value: option,
+              child: Text(
+                option,
                 style: TextStyle(
-                  fontSize: 16,
-                  color: ColorConstants.black,
+                  color: option == selectedValue
+                      ? ColorConstants.primaryBtnColor
+                      : ColorConstants.black,
+                  fontSize: 14,
                   fontFamily: FontConstant.archivoMedium,
-                ),
-                decoration: InputDecoration(
-                  hintText: AppConstants.searchHintText.tr,
-                  hintStyle: TextStyle(
-                    fontSize: 16,
-                    color: ColorConstants.black,
-                    fontFamily: FontConstant.archivoRegular,
-                  ),
-                  suffixIcon: controller.searchController.text.isEmpty
-                      ? null
-                      : IconButton(
-                          onPressed: () {
-                            controller.searchController.clear();
-                            controller.onSearchChanged('');
-                          },
-                          icon: Icon(
-                            Icons.close_rounded,
-                            color: ColorConstants.grey888,
-                            size: screenHeight * 0.024,
-                          ),
-                        ),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: screenWidth * 0.04,
-                    vertical: screenHeight * 0.014,
-                  ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+          )
+          .toList(),
     );
+
+    if (selected != null) {
+      onSelected(selected);
+    }
   }
 
   Widget _buildStatsGrid(HomeReceptionistController controller) {
@@ -561,12 +501,13 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
 
   Widget _buildSectionBody(
     HomeReceptionistController controller, {
-    required double searchOverlap,
     required double barHeight,
   }) {
-    final EdgeInsetsGeometry contentPadding = EdgeInsets.only(
-      top: searchOverlap + screenHeight * 0.022,
-      bottom: barHeight + screenHeight * 0.05,
+    final EdgeInsetsGeometry homeContentPadding = EdgeInsets.fromLTRB(
+      0,
+      screenHeight * 0.022,
+      0,
+      barHeight + screenHeight * 0.05,
     );
 
     switch (controller.currentSection) {
@@ -575,7 +516,7 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
           onRefresh: controller.refreshData,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: contentPadding,
+            padding: homeContentPadding,
             children: [
               _buildStatsGrid(controller),
               SizedBox(height: screenHeight * 0.022),
@@ -604,10 +545,7 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
       case ReceptionistHomeSection.billing:
         return _buildBillingSection(controller, barHeight: barHeight);
       case ReceptionistHomeSection.earnings:
-        return _buildEarningsSection(
-          controller,
-          barHeight: barHeight,
-        );
+        return _buildEarningsSection(controller, barHeight: barHeight);
     }
   }
 
@@ -615,7 +553,6 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
     HomeReceptionistController controller, {
     required double barHeight,
   }) {
-    final List<ReceptionistJobCardItem> jobCards = controller.jobCards;
     final EdgeInsetsGeometry sectionPadding = EdgeInsets.fromLTRB(
       screenWidth * 0.05,
       screenHeight * 0.02,
@@ -629,30 +566,55 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                onPressed: controller.onJobCardFilterTap,
-                icon: Icon(
-                  Icons.tune_rounded,
-                  color: ColorConstants.grey888,
-                  size: screenHeight * 0.026,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: BoxConstraints(
-                  minWidth: screenWidth * 0.1,
-                  minHeight: screenWidth * 0.1,
-                ),
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Builder(
+                    builder: (BuildContext context) => IconButton(
+                      onPressed: () => _showSectionFilterPopup(
+                        buttonContext: context,
+                        options: const <String>[
+                          'All',
+                          'Pending',
+                          'On Working',
+                          'Completed',
+                        ],
+                        selectedValue: controller.selectedJobCardFilter,
+                        onSelected: controller.setJobCardFilter,
+                      ),
+                      icon: Icon(
+                        Icons.tune_rounded,
+                        size: screenHeight * 0.026,
+                        color: ColorConstants.primaryBtnColor,
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: BoxConstraints(
+                        minWidth: screenWidth * 0.1,
+                        minHeight: screenWidth * 0.1,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: screenWidth * 0.01),
+                  _buildJobCardViewToggle(controller),
+                ],
               ),
               _buildCreateJobCardButton(controller),
             ],
           ),
-          SizedBox(height: screenHeight * 0.015),
+          SizedBox(height: screenHeight * 0.018),
           Expanded(
-            child: RefreshIndicator(
-              onRefresh: controller.refreshData,
-              child: jobCards.isEmpty
-                  ? _buildJobCardEmptyState()
-                  : _buildJobCardList(controller, jobCards),
+            child: GetBuilder<HomeReceptionistController>(
+              id: HomeReceptionistController.jobCardCanvasUpdateId,
+              builder: (HomeReceptionistController controller) {
+                final List<ReceptionistJobCardItem> jobCards =
+                    controller.displayedJobCards;
+                return RefreshIndicator(
+                  onRefresh: controller.refreshData,
+                  child: jobCards.isEmpty
+                      ? _buildJobCardEmptyState()
+                      : _buildJobCardList(controller, jobCards: jobCards),
+                );
+              },
             ),
           ),
         ],
@@ -699,36 +661,152 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
   }
 
   Widget _buildJobCardList(
-    HomeReceptionistController controller,
-    List<ReceptionistJobCardItem> jobCards,
-  ) {
+    HomeReceptionistController controller, {
+    required List<ReceptionistJobCardItem> jobCards,
+  }) {
+    if (controller.isJobCardCanvasView) {
+      return LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double availableWidth = constraints.maxWidth;
+          int crossAxisCount = 2;
+          if (availableWidth >= 1100) {
+            crossAxisCount = 3;
+          } else if (availableWidth < 640) {
+            crossAxisCount = 1;
+          }
+
+          return _buildReorderableJobCardGrid(
+            controller,
+            jobCards: jobCards,
+            crossAxisCount: crossAxisCount,
+          );
+        },
+      );
+    }
+
+    if (controller.canReorderJobCards) {
+      return ReorderableListView.builder(
+        padding: EdgeInsets.only(bottom: screenHeight * 0.02),
+        buildDefaultDragHandles: false,
+        proxyDecorator: (Widget child, int index, Animation<double> animation) {
+          return AnimatedBuilder(
+            animation: animation,
+            builder: (BuildContext context, Widget? _) {
+              final double elevation = Tween<double>(
+                begin: 0,
+                end: 10,
+              ).evaluate(animation);
+              return Material(
+                color: Colors.transparent,
+                elevation: elevation,
+                borderRadius: BorderRadius.circular(18),
+                shadowColor: ColorConstants.blackWithAlpha06,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: child,
+                ),
+              );
+            },
+          );
+        },
+        itemCount: jobCards.length,
+        onReorder: controller.reorderJobCards,
+        itemBuilder: (BuildContext context, int index) {
+          final ReceptionistJobCardItem item = jobCards[index];
+          return Container(
+            key: ValueKey<String>('job-card-${item.jobCard.id}'),
+            margin: EdgeInsets.only(bottom: screenHeight * 0.01),
+            child: _buildJobCardItem(item, controller, reorderIndex: index),
+          );
+        },
+      );
+    }
+
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.only(bottom: screenHeight * 0.02),
       itemCount: jobCards.length,
-      itemBuilder: (context, index) {
-        final ReceptionistJobCardItem item = jobCards[index];
-        return _buildJobCardItem(item, controller);
+      itemBuilder: (BuildContext context, int index) {
+        return Container(
+          margin: EdgeInsets.only(bottom: screenHeight * 0.01),
+          child: _buildJobCardItem(jobCards[index], controller),
+        );
       },
+    );
+  }
+
+  Widget _buildReorderableJobCardGrid(
+    HomeReceptionistController controller, {
+    required List<ReceptionistJobCardItem> jobCards,
+    required int crossAxisCount,
+  }) {
+    return ReorderableBuilder<ReceptionistJobCardItem>(
+      scrollController: controller.jobCardGridScrollController,
+      onReorder: (
+        ReorderedListFunction<ReceptionistJobCardItem> reorderedListFunction,
+      ) {
+        final List<ReceptionistJobCardItem> reorderedItems =
+            reorderedListFunction(List<ReceptionistJobCardItem>.from(jobCards));
+        controller.persistJobCardOrder(reorderedItems);
+      },
+      builder: (List<Widget> children) {
+        return GridView(
+          key: controller.jobCardGridViewKey,
+          controller: controller.jobCardGridScrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(bottom: screenHeight * 0.02),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            crossAxisSpacing: screenWidth * 0.03,
+            mainAxisSpacing: screenHeight * 0.014,
+            childAspectRatio: crossAxisCount == 1 ? 2.2 : 1.68,
+          ),
+          children: children,
+        );
+      },
+      children: List<Widget>.generate(jobCards.length, (int index) {
+        final ReceptionistJobCardItem item = jobCards[index];
+        return KeyedSubtree(
+          key: ValueKey<String>('grid-job-card-${item.jobCard.id}'),
+          child: _buildJobCardItem(
+            item,
+            controller,
+            isCanvasView: true,
+          ),
+        );
+      }),
     );
   }
 
   Widget _buildJobCardItem(
     ReceptionistJobCardItem item,
-    HomeReceptionistController controller,
-  ) {
+    HomeReceptionistController controller, {
+    int? reorderIndex,
+    bool isCanvasView = false,
+  }) {
+    final double outerPadding = isCanvasView
+        ? screenWidth * 0.032
+        : screenWidth * 0.04;
+    final double imageSize = isCanvasView
+        ? math.min(screenWidth, 600) * 0.12
+        : screenWidth * 0.07;
+    final double titleFontSize = isCanvasView ? 18 : 20;
+    final double customerFontSize = isCanvasView ? 16 : 18;
+    final double metaFontSize = isCanvasView ? 14 : 16;
+    final double amountFontSize = isCanvasView ? 18 : 20;
+
     return GestureDetector(
       onTap: () => controller.onJobCardItemTap(item),
       child: Container(
-        margin: EdgeInsets.only(bottom: screenHeight * 0.01),
         decoration: BoxDecoration(
           color: ColorConstants.white,
-          borderRadius: BorderRadius.circular(25),
-          boxShadow: [
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: ColorConstants.greyE8),
+          boxShadow: <BoxShadow>[
             BoxShadow(
-              color: ColorConstants.blackWithAlpha15,
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: ColorConstants.blackWithAlpha06,
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -742,33 +820,73 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    item.id,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: ColorConstants.black,
-                      fontFamily: FontConstant.archivoBold,
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.03,
-                      vertical: screenHeight * 0.008,
-                    ),
-                    decoration: BoxDecoration(
-                      color: ColorConstants.greyF5,
-                      borderRadius: BorderRadius.circular(50),
-                    ),
+                  Expanded(
                     child: Text(
-                      item.statusLabel,
+                      item.id,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: ColorConstants.grey888,
-                        fontFamily: FontConstant.archivoMedium,
+                        fontSize: titleFontSize,
+                        fontWeight: FontWeight.w700,
+                        color: ColorConstants.black,
+                        fontFamily: FontConstant.archivoBold,
                       ),
                     ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.03,
+                          vertical: screenHeight * 0.008,
+                        ),
+                        decoration: BoxDecoration(
+                          color: ColorConstants.primaryBtnLightColor,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          item.statusLabel,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: ColorConstants.grey7F,
+                            fontFamily: FontConstant.archivoRegular,
+                          ),
+                        ),
+                      ),
+                      if (reorderIndex != null) ...<Widget>[
+                        SizedBox(width: screenWidth * 0.01),
+                        ReorderableDragStartListener(
+                          index: reorderIndex,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: screenWidth * 0.01,
+                            ),
+                            child: Icon(
+                              Icons.drag_handle_rounded,
+                              color: ColorConstants.grey888,
+                              size: screenWidth * 0.06,
+                            ),
+                          ),
+                        ),
+                      ] else if (isCanvasView &&
+                          controller.canArrangeJobCards) ...<
+                        Widget
+                      >[
+                        SizedBox(width: screenWidth * 0.01),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: screenWidth * 0.01,
+                          ),
+                          child: Icon(
+                            Icons.drag_handle_rounded,
+                            color: ColorConstants.grey888,
+                            size: screenWidth * 0.06,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ),
@@ -783,111 +901,186 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
             ),
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: screenWidth * 0.04,
-                vertical: screenWidth * 0.04,
+                horizontal: outerPadding,
+                vertical: outerPadding,
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: screenWidth * 0.07,
-                    height: screenWidth * 0.07,
-                    decoration: BoxDecoration(
-                      color: ColorConstants.greyD2,
-                      shape: BoxShape.circle,
-                    ),
-                    child: item.jobCard.workRequestedImageUrl.isNotEmpty
-                        ? ClipOval(
-                            child: CachedNetworkImage(
-                              imageUrl: item.jobCard.workRequestedImageUrl,
-                              fit: BoxFit.cover,
-                              width: screenWidth * 0.07,
-                              height: screenWidth * 0.07,
-                              placeholder: (_, __) => Icon(
-                                Icons.image_outlined,
-                                color: ColorConstants.grey888,
-                                size: screenWidth * 0.034,
-                              ),
-                              errorWidget: (_, __, ___) => Icon(
-                                Icons.image_outlined,
-                                color: ColorConstants.grey888,
-                                size: screenWidth * 0.034,
-                              ),
-                            ),
-                          )
-                        : Icon(
-                            Icons.image_outlined,
-                            color: ColorConstants.grey888,
-                            size: screenWidth * 0.034,
-                          ),
-                  ),
-                  SizedBox(width: screenWidth * 0.03),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          item.customerName,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: ColorConstants.black,
-                            fontFamily: FontConstant.archivoMedium,
-                          ),
-                        ),
-                        SizedBox(height: screenHeight * 0.004),
-                        Text(
-                          item.vehicleNumber,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: ColorConstants.grey888,
-                            fontFamily: FontConstant.archivoRegular,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: screenWidth * 0.03),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      SizedBox(height: screenHeight * 0.018),
-                      Text(
-                        controller.formatCurrency(item.amount),
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: ColorConstants.black,
-                          fontFamily: FontConstant.archivoBold,
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.006),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.calendar_today_outlined,
-                            size: 15,
-                            color: ColorConstants.grey888,
-                          ),
-                          SizedBox(width: screenWidth * 0.015),
-                          Text(
-                            controller.formatDate(item.date),
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: ColorConstants.grey888,
-                              fontFamily: FontConstant.archivoRegular,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
+              child: _buildJobCardListBody(
+                item,
+                controller,
+                imageSize: imageSize,
+                customerFontSize: customerFontSize,
+                metaFontSize: metaFontSize,
+                amountFontSize: amountFontSize,
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildJobCardListBody(
+    ReceptionistJobCardItem item,
+    HomeReceptionistController controller, {
+    required double imageSize,
+    required double customerFontSize,
+    required double metaFontSize,
+    required double amountFontSize,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: screenWidth * 0.07,
+          height: screenWidth * 0.07,
+          decoration: BoxDecoration(
+            color: ColorConstants.greyD2,
+            shape: BoxShape.circle,
+          ),
+          child: item.jobCard.workRequestedImageUrl.isNotEmpty
+              ? ClipOval(
+                  child: CachedNetworkImage(
+                    imageUrl: item.jobCard.workRequestedImageUrl,
+                    fit: BoxFit.cover,
+                    width: screenWidth * 0.07,
+                    height: screenWidth * 0.07,
+                    placeholder: (_, __) => Icon(
+                      Icons.image_outlined,
+                      color: ColorConstants.grey888,
+                      size: screenWidth * 0.034,
+                    ),
+                    errorWidget: (_, __, ___) => Icon(
+                      Icons.image_outlined,
+                      color: ColorConstants.grey888,
+                      size: screenWidth * 0.034,
+                    ),
+                  ),
+                )
+              : Icon(
+                  Icons.image_outlined,
+                  color: ColorConstants.grey888,
+                  size: screenWidth * 0.034,
+                ),
+        ),
+        SizedBox(width: screenWidth * 0.03),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                item.customerName,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: ColorConstants.black,
+                  fontFamily: FontConstant.archivoMedium,
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.004),
+              Text(
+                item.vehicleNumber,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: ColorConstants.grey888,
+                  fontFamily: FontConstant.archivoRegular,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(width: screenWidth * 0.03),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            SizedBox(height: screenHeight * 0.018),
+            Text(
+              controller.formatCurrency(item.amount),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: ColorConstants.black,
+                fontFamily: FontConstant.archivoBold,
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.006),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.calendar_today_outlined,
+                  size: 15,
+                  color: ColorConstants.grey888,
+                ),
+                SizedBox(width: screenWidth * 0.015),
+                Text(
+                  controller.formatDate(item.date),
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: ColorConstants.grey888,
+                    fontFamily: FontConstant.archivoRegular,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildJobCardViewToggle(HomeReceptionistController controller) {
+    return Container(
+      decoration: BoxDecoration(
+        color: ColorConstants.white,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: ColorConstants.greyE8),
+      ),
+      padding: const EdgeInsets.all(3),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          _buildJobCardViewToggleButton(
+            icon: Icons.view_list_rounded,
+            isSelected: !controller.isJobCardCanvasView,
+            onTap: () => controller.setJobCardView(false),
+          ),
+          _buildJobCardViewToggleButton(
+            icon: Icons.dashboard_customize_rounded,
+            isSelected: controller.isJobCardCanvasView,
+            onTap: () => controller.setJobCardView(true),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildJobCardViewToggleButton({
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        padding: EdgeInsets.symmetric(
+          horizontal: screenWidth * 0.028,
+          vertical: screenHeight * 0.008,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? ColorConstants.primaryBtnColor
+              : ColorConstants.transparent,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Icon(
+          icon,
+          size: screenHeight * 0.023,
+          color: isSelected
+              ? ColorConstants.white
+              : ColorConstants.primaryBtnColor,
         ),
       ),
     );
@@ -927,17 +1120,24 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              IconButton(
-                onPressed: controller.onJobCardFilterTap,
-                icon: Icon(
-                  Icons.tune_rounded,
-                  color: ColorConstants.grey888,
-                  size: screenHeight * 0.026,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: BoxConstraints(
-                  minWidth: screenWidth * 0.1,
-                  minHeight: screenWidth * 0.1,
+              Builder(
+                builder: (BuildContext context) => IconButton(
+                  onPressed: () => _showSectionFilterPopup(
+                    buttonContext: context,
+                    options: const <String>['All', 'Approved', 'Rejected'],
+                    selectedValue: controller.selectedBillingFilter,
+                    onSelected: controller.setBillingFilter,
+                  ),
+                  icon: Icon(
+                    Icons.tune_rounded,
+                    color: ColorConstants.primaryBtnColor,
+                    size: screenHeight * 0.026,
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: BoxConstraints(
+                    minWidth: screenWidth * 0.1,
+                    minHeight: screenWidth * 0.1,
+                  ),
                 ),
               ),
               _buildCreateEstimateButton(controller),
@@ -998,9 +1198,9 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                   fontFamily: FontConstant.archivoMedium,
                 ),
               ),
-            ]),
+            ],
           ),
-
+        ),
       ],
     );
   }
@@ -1085,12 +1285,12 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                     width: screenWidth * 0.07,
                     height: screenWidth * 0.07,
                     decoration: BoxDecoration(
-                      color: ColorConstants.greyD2,
+                      color: ColorConstants.primaryBtnLightColor,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.person_outline,
-                      color: ColorConstants.grey888,
+                      color: ColorConstants.primaryBtnColor,
                       size: screenWidth * 0.034,
                     ),
                   ),
@@ -1185,17 +1385,24 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              IconButton(
-                onPressed: controller.onCustomerFilterTap,
-                icon: Icon(
-                  Icons.tune_rounded,
-                  color: ColorConstants.grey888,
-                  size: screenHeight * 0.026,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: BoxConstraints(
-                  minWidth: screenWidth * 0.1,
-                  minHeight: screenWidth * 0.1,
+              Builder(
+                builder: (BuildContext context) => IconButton(
+                  onPressed: () => _showSectionFilterPopup(
+                    buttonContext: context,
+                    options: const <String>['All', 'Male', 'Female'],
+                    selectedValue: controller.selectedCustomerFilter,
+                    onSelected: controller.setCustomerFilter,
+                  ),
+                  icon: Icon(
+                    Icons.tune_rounded,
+                    size: screenHeight * 0.026,
+                    color: ColorConstants.primaryBtnColor,
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: BoxConstraints(
+                    minWidth: screenWidth * 0.1,
+                    minHeight: screenWidth * 0.1,
+                  ),
                 ),
               ),
               _buildCreateCustomerButton(controller),
@@ -1246,9 +1453,9 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                   fontFamily: FontConstant.archivoMedium,
                 ),
               ),
-            ]),
+            ],
           ),
-
+        ),
       ],
     );
   }
@@ -1278,12 +1485,13 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
         margin: EdgeInsets.only(bottom: screenHeight * 0.01),
         decoration: BoxDecoration(
           color: ColorConstants.white,
-          borderRadius: BorderRadius.circular(25),
-          boxShadow: [
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: ColorConstants.greyE8),
+          boxShadow: <BoxShadow>[
             BoxShadow(
-              color: ColorConstants.blackWithAlpha15,
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: ColorConstants.blackWithAlpha06,
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -1294,17 +1502,38 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                 horizontal: screenWidth * 0.028,
                 vertical: screenHeight * 0.010,
               ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  controller.customerLabel(item),
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: ColorConstants.black,
-                    fontFamily: FontConstant.archivoBold,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    controller.customerLabel(item),
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: ColorConstants.black,
+                      fontFamily: FontConstant.archivoBold,
+                    ),
                   ),
-                ),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.03,
+                      vertical: screenHeight * 0.008,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ColorConstants.primaryBtnLightColor,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      AppConstants.customerText.tr,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: ColorConstants.primaryBtnColor,
+                        fontFamily: FontConstant.archivoRegular,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             Padding(
@@ -1460,7 +1689,10 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
       padding: sectionPadding,
       child: Column(
         children: [
-          _buildInventoryTabBar(controller),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
+            child: _buildInventoryTabBar(controller),
+          ),
           Padding(
             padding: EdgeInsets.fromLTRB(
               screenWidth * 0.05,
@@ -1471,17 +1703,42 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                IconButton(
-                  onPressed: controller.onInventoryFilterTap,
-                  icon: Icon(
-                    Icons.tune_rounded,
-                    color: ColorConstants.grey888,
-                    size: screenHeight * 0.026,
-                  ),
-                  padding: EdgeInsets.zero,
-                  constraints: BoxConstraints(
-                    minWidth: screenWidth * 0.1,
-                    minHeight: screenWidth * 0.1,
+                Builder(
+                  builder: (BuildContext context) => IconButton(
+                    onPressed: () => _showSectionFilterPopup(
+                      buttonContext: context,
+                      options:
+                          controller.selectedInventoryTab ==
+                              ReceptionistInventoryTab.part
+                          ? const <String>[
+                              'All',
+                              'Out stock',
+                              'Low stock',
+                              'In stock',
+                            ]
+                          : controller.selectedInventoryTab ==
+                                ReceptionistInventoryTab.vendor
+                          ? const <String>['All', 'Available']
+                          : const <String>[
+                              'All',
+                              'In Transit',
+                              'Completed',
+                              'Pending',
+                              'Cancelled',
+                            ],
+                      selectedValue: controller.selectedInventoryFilter,
+                      onSelected: controller.setInventoryFilter,
+                    ),
+                    icon: Icon(
+                      Icons.tune_rounded,
+                      color: ColorConstants.primaryBtnColor,
+                      size: screenHeight * 0.026,
+                    ),
+                    padding: EdgeInsets.zero,
+                    constraints: BoxConstraints(
+                      minWidth: screenWidth * 0.1,
+                      minHeight: screenWidth * 0.1,
+                    ),
                   ),
                 ),
                 _buildSectionCreateButton(
@@ -1511,13 +1768,8 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
     return Container(
       decoration: BoxDecoration(
         color: ColorConstants.white,
-        boxShadow: [
-          BoxShadow(
-            color: ColorConstants.blackWithAlpha08,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: ColorConstants.primaryBtnBorderColor),
       ),
       child: Row(
         children: tabs.map((ReceptionistInventoryTab tab) {
@@ -1525,34 +1777,32 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
           return Expanded(
             child: GestureDetector(
               onTap: () => controller.onInventoryTabChanged(tab),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: EdgeInsets.only(
-                  top: screenHeight * 0.015,
-                  bottom: screenHeight * 0.012,
-                ),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isSelected
-                          ? ColorConstants.black
-                          : ColorConstants.transparent,
-                      width: 2,
-                    ),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  padding: EdgeInsets.symmetric(
+                    vertical: screenHeight * 0.014,
+                    horizontal: screenWidth * 0.01,
                   ),
-                ),
-                child: Text(
-                  controller.inventoryTabLabel(tab),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 15,
+                  decoration: BoxDecoration(
                     color: isSelected
-                        ? ColorConstants.black
-                        : ColorConstants.grey888,
-                    fontFamily: isSelected
-                        ? FontConstant.archivoMedium
-                        : FontConstant.archivoRegular,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                        ? ColorConstants.primaryBtnColor
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    controller.inventoryTabLabel(tab),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: isSelected
+                          ? ColorConstants.white
+                          : ColorConstants.grey7F,
+                      fontFamily: FontConstant.archivoMedium,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
@@ -1672,24 +1922,24 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                     clipBehavior: Clip.antiAlias,
                     child: isPartTab && item.imagePath.trim().isNotEmpty
                         ? (!kIsWeb
-                            ? Image.file(
-                                File(item.imagePath),
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Icon(
-                                  Icons.inventory_2_outlined,
-                                  color: ColorConstants.grey888,
-                                  size: screenWidth * 0.034,
-                                ),
-                              )
-                            : Image.network(
-                                item.imagePath,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Icon(
-                                  Icons.inventory_2_outlined,
-                                  color: ColorConstants.grey888,
-                                  size: screenWidth * 0.034,
-                                ),
-                              ))
+                              ? Image.file(
+                                  File(item.imagePath),
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Icon(
+                                    Icons.inventory_2_outlined,
+                                    color: ColorConstants.grey888,
+                                    size: screenWidth * 0.034,
+                                  ),
+                                )
+                              : Image.network(
+                                  item.imagePath,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Icon(
+                                    Icons.inventory_2_outlined,
+                                    color: ColorConstants.grey888,
+                                    size: screenWidth * 0.034,
+                                  ),
+                                ))
                         : Icon(
                             isPartTab
                                 ? Icons.inventory_2_outlined
@@ -1820,11 +2070,11 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                 height: buttonHeight,
                 padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                 decoration: BoxDecoration(
-                  color: ColorConstants.black,
+                  color: ColorConstants.primaryBtnColor,
                   borderRadius: BorderRadius.circular(buttonHeight / 2),
                   boxShadow: [
                     BoxShadow(
-                      color: ColorConstants.blackWithAlpha15,
+                      color: ColorConstants.blackWithAlpha06,
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -1835,7 +2085,7 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                   text,
                   style: TextStyle(
                     fontSize: 14,
-                    color: ColorConstants.white,
+                    color: ColorConstants.primaryBtnTextColor,
                     fontFamily: FontConstant.archivoMedium,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1845,11 +2095,11 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                 width: circleSize,
                 height: circleSize,
                 decoration: BoxDecoration(
-                  color: ColorConstants.black,
+                  color: ColorConstants.primaryBtnColor,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: ColorConstants.blackWithAlpha15,
+                      color: ColorConstants.blackWithAlpha06,
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -1859,7 +2109,7 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                 child: Icon(
                   Icons.add,
                   size: screenHeight * 0.02,
-                  color: ColorConstants.white,
+                  color: ColorConstants.primaryBtnTextColor,
                 ),
               ),
             ],
@@ -1875,10 +2125,10 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
   }) {
     final DateTime today = DateTime.now();
     final DateTime yesterday = today.subtract(const Duration(days: 1));
-    final List<ReceptionistPaymentRecord> todayPayments =
-        controller.paymentRecordsForDay(today);
-    final List<ReceptionistPaymentRecord> yesterdayPayments =
-        controller.paymentRecordsForDay(yesterday);
+    final List<ReceptionistPaymentRecord> todayPayments = controller
+        .paymentRecordsForDay(today);
+    final List<ReceptionistPaymentRecord> yesterdayPayments = controller
+        .paymentRecordsForDay(yesterday);
 
     return RefreshIndicator(
       onRefresh: controller.refreshData,
@@ -2075,7 +2325,7 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                     vertical: screenHeight * 0.011,
                   ),
                   decoration: BoxDecoration(
-                    color: ColorConstants.black,
+                    color: ColorConstants.primaryBtnColor,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -2104,7 +2354,7 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
           SizedBox(height: screenHeight * 0.018),
           _buildPaymentDaySection(
             controller,
-            title: AppConstants. todayText.tr,
+            title: AppConstants.todayText.tr,
             totalAmount: todayTotal,
             records: todayPayments,
           ),
@@ -2176,8 +2426,9 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
     ReceptionistPaymentRecord record,
   ) {
     final bool isPositive = record.amount >= 0;
-    final Color amountColor =
-        isPositive ? ColorConstants.black : ColorConstants.redError;
+    final Color amountColor = isPositive
+        ? ColorConstants.black
+        : ColorConstants.redError;
 
     return Container(
       padding: EdgeInsets.symmetric(vertical: screenHeight * 0.012),
@@ -2192,13 +2443,13 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
             width: screenWidth * 0.09,
             height: screenWidth * 0.09,
             decoration: BoxDecoration(
-              color: ColorConstants.white,
+              color: ColorConstants.primaryBtnLightColor,
               shape: BoxShape.circle,
-              border: Border.all(color: ColorConstants.greyE8),
+              border: Border.all(color: ColorConstants.primaryBtnLightColor),
             ),
             child: Icon(
               Icons.account_balance_wallet_outlined,
-              color: ColorConstants.grey888,
+              color: ColorConstants.primaryBtnColor,
               size: screenWidth * 0.04,
             ),
           ),
@@ -2276,12 +2527,12 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
       width: screenWidth * 0.038,
       height: screenWidth * 0.038,
       decoration: BoxDecoration(
-        color: ColorConstants.greyF7,
+        color: ColorConstants.primaryBtnLightColor,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Icon(
         icon,
-        color: ColorConstants.grey888,
+        color: ColorConstants.primaryBtnColor,
         size: screenWidth * 0.024,
       ),
     );
@@ -2291,6 +2542,7 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
     return BoxDecoration(
       color: ColorConstants.white,
       borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: ColorConstants.primaryBtnLightColor),
       boxShadow: [
         BoxShadow(
           color: ColorConstants.blackWithAlpha08,

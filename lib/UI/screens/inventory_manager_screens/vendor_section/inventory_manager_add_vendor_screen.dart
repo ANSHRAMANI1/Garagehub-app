@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/common_dialog.dart';
+import 'package:garage_hub/UI/common_widgets/common_phone_field.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
@@ -88,9 +89,9 @@ class _InventoryManagerAddVendorScreenState
                 width: screenWidth * 0.4,
                 height: screenWidth * 0.32,
                 decoration: BoxDecoration(
-                  color: ColorConstants.white,
+                  color: ColorConstants.primaryBtnLightColor,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFDADADA)),
+                  border: Border.all(color: ColorConstants.primaryBtnMediumLightColor),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
@@ -153,10 +154,9 @@ class _InventoryManagerAddVendorScreenState
             SizedBox(height: screenHeight * 0.016),
             _buildLabel('Mobile no.'),
             SizedBox(height: screenHeight * 0.008),
-            AppTextField(
+            CommonPhoneField(
               controller: mobileController,
               hintText: 'Enter Mobile no.',
-              keyboardType: TextInputType.phone,
             ),
             SizedBox(height: screenHeight * 0.016),
             _buildLabel('Email ID'),
@@ -214,7 +214,7 @@ class _InventoryManagerAddVendorScreenState
             height: 18,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: ColorConstants.black, width: 1.2),
+              border: Border.all(color: ColorConstants.primaryBtnColor, width: 1.2),
             ),
             child: isSelected
                 ? Center(
@@ -223,7 +223,7 @@ class _InventoryManagerAddVendorScreenState
                       height: 8,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: ColorConstants.black,
+                        color: ColorConstants.primaryBtnColor,
                       ),
                     ),
                   )
@@ -326,7 +326,7 @@ class _InventoryManagerAddVendorScreenState
                       (String option) => CheckboxListTile(
                         value: tempSelection.contains(option),
                         contentPadding: EdgeInsets.zero,
-                        activeColor: ColorConstants.black,
+                        activeColor: ColorConstants.primaryBtnColor,
                         title: Text(option),
                         onChanged: (bool? value) {
                           setModalState(() {
@@ -344,7 +344,7 @@ class _InventoryManagerAddVendorScreenState
                       onPressed: () => Navigator.of(context).pop(tempSelection),
                       text: 'Apply',
                       borderRadius: 12,
-                      backgroundColor: ColorConstants.black,
+                      backgroundColor: ColorConstants.primaryBtnColor,
                     ),
                   ],
                 ),
@@ -470,7 +470,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
           vertical: screenHeight * 0.018,
         ),
         decoration: BoxDecoration(
-          color: ColorConstants.greyF5,
+          color: ColorConstants.primaryBtnLightColor,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Column(
@@ -478,7 +478,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
           children: <Widget>[
             Icon(
               icon,
-              color: ColorConstants.black,
+              color: ColorConstants.primaryBtnColor,
               size: screenHeight * 0.032,
             ),
             SizedBox(height: screenHeight * 0.01),
@@ -486,7 +486,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 14,
-                color: ColorConstants.black,
+                color: ColorConstants.primaryBtnColor,
                 fontFamily: FontConstant.archivoMedium,
                 fontWeight: FontWeight.w600,
               ),

@@ -217,6 +217,7 @@ class PurchaseOrderRecordModel {
     required this.price,
     required this.quantity,
     required this.amount,
+    required this.status,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -233,6 +234,7 @@ class PurchaseOrderRecordModel {
   final int price;
   final int quantity;
   final int amount;
+  final String status;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -249,6 +251,7 @@ class PurchaseOrderRecordModel {
     int? price,
     int? quantity,
     int? amount,
+    String? status,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -265,6 +268,7 @@ class PurchaseOrderRecordModel {
       price: price ?? this.price,
       quantity: quantity ?? this.quantity,
       amount: amount ?? this.amount,
+      status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -283,24 +287,35 @@ class PurchaseOrderRecordModel {
       'partName': partName,
       'price': price,
       'quantity': quantity,
+      'qty': quantity,
       'amount': amount,
+      'status': status,
+      'poNo': code,
+      'date': purchaseDate,
+      'mobile': mobileNumber,
+      'stockName': partName,
     };
   }
 
   factory PurchaseOrderRecordModel.fromJson(Map<String, dynamic> json) {
+    final int price = _readInt(json['price']);
+    final int quantity = _readInt(json['quantity'] ?? json['qty']);
     return PurchaseOrderRecordModel(
       documentId: (json['documentId'] ?? '').toString(),
-      code: (json['code'] ?? '').toString(),
-      purchaseDate: (json['purchaseDate'] ?? '').toString(),
+      code: (json['code'] ?? json['poNo'] ?? '').toString(),
+      purchaseDate: (json['purchaseDate'] ?? json['date'] ?? '').toString(),
       vendorName: (json['vendorName'] ?? '').toString(),
-      mobileNumber: (json['mobileNumber'] ?? '').toString(),
+      mobileNumber: (json['mobileNumber'] ?? json['mobile'] ?? '').toString(),
       email: (json['email'] ?? '').toString(),
       address: (json['address'] ?? '').toString(),
       manufacturerName: (json['manufacturerName'] ?? '').toString(),
-      partName: (json['partName'] ?? '').toString(),
-      price: _readInt(json['price']),
-      quantity: _readInt(json['quantity']),
-      amount: _readInt(json['amount']),
+      partName: (json['partName'] ?? json['stockName'] ?? '').toString(),
+      price: price,
+      quantity: quantity,
+      amount: _readInt(json['amount']) == 0
+          ? price * quantity
+          : _readInt(json['amount']),
+      status: (json['status'] ?? 'In Transit').toString(),
       createdAt: _readDate(json['createdAt']),
       updatedAt: _readDate(json['updatedAt']),
     );

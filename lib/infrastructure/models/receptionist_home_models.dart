@@ -49,6 +49,7 @@ class ReceptionistJobCardItem {
     required this.date,
     required this.statusTone,
   });
+  int? get orderPriority => jobCard.orderPriority;
 }
 
 class ReceptionistBillingItem {

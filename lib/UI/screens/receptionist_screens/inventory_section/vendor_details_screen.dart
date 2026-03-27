@@ -20,26 +20,18 @@ class VendorDetailsScreen extends StatelessWidget {
         (Get.arguments as Map?)?['item'] as ReceptionistInventoryItem;
 
     return Scaffold(
-      backgroundColor: ColorConstants.sectionBgGrey,
+      backgroundColor: ColorConstants.backgroundColor,
       appBar: CommonAppBar(
         title: 'Vendor details',
         onBack: Get.back,
-        actionItems: <CommonAppBarAction>[
-          CommonAppBarAction(
-            icon: Icons.search_outlined,
-            onTap: () {},
-          ),
-          CommonAppBarAction(
-            icon: Icons.home_outlined,
-            onTap: () => Get.offAllNamed(RoutesConstants.homeReceptionistScreen),
-          ),
-        ],
+        toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+        toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.012),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
-          screenWidth * 0.03,
-          screenHeight * 0.02,
-          screenWidth * 0.03,
+          screenWidth * 0.05,
+          screenHeight * 0.01,
+          screenWidth * 0.05,
           screenHeight * 0.03,
         ),
         child: Column(
@@ -56,7 +48,12 @@ class VendorDetailsScreen extends StatelessWidget {
                   text: 'Edit',
                   height: screenHeight * 0.045,
                   borderRadius: 24,
-                  icon: const Icon(Icons.edit_outlined),
+                  borderColor: ColorConstants.primaryBtnColor,
+                  textColor: ColorConstants.primaryBtnColor,
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: ColorConstants.primaryBtnColor,
+                  ),
                 ),
               ),
             ),
@@ -108,9 +105,9 @@ class _VendorAvatar extends StatelessWidget {
       width: screenWidth * 0.17,
       height: screenWidth * 0.17,
       decoration: BoxDecoration(
-        color: ColorConstants.white,
+        color: ColorConstants.primaryBtnLightColor,
         shape: BoxShape.circle,
-        border: Border.all(color: ColorConstants.greyE0),
+        border: Border.all(color: ColorConstants.primaryBtnMediumLightColor),
       ),
       alignment: Alignment.center,
       clipBehavior: Clip.antiAlias,
@@ -143,7 +140,7 @@ class _VendorAvatarPlaceholder extends StatelessWidget {
     return Icon(
       Icons.person_outline,
       size: screenHeight * 0.04,
-      color: ColorConstants.grey888,
+      color: ColorConstants.primaryBtnColor,
     );
   }
 }
@@ -207,14 +204,14 @@ class _StatusBanner extends StatelessWidget {
               vertical: screenHeight * 0.008,
             ),
             decoration: BoxDecoration(
-              color: ColorConstants.greyF5,
+              color: ColorConstants.primaryBtnLightColor,
               borderRadius: BorderRadius.circular(50),
             ),
             child: Text(
               status,
               style: TextStyle(
                 fontSize: 11,
-                color: ColorConstants.grey888,
+                color: ColorConstants.primaryBtnColor,
                 fontFamily: FontConstant.archivoMedium,
               ),
             ),
@@ -283,7 +280,11 @@ class _VendorDetailsCard extends StatelessWidget {
                 ),
               ),
               if (!isLast)
-                Divider(height: 1, thickness: 1, color: ColorConstants.greyF5),
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: ColorConstants.primaryBtnLightColor,
+                ),
             ],
           );
         }).toList(),

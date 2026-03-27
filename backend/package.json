@@ -1,0 +1,16 @@
+{
+  "name": "garage-hub-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
+  "dependencies": {
+    "google-auth-library": "^9.15.1"
+  }
+}

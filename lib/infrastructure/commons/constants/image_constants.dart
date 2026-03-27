@@ -236,7 +236,7 @@ class ImageConstants {
   static const String appBarLogo = "assets/images/app_bar_logo.png";
   static const String darkOnboardBg = "assets/images/dark_onboard_bg.png";
   static const String lightOnboardBg = "assets/images/light_onboard_bg.png";
-  static const String splashLogo = "assets/images/splash_logo.png";
+  static const String splashLogo = "assets/images/AppIcon.png";
   static const String resetPasswordBg  = "assets/images/reset_password_bg.png";
   static const String rejectVerifyProfileBg  = "assets/images/reject_verify_profile_bg.png";
   static const String resetPasswordDoneBg  = "assets/images/reset_password_done_bg.png";

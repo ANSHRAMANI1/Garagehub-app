@@ -49,6 +49,10 @@ class _TimelineItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color accentColor = ColorConstants.primaryBtnColor;
+    final Color softAccentColor = ColorConstants.primaryBtnLightColor;
+    final Color mutedAccentColor = ColorConstants.primaryBtnMediumLightColor;
+
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,11 +66,11 @@ class _TimelineItemCard extends StatelessWidget {
                   height: 16,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white,
+                    color: item.isCompleted ? accentColor : ColorConstants.white,
                     border: Border.all(
                       color: item.isCompleted
-                          ? Colors.black
-                          : const Color(0xFF8D8D8D),
+                          ? accentColor
+                          : mutedAccentColor,
                       width: item.isCompleted ? 2 : 1.6,
                     ),
                   ),
@@ -75,8 +79,8 @@ class _TimelineItemCard extends StatelessWidget {
                           child: Container(
                             width: 8,
                             height: 8,
-                            decoration: const BoxDecoration(
-                              color: Colors.black,
+                            decoration: BoxDecoration(
+                              color: ColorConstants.white,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -89,8 +93,8 @@ class _TimelineItemCard extends StatelessWidget {
                       width: 2,
                       margin: EdgeInsets.symmetric(vertical: h * 0.006),
                       color: item.isCompleted
-                          ? Colors.black
-                          : const Color(0xFF9A9A9A),
+                          ? accentColor
+                          : mutedAccentColor,
                     ),
                   ),
               ],
@@ -105,19 +109,50 @@ class _TimelineItemCard extends StatelessWidget {
                 vertical: h * 0.022,
               ),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: item.isCompleted ? softAccentColor : ColorConstants.white,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0xFFE2E2E2)),
+                border: Border.all(
+                  color: item.isCompleted ? mutedAccentColor : ColorConstants.greyE8,
+                ),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: ColorConstants.blackWithAlpha06,
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: w * 0.028,
+                      vertical: h * 0.006,
+                    ),
+                    decoration: BoxDecoration(
+                      color: item.isCompleted ? accentColor : softAccentColor,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      item.isCompleted ? 'Completed' : 'Pending',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: item.isCompleted
+                            ? ColorConstants.white
+                            : accentColor,
+                        fontFamily: FontConstant.archivoMedium,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: h * 0.012),
                   Text(
                     item.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black,
+                      color: ColorConstants.black,
                       fontFamily: FontConstant.archivoMedium,
                     ),
                   ),

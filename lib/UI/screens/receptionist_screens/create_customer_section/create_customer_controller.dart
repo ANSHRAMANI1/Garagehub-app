@@ -34,6 +34,7 @@ class CreateCustomerController extends GetxController {
   String customerId = '';
   String existingEmail = '';
   bool isEditMode = false;
+  bool returnResultOnSave = false;
   bool isSaving = false;
   bool isUploadingPhoto = false;
   String selectedGender = AppConstants.maleText.tr;
@@ -76,6 +77,7 @@ class CreateCustomerController extends GetxController {
     customerId = (args['customerId'] ?? '').toString();
     final String customerEmail = (args['customerEmail'] ?? '').toString();
     isEditMode = args['isEdit'] == true;
+    returnResultOnSave = args['returnResultOnSave'] == true;
     existingEmail = customerEmail;
 
     if (customerId.trim().isEmpty && customerEmail.trim().isEmpty) {
@@ -233,6 +235,19 @@ class CreateCustomerController extends GetxController {
         AppConstants.customerSavedText.tr,
         snackPosition: SnackPosition.BOTTOM,
       );
+
+      if (returnResultOnSave) {
+        Get.back(
+          result: <String, dynamic>{
+            'customerId': customer.documentId,
+            'customerEmail': customer.email,
+            'customerName': customer.name,
+            'mobileNumber': customer.mobileNumber,
+            'address': customer.address,
+          },
+        );
+        return;
+      }
 
       Get.offNamed(
         RoutesConstants.customerDetailsScreen,

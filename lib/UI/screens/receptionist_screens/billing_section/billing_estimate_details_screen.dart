@@ -24,14 +24,12 @@ class BillingEstimateDetailsScreen
         return MediaQuery(
           data: mediaQuery.copyWith(textScaler: const TextScaler.linear(1.4)),
           child: Scaffold(
-            backgroundColor: ColorConstants.sectionBgGrey,
+            backgroundColor: ColorConstants.backgroundColor,
             appBar: CommonAppBar(
               title: AppConstants.estimateDetailsTitleText.tr,
               onBack: controller.onBackTap,
-              actionItems: <CommonAppBarAction>[
-                CommonAppBarAction(icon: Icons.search_outlined, onTap: controller.onSearchTap),
-                CommonAppBarAction(icon: Icons.home_outlined, onTap: controller.onHomeTap),
-              ],
+              toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+              toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.012),
             ),
             body: Center(
               child: ConstrainedBox(
@@ -53,13 +51,19 @@ class BillingEstimateDetailsScreen
                             _PillActionButton(
                               icon: Icons.ios_share_outlined,
                               label: AppConstants.share.tr,
-                              onTap: controller.onShareTap,
+                              isEnabled: !controller.isExporting,
+                              onTap: () {
+                                controller.onShareTap();
+                              },
                             ),
                             SizedBox(width: screenWidth * 0.025),
                             _PillActionButton(
                               icon: Icons.download_outlined,
                               label: AppConstants.downloadInvoiceText.tr,
-                              onTap: controller.onDownloadTap,
+                              isEnabled: !controller.isExporting,
+                              onTap: () {
+                                controller.onDownloadTap();
+                              },
                             ),
                           ],
                         ),
@@ -198,11 +202,13 @@ class _PillActionButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.isEnabled = true,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final bool isEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -210,49 +216,57 @@ class _PillActionButton extends StatelessWidget {
     final double circleSize = height;
     final double overlap = circleSize * 0.35;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: IntrinsicWidth(
-        child: SizedBox(
-          height: height,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.centerLeft,
-            children: [
-              Container(
-                margin: EdgeInsets.only(left: circleSize - overlap),
-                height: height,
-                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
-                decoration: BoxDecoration(
-                  color: ColorConstants.black,
-                  borderRadius: BorderRadius.circular(height / 2),
-                ),
-                alignment: Alignment.center,
-                  child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: ColorConstants.white,
-                    fontFamily: FontConstant.archivoMedium,
-                    fontWeight: FontWeight.w600,
+    return Opacity(
+      opacity: isEnabled ? 1 : 0.6,
+      child: IgnorePointer(
+        ignoring: !isEnabled,
+        child: GestureDetector(
+          onTap: onTap,
+          child: IntrinsicWidth(
+            child: SizedBox(
+              height: height,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.centerLeft,
+                children: [
+                  Container(
+                    margin: EdgeInsets.only(left: circleSize - overlap),
+                    height: height,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.03,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ColorConstants.primaryBtnColor,
+                      borderRadius: BorderRadius.circular(height / 2),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: ColorConstants.white,
+                        fontFamily: FontConstant.archivoMedium,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                ),
+                  Container(
+                    width: circleSize,
+                    height: circleSize,
+                    decoration: BoxDecoration(
+                      color: ColorConstants.primaryBtnColor,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      icon,
+                      size: screenHeight * 0.018,
+                      color: ColorConstants.white,
+                    ),
+                  ),
+                ],
               ),
-              Container(
-                width: circleSize,
-                height: circleSize,
-                decoration: BoxDecoration(
-                  color: ColorConstants.black,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: Icon(
-                  icon,
-                  size: screenHeight * 0.018,
-                  color: ColorConstants.white,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -275,7 +289,7 @@ class _EstimateIdRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ColorConstants.greyE8),
+        border: Border.all(color: ColorConstants.primaryBtnLightColor),
         boxShadow: [
           BoxShadow(
             color: ColorConstants.blackWithAlpha08,
@@ -339,7 +353,7 @@ class _DualInfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ColorConstants.greyE8),
+        border: Border.all(color: ColorConstants.primaryBtnLightColor),
         boxShadow: [
           BoxShadow(
             color: ColorConstants.blackWithAlpha08,
@@ -464,14 +478,14 @@ class _StatusChip extends StatelessWidget {
         vertical: screenHeight * 0.006,
       ),
       decoration: BoxDecoration(
-        color: ColorConstants.greyF5,
+        color: ColorConstants.primaryBtnLightColor,
         borderRadius: BorderRadius.circular(40),
       ),
       child: Text(
         label,
         style: TextStyle(
           fontSize: 10,
-          color: ColorConstants.grey888,
+          color: ColorConstants.primaryBtnColor,
           fontFamily: FontConstant.archivoMedium,
         ),
       ),

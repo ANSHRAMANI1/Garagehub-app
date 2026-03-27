@@ -41,7 +41,7 @@ class ReceptionistRecentCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: ColorConstants.greyE8),
+        border: Border.all(color: ColorConstants.primaryBtnLightColor),
         boxShadow: [
           BoxShadow(
             color: ColorConstants.blackWithAlpha08,
@@ -89,7 +89,7 @@ class ReceptionistRecentCard extends StatelessWidget {
           Divider(
             height: 1,
             thickness: 1,
-            color: ColorConstants.greyE8,
+            color: ColorConstants.primaryBtnLightColor,
           ),
           SizedBox(height: screenHeight * 0.013),
           Row(
@@ -99,7 +99,7 @@ class ReceptionistRecentCard extends StatelessWidget {
                 width: screenHeight * 0.08,
                 height: screenHeight * 0.08,
                 decoration: BoxDecoration(
-                  color: ColorConstants.greyE8,
+                  color: ColorConstants.primaryBtnLightColor,
                   shape: BoxShape.circle,
                 ),
                 child: (imageUrl != null && imageUrl!.isNotEmpty)
@@ -111,19 +111,19 @@ class ReceptionistRecentCard extends StatelessWidget {
                           height: screenWidth * 0.1,
                           placeholder: (_, __) => Icon(
                             Icons.person_outline,
-                            color: ColorConstants.grey888,
+                            color: ColorConstants.primaryBtnColor,
                             size: screenWidth * 0.05,
                           ),
                           errorWidget: (_, __, ___) => Icon(
                             Icons.person_outline,
-                            color: ColorConstants.grey888,
+                            color: ColorConstants.primaryBtnColor,
                             size: screenWidth * 0.05,
                           ),
                         ),
                       )
                     : Icon(
                         Icons.person_outline,
-                        color: ColorConstants.grey888,
+                        color: ColorConstants.primaryBtnColor,
                         size: screenWidth * 0.05,
                       ),
               ),
@@ -170,7 +170,7 @@ class ReceptionistRecentCard extends StatelessWidget {
                       Icon(
                         Icons.calendar_month_outlined,
                         size: screenHeight * 0.018,
-                        color: ColorConstants.grey888,
+                        color: ColorConstants.primaryBtnColor,
                       ),
                       SizedBox(width: screenWidth * 0.008),
                       Text(

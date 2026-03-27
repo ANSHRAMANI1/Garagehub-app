@@ -9,7 +9,6 @@ class TranslationService extends Translations {
 
   static final langs = [
     'English',
-    'Korean',
   ];
   static final locales = [
     const Locale('en', 'US'),

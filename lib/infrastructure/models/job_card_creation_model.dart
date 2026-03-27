@@ -35,6 +35,9 @@ class JobCardCreationModel {
   String quantityRequired;
   String partPrice;
   String partRequestStatus;
+  int? orderPriority;
+  double? canvasPositionX;
+  double? canvasPositionY;
   List<JobCardNote> notes;
 
   JobCardCreationModel({
@@ -69,6 +72,9 @@ class JobCardCreationModel {
     this.quantityRequired = '',
     this.partPrice = '',
     this.partRequestStatus = 'none',
+    this.orderPriority,
+    this.canvasPositionX,
+    this.canvasPositionY,
     this.notes = const <JobCardNote>[],
   });
 
@@ -103,6 +109,9 @@ class JobCardCreationModel {
       'quantityRequired': quantityRequired,
       'partPrice': partPrice,
       'partRequestStatus': partRequestStatus,
+      if (orderPriority != null) 'orderPriority': orderPriority,
+      if (canvasPositionX != null) 'canvasPositionX': canvasPositionX,
+      if (canvasPositionY != null) 'canvasPositionY': canvasPositionY,
       'notes': notes.map((JobCardNote note) => note.toJson()).toList(),
     };
   }
@@ -155,12 +164,9 @@ class JobCardCreationModel {
       yearOfManufacture: json['yearOfManufacture']?.toString() ?? '',
       serviceType: json['serviceType']?.toString() ?? '',
       customerComplaint: json['customerComplaint']?.toString() ?? '',
-      workRequestedImageUrl:
-          json['workRequestedImageUrl']?.toString() ?? '',
-      recommendedService:
-          json['recommendedService']?.toString() ?? '',
-      recommendationReason:
-          json['recommendationReason']?.toString() ?? '',
+      workRequestedImageUrl: json['workRequestedImageUrl']?.toString() ?? '',
+      recommendedService: json['recommendedService']?.toString() ?? '',
+      recommendationReason: json['recommendationReason']?.toString() ?? '',
       laborCost: json['laborCost']?.toString() ?? '',
       partsCost: json['partsCost']?.toString() ?? '',
       employeeId: json['employeeId']?.toString() ?? '',
@@ -171,12 +177,20 @@ class JobCardCreationModel {
       quantityRequired: json['quantityRequired']?.toString() ?? '',
       partPrice: json['partPrice']?.toString() ?? '',
       partRequestStatus: json['partRequestStatus']?.toString() ?? 'none',
+      orderPriority: json['orderPriority'] is int
+          ? json['orderPriority'] as int
+          : int.tryParse(
+              json['orderPriority']?.toString() ??
+                  json['pinnedPriority']?.toString() ??
+                  '',
+            ),
+      canvasPositionX: (json['canvasPositionX'] as num?)?.toDouble(),
+      canvasPositionY: (json['canvasPositionY'] as num?)?.toDouble(),
       notes: ((json['notes'] as List<dynamic>?) ?? const <dynamic>[])
           .whereType<Map<dynamic, dynamic>>()
           .map(
-            (Map<dynamic, dynamic> note) => JobCardNote.fromJson(
-              Map<String, dynamic>.from(note),
-            ),
+            (Map<dynamic, dynamic> note) =>
+                JobCardNote.fromJson(Map<String, dynamic>.from(note)),
           )
           .toList(),
     );

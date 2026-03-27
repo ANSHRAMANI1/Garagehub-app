@@ -274,7 +274,7 @@ class _VendorCard extends StatelessWidget {
               margin: const EdgeInsets.all(10),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: ColorConstants.greyF5,
+                color: ColorConstants.primaryBtnLightColor,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(

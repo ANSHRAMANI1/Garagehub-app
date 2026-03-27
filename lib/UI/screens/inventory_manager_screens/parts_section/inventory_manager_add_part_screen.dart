@@ -110,9 +110,9 @@ class _InventoryManagerAddPartScreenState
                 width: screenWidth * 0.32,
                 height: screenWidth * 0.32,
                 decoration: BoxDecoration(
-                  color: ColorConstants.white,
+                  color: ColorConstants.primaryBtnLightColor,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFDADADA)),
+                  border: Border.all(color: ColorConstants.primaryBtnMediumLightColor),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
@@ -520,7 +520,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
           vertical: screenHeight * 0.018,
         ),
         decoration: BoxDecoration(
-          color: ColorConstants.greyF5,
+          color: ColorConstants.primaryBtnLightColor,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Column(
@@ -528,7 +528,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
           children: <Widget>[
             Icon(
               icon,
-              color: ColorConstants.black,
+              color: ColorConstants.primaryBtnColor,
               size: screenHeight * 0.032,
             ),
             SizedBox(height: screenHeight * 0.01),
@@ -536,7 +536,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 14,
-                color: ColorConstants.black,
+                color: ColorConstants.primaryBtnColor,
                 fontFamily: FontConstant.archivoMedium,
                 fontWeight: FontWeight.w600,
               ),

@@ -20,7 +20,7 @@ class InventoryService extends GetxService {
 
   static const String _partsCollection = 'inventory_parts';
   static const String _vendorsCollection = 'inventory_vendors';
-  static const String _purchaseOrdersCollection = 'purchase_orders';
+  static const String _purchaseOrdersCollection = 'inventory_pos';
 
   Stream<List<PartRecordModel>> watchParts() {
     return _firestore

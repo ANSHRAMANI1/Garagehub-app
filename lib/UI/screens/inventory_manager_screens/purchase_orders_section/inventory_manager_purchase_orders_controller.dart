@@ -108,8 +108,6 @@ class InventoryManagerPurchaseOrdersController extends GetxController {
   }
 
   InventoryManagerPurchaseOrderRecord _mapOrder(PurchaseOrderRecordModel model) {
-    final List<String> statuses = <String>['Completed', 'Cancel', 'Pending'];
-    final int seed = model.code.hashCode.abs();
     return InventoryManagerPurchaseOrderRecord(
       documentId: model.documentId,
       purchaseNumber: model.code,
@@ -123,7 +121,7 @@ class InventoryManagerPurchaseOrdersController extends GetxController {
       price: model.price,
       quantity: model.quantity,
       amount: model.amount,
-      statusLabel: statuses[seed % statuses.length],
+      statusLabel: model.status.trim().isEmpty ? 'In Transit' : model.status,
     );
   }
 
@@ -273,6 +271,7 @@ class InventoryManagerPurchaseOrdersController extends GetxController {
         price: unitPrice,
         quantity: quantityValue,
         amount: unitPrice * quantityValue,
+        status: 'In Transit',
         createdAt: null,
         updatedAt: null,
       ),

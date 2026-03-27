@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -14,6 +15,7 @@ class CreateJobCardController extends GetxController {
   final JobCardCreationModel jobCard = JobCardCreationModel();
   final JobCardService _jobCardService = JobCardService();
   final ImagePicker _imagePicker = ImagePicker();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   int currentStep = 0;
   String? selectedVehicleTypeKey;
@@ -45,6 +47,7 @@ class CreateJobCardController extends GetxController {
   final TextEditingController customerNameController =
       TextEditingController();
   final TextEditingController emailController = TextEditingController();
+  final FocusNode emailFocusNode = FocusNode();
   final TextEditingController mobileNumberController =
       TextEditingController();
   final TextEditingController addressController = TextEditingController();
@@ -78,6 +81,7 @@ class CreateJobCardController extends GetxController {
 
   final TextEditingController employeeIdController =
       TextEditingController();
+  final FocusNode mechanicEmailFocusNode = FocusNode();
   final TextEditingController mechanicNameController =
       TextEditingController();
   final TextEditingController assignedDateTimeController =
@@ -89,6 +93,9 @@ class CreateJobCardController extends GetxController {
       TextEditingController();
   final TextEditingController partPriceController =
       TextEditingController();
+
+  List<CustomerSuggestion> _customerSuggestions = <CustomerSuggestion>[];
+  List<MechanicSuggestion> _mechanicSuggestions = <MechanicSuggestion>[];
 
   List<String> get stepTitleKeys => [
         AppConstants.customerInformationText,
@@ -111,6 +118,130 @@ class CreateJobCardController extends GetxController {
   void onInit() {
     super.onInit();
     jobCard.statusEnum = JobCardStatus.jobCardCreated;
+    _loadAutocompleteData();
+  }
+
+  Future<void> _loadAutocompleteData() async {
+    try {
+      final QuerySnapshot<Map<String, dynamic>> customerSnapshot =
+          await _firestore
+              .collection('users')
+              .where('role', isEqualTo: AppConstants.customerText)
+              .get();
+      _customerSuggestions = customerSnapshot.docs
+          .map(
+            (QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
+                CustomerSuggestion.fromMap(doc.data()),
+          )
+          .where((CustomerSuggestion item) => item.email.isNotEmpty)
+          .toList()
+        ..sort(
+          (CustomerSuggestion a, CustomerSuggestion b) =>
+              a.email.compareTo(b.email),
+        );
+
+      final QuerySnapshot<Map<String, dynamic>> mechanicSnapshot =
+          await _firestore
+              .collection('users')
+              .where('role', isEqualTo: AppConstants.mechanicText)
+              .get();
+      _mechanicSuggestions = mechanicSnapshot.docs
+          .map(
+            (QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
+                MechanicSuggestion.fromMap(doc.data()),
+          )
+          .where(
+            (MechanicSuggestion item) =>
+                item.email.isNotEmpty || item.employeeId.isNotEmpty,
+          )
+          .toList()
+        ..sort(
+          (MechanicSuggestion a, MechanicSuggestion b) =>
+              a.primaryValue.compareTo(b.primaryValue),
+        );
+      update();
+    } catch (e, s) {
+      debugPrint('CreateJobCardController._loadAutocompleteData error: $e\n$s');
+    }
+  }
+
+  Iterable<CustomerSuggestion> customerEmailOptions(String query) {
+    final String normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) {
+      return _customerSuggestions.take(8);
+    }
+    return _customerSuggestions.where((CustomerSuggestion item) {
+      return item.email.toLowerCase().contains(normalized) ||
+          item.name.toLowerCase().contains(normalized) ||
+          item.mobileNumber.toLowerCase().contains(normalized);
+    }).take(8);
+  }
+
+  Iterable<MechanicSuggestion> mechanicEmailOptions(String query) {
+    final String normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) {
+      return _mechanicSuggestions.take(8);
+    }
+    return _mechanicSuggestions.where((MechanicSuggestion item) {
+      return item.email.toLowerCase().contains(normalized) ||
+          item.name.toLowerCase().contains(normalized) ||
+          item.employeeId.toLowerCase().contains(normalized);
+    }).take(8);
+  }
+
+  void onCustomerEmailChanged(String value) {
+    final String normalized = value.trim().toLowerCase();
+    final CustomerSuggestion? exactMatch = _customerSuggestions.cast<CustomerSuggestion?>().firstWhere(
+      (CustomerSuggestion? item) => item?.email.toLowerCase() == normalized,
+      orElse: () => null,
+    );
+    if (exactMatch != null) {
+      _applyCustomerSuggestion(exactMatch);
+    }
+  }
+
+  void onCustomerSelected(CustomerSuggestion selection) {
+    _applyCustomerSuggestion(selection);
+    update();
+  }
+
+  void _applyCustomerSuggestion(CustomerSuggestion selection) {
+    emailController.text = selection.email;
+    if (selection.name.isNotEmpty) {
+      customerNameController.text = selection.name;
+    }
+    if (selection.mobileNumber.isNotEmpty) {
+      mobileNumberController.text = selection.mobileNumber;
+    }
+    if (selection.address.isNotEmpty) {
+      addressController.text = selection.address;
+    }
+  }
+
+  void onMechanicEmailChanged(String value) {
+    final String normalized = value.trim().toLowerCase();
+    final MechanicSuggestion? exactMatch = _mechanicSuggestions.cast<MechanicSuggestion?>().firstWhere(
+      (MechanicSuggestion? item) =>
+          item?.email.toLowerCase() == normalized ||
+          item?.employeeId.toLowerCase() == normalized,
+      orElse: () => null,
+    );
+    if (exactMatch != null) {
+      _applyMechanicSuggestion(exactMatch);
+    }
+  }
+
+  void onMechanicSelected(MechanicSuggestion selection) {
+    _applyMechanicSuggestion(selection);
+    update();
+  }
+
+  void _applyMechanicSuggestion(MechanicSuggestion selection) {
+    employeeIdController.text =
+        selection.email.isNotEmpty ? selection.email : selection.employeeId;
+    if (selection.name.isNotEmpty) {
+      mechanicNameController.text = selection.name;
+    }
   }
 
   void onBackTap() {
@@ -145,6 +276,37 @@ class CreateJobCardController extends GetxController {
     selectedServiceTypeKey = value;
     serviceTypeController.text = value?.tr ?? '';
     update();
+  }
+
+  Future<void> openCreateCustomer() async {
+    final dynamic result = await Get.toNamed(
+      RoutesConstants.createCustomerScreen,
+      arguments: <String, dynamic>{
+        'returnResultOnSave': true,
+        'customerEmail': emailController.text.trim(),
+      },
+    );
+
+    if (result is! Map) {
+      return;
+    }
+
+    customerNameController.text = (result['customerName'] ?? '').toString();
+    emailController.text = (result['customerEmail'] ?? '').toString();
+    mobileNumberController.text = (result['mobileNumber'] ?? '').toString();
+    addressController.text = (result['address'] ?? '').toString();
+    onCustomerEmailChanged(emailController.text);
+    await _loadAutocompleteData();
+    update();
+  }
+
+  void openCreateMechanic() {
+    Get.snackbar(
+      'Create mechanic',
+      'Mechanic account creation is not available from this screen yet because it would switch the current receptionist login. Use the signup flow separately, then return here to assign the mechanic by email.',
+      snackPosition: SnackPosition.BOTTOM,
+      duration: const Duration(seconds: 4),
+    );
   }
 
   Future<void> onSelectDate(BuildContext context) async {
@@ -292,6 +454,7 @@ class CreateJobCardController extends GetxController {
   void onClose() {
     customerNameController.dispose();
     emailController.dispose();
+    emailFocusNode.dispose();
     mobileNumberController.dispose();
     addressController.dispose();
     brandNameController.dispose();
@@ -308,6 +471,7 @@ class CreateJobCardController extends GetxController {
     laborCostController.dispose();
     partsCostController.dispose();
     employeeIdController.dispose();
+    mechanicEmailFocusNode.dispose();
     mechanicNameController.dispose();
     assignedDateTimeController.dispose();
     partNameController.dispose();
@@ -315,5 +479,50 @@ class CreateJobCardController extends GetxController {
     quantityRequiredController.dispose();
     partPriceController.dispose();
     super.onClose();
+  }
+}
+
+class CustomerSuggestion {
+  const CustomerSuggestion({
+    required this.email,
+    required this.name,
+    required this.mobileNumber,
+    required this.address,
+  });
+
+  final String email;
+  final String name;
+  final String mobileNumber;
+  final String address;
+
+  factory CustomerSuggestion.fromMap(Map<String, dynamic> data) {
+    return CustomerSuggestion(
+      email: (data['email'] ?? '').toString().trim(),
+      name: ((data['displayName'] ?? data['name']) ?? '').toString().trim(),
+      mobileNumber: (data['mobileNumber'] ?? '').toString().trim(),
+      address: (data['address'] ?? '').toString().trim(),
+    );
+  }
+}
+
+class MechanicSuggestion {
+  const MechanicSuggestion({
+    required this.email,
+    required this.name,
+    required this.employeeId,
+  });
+
+  final String email;
+  final String name;
+  final String employeeId;
+
+  String get primaryValue => email.isNotEmpty ? email : employeeId;
+
+  factory MechanicSuggestion.fromMap(Map<String, dynamic> data) {
+    return MechanicSuggestion(
+      email: (data['email'] ?? '').toString().trim(),
+      name: ((data['displayName'] ?? data['name']) ?? '').toString().trim(),
+      employeeId: (data['employeeId'] ?? '').toString().trim(),
+    );
   }
 }

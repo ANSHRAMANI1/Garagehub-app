@@ -2,9 +2,13 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:garage_hub/infrastructure/services/notification_navigation_service.dart';
+import 'package:garage_hub/infrastructure/shared/shared_preference_service.dart';
 
 /// FCM Service - Handles all Firebase Cloud Messaging logic
 class FCMService {
@@ -36,6 +40,17 @@ class FCMService {
       // Get FCM token
       String? token = await messaging.getToken();
       log('✅ FCM Device Token: $token');
+      if (token != null && token.trim().isNotEmpty) {
+        await _persistToken(token);
+      }
+
+      FirebaseMessaging.instance.onTokenRefresh.listen((String freshToken) async {
+        log('🔄 FCM token refreshed');
+        log('✅ Refreshed FCM Device Token: $freshToken');
+        await _persistToken(freshToken);
+      });
+
+      FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
 
       // Handle initial message (app opened from notification)
       _handleInitialMessage();
@@ -50,6 +65,79 @@ class FCMService {
     }
   }
 
+  Future<void> syncCurrentUserToken() async {
+    final String? token = await FirebaseMessaging.instance.getToken();
+    if (token == null || token.trim().isEmpty) {
+      log('⚠️ FCM token unavailable for current user sync');
+      return;
+    }
+    log('✅ Syncing current user FCM token: $token');
+    await _persistToken(token);
+  }
+
+  Future<void> _persistToken(String token) async {
+    final String trimmedToken = token.trim();
+    if (trimmedToken.isEmpty) {
+      return;
+    }
+
+    log('📲 Persisting FCM token to local storage / Firestore: $trimmedToken');
+
+    await SharedPreferenceService.saveFCMToken(trimmedToken);
+
+    final User? user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return;
+    }
+
+    await FirebaseFirestore.instance.collection('users').doc(user.uid).set(
+      <String, dynamic>{
+        'uid': user.uid,
+        'fcmToken': trimmedToken,
+        'fcmTokens': FieldValue.arrayUnion(<String>[trimmedToken]),
+        'lastTokenUpdatedAt': FieldValue.serverTimestamp(),
+      },
+      SetOptions(merge: true),
+    );
+  }
+
+  Future<void> _handleForegroundMessage(RemoteMessage message) async {
+    log('📩 Foreground FCM message received: ${message.data}');
+    final String title = message.notification?.title ??
+        message.data['title']?.toString() ??
+        'Garage Hub';
+    final String body = message.notification?.body ??
+        message.data['body']?.toString() ??
+        'You have a new update.';
+    final String type = message.data['type']?.toString() ?? '';
+
+    if (type == 'incoming_call') {
+      final Map<String, dynamic>? callData = extractCallData(message);
+      if (callData != null) {
+        await showIncomingCallNotification(callData);
+      }
+      return;
+    }
+
+    final int notificationId =
+        DateTime.now().millisecondsSinceEpoch.remainder(100000);
+    await AwesomeNotifications().createNotification(
+      content: NotificationContent(
+        id: notificationId,
+        channelKey: 'job_updates',
+        title: title,
+        body: body,
+        notificationLayout: NotificationLayout.Default,
+        payload: <String, String>{
+          'type': type,
+          'referenceId': message.data['referenceId']?.toString() ?? '',
+          'referenceType': message.data['referenceType']?.toString() ?? '',
+          'notificationId': message.data['notificationId']?.toString() ?? '',
+        },
+      ),
+    );
+  }
+
   /// Create missed call notification
   /// Handle initial message when app is opened from notification
   Future<void> _handleInitialMessage() async {
@@ -58,20 +146,34 @@ class FCMService {
 
     if (initialMessage != null) {
       log('🚀 App opened from notification');
-
-      final callData = extractCallData(initialMessage);
-
-      if (callData != null &&
-          callData['redirection_type'] == 'incoming_call') {}
+      await _openNotificationTarget(initialMessage);
     }
   }
 
   /// Setup handler for when notification is tapped (app in background)
   void _setupMessageOpenedHandler() {
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) async {
       log('📱📱📱 FCM NOTIFICATION TAPPED 📱📱📱');
       log('📱 Message data: ${message.data}');
+      await _openNotificationTarget(message);
     });
+  }
+
+  Future<void> _openNotificationTarget(RemoteMessage message) async {
+    final String type = message.data['type']?.toString() ?? '';
+    if (type == 'incoming_call') {
+      final Map<String, dynamic>? callData = extractCallData(message);
+      if (callData != null &&
+          callData['redirection_type'] == 'incoming_call') {
+        return;
+      }
+    }
+
+    await NotificationNavigationService.instance.openNotification(
+      referenceId: message.data['referenceId']?.toString() ?? '',
+      referenceType: message.data['referenceType']?.toString() ?? '',
+      notificationId: message.data['notificationId']?.toString() ?? '',
+    );
   }
 
   /// Extract and decode call data from FCM message

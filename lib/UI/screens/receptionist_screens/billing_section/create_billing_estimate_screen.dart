@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
+import 'package:garage_hub/UI/common_widgets/common_phone_field.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
@@ -29,14 +30,12 @@ class CreateBillingEstimateScreen
       init: CreateBillingEstimateController(),
       builder: (CreateBillingEstimateController controller) {
         return Scaffold(
-          backgroundColor: ColorConstants.sectionBgGrey,
+          backgroundColor: ColorConstants.backgroundColor,
           appBar: CommonAppBar(
             title: AppConstants.createEstimateText.tr,
             onBack: controller.onBackTap,
-            actionItems: <CommonAppBarAction>[
-              CommonAppBarAction(icon: Icons.search_outlined, onTap: controller.onSearchTap),
-              CommonAppBarAction(icon: Icons.home_outlined, onTap: controller.onHomeTap),
-            ],
+            toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+            toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.012),
           ),
           body: Column(
             children: [
@@ -64,7 +63,7 @@ class CreateBillingEstimateScreen
                   text: controller.currentStep == controller.totalSteps - 1
                       ? AppConstants.createEstimateText.tr
                       : AppConstants.saveAndContinueText.tr,
-                  backgroundColor: ColorConstants.black,
+                  backgroundColor: ColorConstants.primaryBtnColor,
                   textColor: ColorConstants.white,
                   height: screenHeight * 0.065,
                   borderRadius: 22,
@@ -117,10 +116,9 @@ class CreateBillingEstimateScreen
                   child: _LabeledField(
                     label: AppConstants.mobileNumberLabelText.tr,
                     fontSize: _labelFontSize,
-                    child: AppTextField(
+                    child: CommonPhoneField(
                       controller: controller.mobileNumberController,
                       hintText: AppConstants.mobileNumberHintText.tr,
-                      keyboardType: TextInputType.phone,
                       fontSize: _fieldFontSize,
                       hintFontSize: _fieldHintFontSize,
                       contentPadding: _fieldContentPadding,
@@ -380,7 +378,7 @@ class _StepperCard extends StatelessWidget {
               offset: const Offset(0, 8),
             ),
           ],
-          border: Border.all(color: ColorConstants.greyE8),
+          border: Border.all(color: ColorConstants.primaryBtnLightColor),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,8 +429,8 @@ class _StepperCard extends StatelessWidget {
                     child: Container(
                       height: 1.2,
                       color: isPassed
-                          ? ColorConstants.black
-                          : ColorConstants.greyD2,
+                          ? ColorConstants.primaryBtnColor
+                          : ColorConstants.primaryBtnMediumLightColor,
                     ),
                   );
                 }
@@ -446,8 +444,8 @@ class _StepperCard extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: isActive
-                          ? ColorConstants.black
-                          : ColorConstants.greyD2,
+                          ? ColorConstants.primaryBtnColor
+                          : ColorConstants.primaryBtnMediumLightColor,
                     ),
                     color: ColorConstants.white,
                   ),
@@ -458,8 +456,8 @@ class _StepperCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: isActive
-                            ? ColorConstants.black
-                            : ColorConstants.greyD2,
+                            ? ColorConstants.primaryBtnColor
+                            : ColorConstants.primaryBtnMediumLightColor,
                       ),
                     ),
                   ),
@@ -526,7 +524,7 @@ class _DropdownField extends StatelessWidget {
       decoration: BoxDecoration(
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ColorConstants.greyE8),
+        border: Border.all(color: ColorConstants.primaryBtnLightColor),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(

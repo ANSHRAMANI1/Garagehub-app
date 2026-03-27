@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
@@ -178,7 +179,7 @@ class NotificationSettingScreen extends GetView<NotificationSettingController> {
                       value: value,
                       child: Text(value),
                     ),
-                  )
+                  ) 
                   .toList(),
               onChanged: controller.selectTimeOut,
             ),
@@ -193,17 +194,23 @@ class NotificationSettingScreen extends GetView<NotificationSettingController> {
     required ValueChanged<bool> onChanged,
   }) {
     return SizedBox(
-      width: 38,
-      height: 22,
+      width: 42,
+      height: 26,
       child: FittedBox(
         fit: BoxFit.fill,
         child: Switch(
           value: value,
           onChanged: onChanged,
+          trackOutlineColor: WidgetStateProperty.resolveWith<Color?>(
+            (_) => Colors.transparent,
+          ),
+          trackOutlineWidth: WidgetStateProperty.resolveWith<double?>(
+            (_) => 0,
+          ),
           activeThumbColor: Colors.white,
-          activeTrackColor: Colors.black,
+          activeTrackColor: ColorConstants.primaryBtnColor,
           inactiveThumbColor: Colors.white,
-          inactiveTrackColor: const Color(0xFFDEDEDE),
+          inactiveTrackColor: ColorConstants.primaryBtnMediumLightColor,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
       ),

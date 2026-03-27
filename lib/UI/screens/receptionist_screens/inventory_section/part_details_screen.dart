@@ -20,26 +20,18 @@ class PartDetailsScreen extends StatelessWidget {
         (Get.arguments as Map?)?['item'] as ReceptionistInventoryItem;
 
     return Scaffold(
-      backgroundColor: ColorConstants.sectionBgGrey,
+      backgroundColor: ColorConstants.backgroundColor,
       appBar: CommonAppBar(
         title: 'Part details',
         onBack: Get.back,
-        actionItems: <CommonAppBarAction>[
-          CommonAppBarAction(
-            icon: Icons.search_outlined,
-            onTap: () {},
-          ),
-          CommonAppBarAction(
-            icon: Icons.home_outlined,
-            onTap: () => Get.offAllNamed(RoutesConstants.homeReceptionistScreen),
-          ),
-        ],
+        toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+        toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.012),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
-          screenWidth * 0.03,
-          screenHeight * 0.02,
-          screenWidth * 0.03,
+          screenWidth * 0.05,
+          screenHeight * 0.01,
+          screenWidth * 0.05,
           screenHeight * 0.03,
         ),
         child: Column(
@@ -56,7 +48,12 @@ class PartDetailsScreen extends StatelessWidget {
                   text: 'Edit',
                   height: screenHeight * 0.045,
                   borderRadius: 24,
-                  icon: const Icon(Icons.edit_outlined),
+                  borderColor: ColorConstants.primaryBtnColor,
+                  textColor: ColorConstants.primaryBtnColor,
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: ColorConstants.primaryBtnColor,
+                  ),
                 ),
               ),
             ),
@@ -132,14 +129,14 @@ class _StatusRow extends StatelessWidget {
               vertical: screenHeight * 0.008,
             ),
             decoration: BoxDecoration(
-              color: ColorConstants.greyF5,
+              color: ColorConstants.primaryBtnLightColor,
               borderRadius: BorderRadius.circular(50),
             ),
             child: Text(
               status,
               style: TextStyle(
                 fontSize: 11,
-                color: ColorConstants.grey888,
+                color: ColorConstants.primaryBtnColor,
                 fontFamily: FontConstant.archivoMedium,
               ),
             ),
@@ -164,8 +161,9 @@ class _ImageBox extends StatelessWidget {
     return Container(
       height: screenHeight * 0.23,
       decoration: BoxDecoration(
-        color: ColorConstants.white,
+        color: ColorConstants.primaryBtnLightColor,
         borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: ColorConstants.primaryBtnMediumLightColor),
         boxShadow: [
           BoxShadow(
             color: ColorConstants.blackWithAlpha08,
@@ -205,7 +203,7 @@ class _ImagePlaceholder extends StatelessWidget {
     return Icon(
       Icons.image_outlined,
       size: screenHeight * 0.06,
-      color: ColorConstants.grey888,
+      color: ColorConstants.primaryBtnColor,
     );
   }
 }
@@ -268,7 +266,11 @@ class _DetailsCard extends StatelessWidget {
                 ),
               ),
               if (!isLast)
-                Divider(height: 1, thickness: 1, color: ColorConstants.greyF5),
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: ColorConstants.primaryBtnLightColor,
+                ),
             ],
           );
         }).toList(),

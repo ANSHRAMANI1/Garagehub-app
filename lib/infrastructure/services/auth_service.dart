@@ -6,6 +6,7 @@ import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 import 'package:garage_hub/infrastructure/commons/constants/storage_constants.dart';
 import 'package:garage_hub/infrastructure/services/customer_service.dart';
+import 'package:garage_hub/infrastructure/services/fcm_service.dart';
 import 'package:garage_hub/infrastructure/services/profile_service.dart';
 import 'package:garage_hub/infrastructure/services/permission_service.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -108,6 +109,7 @@ class AuthService extends GetxService {
       if (userCredential.user != null) {
         await _saveUserToFirestore(userCredential.user!, role);
         await _saveUserToPreferences(userCredential.user!);
+        await FCMService.instance.syncCurrentUserToken();
       }
       
       log('AuthService → Registered standard user: ${userCredential.user?.email} as $role');
@@ -135,6 +137,7 @@ class AuthService extends GetxService {
       // Save user data to preferences after successful login
       if (userCredential.user != null) {
         await _saveUserToPreferences(userCredential.user!);
+        await FCMService.instance.syncCurrentUserToken();
       }
       
       log('AuthService → Logged in: ${userCredential.user?.email}');
@@ -187,6 +190,7 @@ class AuthService extends GetxService {
       // Save user data to preferences after successful sign-in
       if (userCredential.user != null) {
         await _saveUserToPreferences(userCredential.user!);
+        await FCMService.instance.syncCurrentUserToken();
       }
 
       return userCredential;

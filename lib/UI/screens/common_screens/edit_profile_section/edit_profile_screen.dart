@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
+import 'package:garage_hub/UI/common_widgets/common_phone_field.dart';
 
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
@@ -46,7 +47,7 @@ class EditProfileScreen extends GetView<EditProfileController> {
                         height: screenWidth * 0.16,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: const Color(0xFFF8F8F8),
+                          color: ColorConstants.primaryBtnLightColor,
                           border: Border.all(color: const Color(0xFFD9D9D9)),
                         ),
                         child: controller.profileImageFile != null
@@ -113,9 +114,9 @@ class EditProfileScreen extends GetView<EditProfileController> {
                 SizedBox(height: screenHeight * 0.022),
                 buildLabel('Mobile no.'),
                 SizedBox(height: screenHeight * 0.01),
-                buildInputField(
-                  controller.mobileController,
-                  keyboardType: TextInputType.phone,
+                CommonPhoneField(
+                  controller: controller.mobileController,
+                  hintText: '',
                 ),
                 SizedBox(height: screenHeight * 0.022),
                 buildLabel('Address'),

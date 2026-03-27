@@ -132,7 +132,7 @@ class ProfileSettingScreen extends GetView<ProfileController> {
                 height: screenWidth * 0.22,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: ColorConstants.greyE8,
+                  color: ColorConstants.primaryBtnLightColor,
                   border: Border.all(color: ColorConstants.greyE8, width: 1.5),
                 ),
                 child: controller.profileImagePath != null
@@ -172,7 +172,7 @@ class ProfileSettingScreen extends GetView<ProfileController> {
                     height: screenWidth * 0.07,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: ColorConstants.black,
+                      color: ColorConstants.primaryBtnColor,
                       border: Border.all(
                         color: ColorConstants.white,
                         width: 1.5,

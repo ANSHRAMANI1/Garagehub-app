@@ -135,11 +135,13 @@ class _ReasonRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
                   color: selected
-                      ? ColorConstants.black
+                      ? ColorConstants.primaryBtnColor
                       : ColorConstants.greyD5,
                   width: 1.2,
                 ),
-                color: selected ? ColorConstants.black : ColorConstants.white,
+                color: selected
+                    ? ColorConstants.primaryBtnColor
+                    : ColorConstants.white,
               ),
               child: selected
                   ? Icon(

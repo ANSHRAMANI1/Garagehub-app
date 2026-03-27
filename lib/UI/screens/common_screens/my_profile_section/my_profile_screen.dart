@@ -71,7 +71,7 @@ class MyProfileScreen extends GetView<MyProfileController> {
             height: screenWidth * 0.16,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFFF8F8F8),
+              color: ColorConstants.primaryBtnLightColor,
               border: Border.all(color: const Color(0xFFD9D9D9)),
             ),
             child: controller.profileImagePath != null

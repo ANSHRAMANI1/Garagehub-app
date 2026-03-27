@@ -61,7 +61,7 @@ class SuggestedRepairCardWidget extends StatelessWidget {
                   vertical: screenHeight * 0.008,
                 ),
                 decoration: BoxDecoration(
-                  color: ColorConstants.greyF5,
+                  color: ColorConstants.primaryBtnLightColor,
                   borderRadius: BorderRadius.circular(50),
                 ),
                 child: Text(
@@ -69,7 +69,7 @@ class SuggestedRepairCardWidget extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: ColorConstants.grey888,
+                    color: ColorConstants.primaryBtnColor,
                     fontFamily: FontConstant.archivoMedium,
                   ),
                 ),

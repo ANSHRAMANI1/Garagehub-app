@@ -17,7 +17,6 @@ class NotificationScreen extends GetView<NotificationController> {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<NotificationController>(
-      init: NotificationController(),
       builder: (NotificationController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
@@ -39,7 +38,7 @@ class NotificationScreen extends GetView<NotificationController> {
                   itemCount: controller.groupedNotifications.length,
                   itemBuilder: (context, index) {
                     final group = controller.groupedNotifications[index];
-                    return _buildGroup(group);
+                    return _buildGroup(group, controller);
                   },
                 ),
         );
@@ -48,7 +47,10 @@ class NotificationScreen extends GetView<NotificationController> {
   }
 
   // ── Notification Group (Date Header + Items) ──
-  Widget _buildGroup(NotificationGroup group) {
+  Widget _buildGroup(
+    NotificationGroup group,
+    NotificationController controller,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -68,52 +70,64 @@ class NotificationScreen extends GetView<NotificationController> {
         SizedBox(height: screenHeight * 0.008),
 
         // Notification Items
-        ...group.items.map((item) => _buildNotificationItem(item)),
+        ...group.items.map(
+          (item) => _buildNotificationItem(item, controller),
+        ),
       ],
     );
   }
 
   // ── Single Notification Item ──
-  Widget _buildNotificationItem(NotificationItem item) {
+  Widget _buildNotificationItem(
+    NotificationItem item,
+    NotificationController controller,
+  ) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: screenHeight * 0.008),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Icon Avatar ──
-          Container(
-            width: screenWidth * 0.11,
-            height: screenWidth * 0.11,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: ColorConstants.greyE8, width: 1),
-              color: ColorConstants.white,
-            ),
-            child: Center(
-              child: Icon(
-                Icons.warning_amber_rounded,
-                size: screenHeight * 0.022,
-                color: ColorConstants.grey888,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => controller.onNotificationTap(item),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Icon Avatar ──
+            Container(
+              width: screenWidth * 0.11,
+              height: screenWidth * 0.11,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: ColorConstants.primaryBtnLightColor,
+                  width: 1,
+                ),
+                color: ColorConstants.primaryBtnLightColor,
+              ),
+              child: Center(
+                child: Icon(
+                  Icons.notifications_none_rounded,
+                  size: screenHeight * 0.022,
+                  color: ColorConstants.primaryBtnColor,
+                ),
               ),
             ),
-          ),
-          SizedBox(width: screenWidth * 0.03),
+            SizedBox(width: screenWidth * 0.03),
 
-          // ── Message ──
-          Expanded(child: _buildRichMessage(item.message)),
-          SizedBox(width: screenWidth * 0.02),
+            // ── Message ──
+            Expanded(child: _buildRichMessage(item.message)),
+            SizedBox(width: screenWidth * 0.02),
 
-          // ── Time ──
-          Text(
-            item.time,
-            style: TextStyle(
-              fontSize: 11.5,
-              color: ColorConstants.grey888,
-              fontFamily: FontConstant.archivoRegular,
-              fontWeight: FontWeight.w400,
+            // ── Time ──
+            Text(
+              item.time,
+              style: TextStyle(
+                fontSize: 11.5,
+                color: ColorConstants.grey888,
+                fontFamily: FontConstant.archivoRegular,
+                fontWeight: FontWeight.w400,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

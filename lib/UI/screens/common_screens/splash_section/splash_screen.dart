@@ -10,18 +10,36 @@ class SplashScreen extends GetView<SplashController> {
 
   @override
   Widget build(BuildContext context) {
+    final double shortestSide = MediaQuery.of(context).size.shortestSide;
+    final bool isTablet = shortestSide >= 600;
+    final double logoSize = screenWidth * (isTablet ? 0.14 : 0.48);
+
     return Scaffold(
-      backgroundColor: ColorConstants.backgroundColor,
+      backgroundColor: ColorConstants.white,
       body: Container(
         height: screenHeight,
         width: screenWidth,
-        color: ColorConstants.backgroundColor,
-        child: Center(
-          child: SizedBox(
-            width: screenWidth * 0.45,
-            height: screenWidth * 0.45,
-            child: Image.asset(ImageConstants.splashLogo, fit: BoxFit.contain),
-          ),
+        color: ColorConstants.white,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            SizedBox(
+              width: logoSize,
+              height: logoSize,
+              child: Image.asset(ImageConstants.splashLogo, fit: BoxFit.contain),
+            ),
+            Padding(
+              padding: EdgeInsets.only(top: logoSize + 24),
+              child: const SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  color: ColorConstants.primaryBtnColor,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

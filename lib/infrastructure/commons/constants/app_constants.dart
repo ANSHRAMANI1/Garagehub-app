@@ -1359,6 +1359,12 @@ class AppConstants {
   static const String billingSummaryText = "billingSummaryText";
   static const String noBillingAvailableText = "noBillingAvailableText";
   static const String downloadPreparingText = "downloadPreparingText";
+  static const String estimatePdfSavedText = "estimatePdfSavedText";
+  static const String estimatePdfShareFailedText = "estimatePdfShareFailedText";
+  static const String estimatePdfDownloadFailedText =
+      "estimatePdfDownloadFailedText";
+  static const String statusText = "statusText";
+  static const String dateText = "dateText";
   static const String earningsText = "earningsText";
   static const String todayText = "todayText";
   static const String yesterdayText = "yesterdayText";

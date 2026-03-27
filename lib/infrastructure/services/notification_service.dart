@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:garage_hub/infrastructure/services/notification_navigation_service.dart';
 
 
 /// Global flags for notification handling
@@ -34,7 +35,9 @@ class NotificationService {
     log("🔔 isMainAppRunning: $isMainAppRunning");
 
     // Prevent duplicate processing
-    final notificationId = "${receivedAction.payload?['conversationId']}_${receivedAction.buttonKeyPressed}";
+    final notificationId =
+        receivedAction.payload?['notificationId']?.toString() ??
+        '${receivedAction.id}_${receivedAction.buttonKeyPressed}';
     if (lastProcessedNotificationId == notificationId) {
       log("🚫 Duplicate notification detected - ignoring");
       return;
@@ -42,7 +45,11 @@ class NotificationService {
     lastProcessedNotificationId = notificationId;
     log("✅ Processing notification: $notificationId");
 
-
+    await NotificationNavigationService.instance.openNotification(
+      referenceId: receivedAction.payload?['referenceId']?.toString() ?? '',
+      referenceType: receivedAction.payload?['referenceType']?.toString() ?? '',
+      notificationId: receivedAction.payload?['notificationId']?.toString() ?? '',
+    );
   }
 
 

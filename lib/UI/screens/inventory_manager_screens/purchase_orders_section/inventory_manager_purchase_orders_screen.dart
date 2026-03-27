@@ -279,7 +279,7 @@ class _PurchaseOrderCard extends StatelessWidget {
                 width: screenWidth * 0.27,
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 decoration: BoxDecoration(
-                  color: ColorConstants.greyF5,
+                  color: ColorConstants.primaryBtnLightColor,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 alignment: Alignment.center,

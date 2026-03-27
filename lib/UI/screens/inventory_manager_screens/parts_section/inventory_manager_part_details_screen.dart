@@ -112,15 +112,15 @@ class InventoryManagerPartDetailsScreen extends StatelessWidget {
                         horizontal: 10,
                         vertical: 4,
                       ),
-                      decoration: BoxDecoration(
-                        color: ColorConstants.greyF5,
+                    decoration: BoxDecoration(
+                        color: ColorConstants.primaryBtnLightColor,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         part.statusLabel,
                         style: TextStyle(
                           fontSize: 11.5,
-                          color: ColorConstants.grey7F,
+                          color: ColorConstants.primaryBtnColor,
                           fontFamily: FontConstant.archivoRegular,
                         ),
                       ),
@@ -175,7 +175,7 @@ class InventoryManagerPartDetailsScreen extends StatelessWidget {
               onPressed: () => controller.onOpenEditPart(part),
               text: 'Edit part',
               borderRadius: 12,
-              backgroundColor: ColorConstants.black,
+              backgroundColor: ColorConstants.primaryBtnColor,
             ),
           ],
         ),

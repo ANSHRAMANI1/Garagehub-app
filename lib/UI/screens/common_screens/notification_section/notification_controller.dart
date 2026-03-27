@@ -1,156 +1,112 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:garage_hub/infrastructure/models/notification_models.dart';
+import 'package:garage_hub/infrastructure/services/app_notification_service.dart';
+import 'package:garage_hub/infrastructure/services/notification_navigation_service.dart';
 
 /// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 /// NOTIFICATION CONTROLLER
 /// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 class NotificationController extends GetxController {
   List<NotificationGroup> groupedNotifications = [];
+  StreamSubscription<List<AppNotificationRecord>>? _subscription;
 
   @override
   void onInit() {
     super.onInit();
-    _loadNotifications();
+    _subscribeNotifications();
   }
 
-  void _loadNotifications() {
-    // TODO: Replace with API data
-    final notificationsData = [
-      {
-        'date': '2025-03-11T11:00:00.000Z',
-        'time': '2h ago',
-        'message': [
-          {'text': 'Job Card ', 'isBold': false},
-          {'text': '#JC1023', 'isBold': true},
-          {'text': ' has been created for vehicle ', 'isBold': false},
-          {'text': 'GJ05AB1234.', 'isBold': true},
-        ],
+  void _subscribeNotifications() {
+    _subscription?.cancel();
+    _subscription = AppNotificationService.to.watchCurrentUserNotifications().listen(
+      (List<AppNotificationRecord> records) {
+        final List<NotificationItem> items = records
+            .map(
+              (AppNotificationRecord record) => NotificationItem(
+                id: record.id,
+                title: record.title,
+                body: record.body,
+                message: <TextSegment>[
+                  if (record.title.trim().isNotEmpty)
+                    TextSegment(text: '${record.title} ', isBold: true),
+                  if (record.body.trim().isNotEmpty)
+                    TextSegment(text: record.body, isBold: false),
+                ],
+                time: _formatTimeAgo(record.createdAt),
+                isRead: record.isRead,
+                createdAt: record.createdAt,
+                referenceId: record.referenceId,
+                referenceType: record.referenceType,
+              ),
+            )
+            .toList();
+        groupedNotifications = _groupNotificationsByDate(items);
+        update();
       },
-      {
-        'date': '2025-03-11T09:00:00.000Z',
-        'time': '4h ago',
-        'message': [
-          {'text': 'Vehicle ', 'isBold': false},
-          {'text': 'GJ01CD9876', 'isBold': true},
-          {'text': ' has arrived for service.', 'isBold': false},
-        ],
-      },
-      {
-        'date': '2025-03-11T07:00:00.000Z',
-        'time': '6h ago',
-        'message': [
-          {'text': 'Engine Oil (5W30) is ', 'isBold': false},
-          {'text': 'low on stock.', 'isBold': true},
-        ],
-      },
-      {
-        'date': '2025-03-10T11:00:00.000Z',
-        'time': '2h ago',
-        'message': [
-          {'text': 'New stock added', 'isBold': true},
-          {'text': ': Air Filter (Qty: 50).', 'isBold': false},
-        ],
-      },
-      {
-        'date': '2025-03-10T09:00:00.000Z',
-        'time': '2h ago',
-        'message': [
-          {'text': 'You have been ', 'isBold': false},
-          {'text': 'assigned a new task', 'isBold': true},
-          {'text': ': AC Service.', 'isBold': false},
-        ],
-      },
-      {
-        'date': '2025-03-10T07:00:00.000Z',
-        'time': '2h ago',
-        'message': [
-          {'text': 'Balance payment pending for ', 'isBold': false},
-          {'text': 'Job Card\n#JC1028.', 'isBold': true},
-        ],
-      },
-      {
-        'date': '2025-03-10T05:00:00.000Z',
-        'time': '2h ago',
-        'message': [
-          {'text': 'Invoice ', 'isBold': false},
-          {'text': '#INV2305', 'isBold': true},
-          {'text': ' generated for Job Card ', 'isBold': false},
-          {'text': '#JC1023.', 'isBold': true},
-        ],
-      },
-      {
-        'date': '2025-03-10T03:00:00.000Z',
-        'time': '2h ago',
-        'message': [
-          {'text': 'Delay reported for painting work on ', 'isBold': false},
-          {'text': 'Job Card #JC1024.', 'isBold': true},
-        ],
-      },
-      {
-        'date': '2025-03-10T03:00:00.000Z',
-        'time': '2h ago',
-        'message': [
-          {'text': 'Job Card ', 'isBold': false},
-          {'text': '#JC1023', 'isBold': true},
-          {'text': ' has been created for vehicle ', 'isBold': false},
-          {'text': 'GJ05AB1234.', 'isBold': true},
-        ],
-      },
-    ];
-
-    // Group notifications by date and calculate labels
-    groupedNotifications = _groupNotificationsByDate(notificationsData);
-    update();
+    );
   }
 
-  /// Group notifications by date from Firebase
-  List<NotificationGroup> _groupNotificationsByDate(List<Map<String, dynamic>> notificationsData) {
-    final Map<String, List<Map<String, dynamic>>> groupedData = {};
-    
-    for (final notification in notificationsData) {
-      final notificationDate = notification['date'] as String;
-      String dateLabel = _formatDateLabel(notificationDate);
-      
-      if (!groupedData.containsKey(dateLabel)) {
-        groupedData[dateLabel] = [];
-      }
-      groupedData[dateLabel]!.add(notification);
+  List<NotificationGroup> _groupNotificationsByDate(List<NotificationItem> items) {
+    final Map<String, List<NotificationItem>> groupedData =
+        <String, List<NotificationItem>>{};
+
+    for (final NotificationItem item in items) {
+      final String dateLabel = _formatDateLabel(item.createdAt);
+      groupedData.putIfAbsent(dateLabel, () => <NotificationItem>[]).add(item);
     }
-    
+
     return groupedData.entries.map((entry) {
       return NotificationGroup(
         dateLabel: entry.key,
-        items: entry.value.map((item) => NotificationItem.fromJson(item)).toList(),
+        items: entry.value,
       );
     }).toList();
   }
 
-  /// Format date label from Firebase date string
-  String _formatDateLabel(String dateStr) {
-    try {
-      final date = DateTime.parse(dateStr);
-      final now = DateTime.now();
-      final difference = now.difference(date);
-      
-      if (difference.inDays == 0) {
-        return 'Just now';
-      } else if (difference.inDays < 24) {
-        final hours = difference.inHours;
-        return '${hours.round()}h ago';
-      } else if (difference.inDays < 7) {
-        return '${difference.inDays}d ago';
-      } else if (difference.inDays < 30) {
-        final weeks = difference.inDays ~/ 7;
-        return '${weeks}w ago';
-      } else if (difference.inDays < 365) {
-        final months = (difference.inDays ~/ 30);
-        return '${months}mo ago';
-      } else {
-        final years = (difference.inDays ~/ 365);
-        return '${years}y ago';
-      }
-    } catch (e) {
-      return dateStr; // Fallback to original string if parsing fails
+  String _formatDateLabel(DateTime date) {
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    final DateTime target = DateTime(date.year, date.month, date.day);
+    final int dayDiff = today.difference(target).inDays;
+
+    if (dayDiff <= 0) {
+      return 'Today';
     }
+    if (dayDiff == 1) {
+      return 'Yesterday';
+    }
+    return '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/'
+        '${date.year}';
+  }
+
+  String _formatTimeAgo(DateTime date) {
+    final Duration difference = DateTime.now().difference(date);
+    if (difference.inMinutes < 1) {
+      return 'Now';
+    }
+    if (difference.inHours < 1) {
+      return '${difference.inMinutes}m';
+    }
+    if (difference.inDays < 1) {
+      return '${difference.inHours}h';
+    }
+    return '${difference.inDays}d';
+  }
+
+  Future<void> onNotificationTap(NotificationItem item) async {
+    await NotificationNavigationService.instance.openNotification(
+      referenceId: item.referenceId,
+      referenceType: item.referenceType,
+      notificationId: item.id,
+    );
+  }
+
+  @override
+  void onClose() {
+    _subscription?.cancel();
+    super.onClose();
   }
 }

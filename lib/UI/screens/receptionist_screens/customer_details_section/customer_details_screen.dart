@@ -18,20 +18,20 @@ class CustomerDetailsScreen extends GetView<CustomerDetailsController> {
       builder: (CustomerDetailsController controller) {
         final customer = controller.customer;
         return Scaffold(
-          backgroundColor: ColorConstants.sectionBgGrey,
+          backgroundColor: ColorConstants.backgroundColor,
           appBar: CommonAppBar(
             title: AppConstants.customerDetailsTitleText.tr,
             onBack: controller.onBackTap,
+            toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+            toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.012),
             actionItems: <CommonAppBarAction>[
               CommonAppBarAction(icon: Icons.edit_outlined, onTap: controller.onEditTap),
-              CommonAppBarAction(icon: Icons.search_outlined, onTap: controller.onSearchTap),
-              CommonAppBarAction(icon: Icons.home_outlined, onTap: controller.onHomeTap),
             ],
           ),
           body: controller.isLoading
               ? Center(
                   child: CircularProgressIndicator(
-                    color: ColorConstants.black,
+                    color: ColorConstants.primaryBtnColor,
                   ),
                 )
               : customer == null
@@ -97,11 +97,11 @@ class CustomerDetailsScreen extends GetView<CustomerDetailsController> {
                     text: AppConstants.edit.tr,
                     height: screenHeight * 0.05,
                     borderRadius: 24,
-                    borderColor: ColorConstants.black,
-                    textColor: ColorConstants.black,
+                    borderColor: ColorConstants.primaryBtnColor,
+                    textColor: ColorConstants.primaryBtnColor,
                     icon: Icon(
                       Icons.edit_outlined,
-                      color: ColorConstants.black,
+                      color: ColorConstants.primaryBtnColor,
                       size: screenHeight * 0.02,
                     ),
                   ),
@@ -204,7 +204,7 @@ class CustomerDetailsScreen extends GetView<CustomerDetailsController> {
           Divider(
             height: 1,
             thickness: 1,
-            color: ColorConstants.greyF5,
+            color: ColorConstants.primaryBtnLightColor,
           ),
       ],
     );

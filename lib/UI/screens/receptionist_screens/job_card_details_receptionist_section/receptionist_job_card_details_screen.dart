@@ -23,14 +23,13 @@ class ReceptionistJobCardDetailsScreen
         return MediaQuery(
           data: mediaQuery.copyWith(textScaleFactor: 1.4),
           child: Scaffold(
-            backgroundColor: ColorConstants.sectionBgGrey,
+            backgroundColor: ColorConstants.backgroundColor,
             appBar: CommonAppBar(
               title: AppConstants.jobCardDetailsTitleText.tr,
               onBack: controller.onBackTap,
-              actionItems: <CommonAppBarAction>[
-                CommonAppBarAction(icon: Icons.search_outlined, onTap: controller.onSearchTap),
-                CommonAppBarAction(icon: Icons.home_outlined, onTap: controller.onHomeTap),
-              ],
+              backgroundColor: ColorConstants.backgroundColor,
+              toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+              toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.01),
             ),
             body: Center(
               child: ConstrainedBox(
@@ -215,10 +214,10 @@ class _JobCardIdRow extends StatelessWidget {
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: ColorConstants.greyE8),
-        boxShadow: [
+        boxShadow: <BoxShadow>[
           BoxShadow(
-            color: ColorConstants.blackWithAlpha08,
-            blurRadius: 14,
+            color: ColorConstants.blackWithAlpha06,
+            blurRadius: 16,
             offset: const Offset(0, 6),
           ),
         ],
@@ -270,6 +269,13 @@ class _EmployeeSummaryRow extends StatelessWidget {
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: ColorConstants.greyE8),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: ColorConstants.blackWithAlpha06,
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         children: [
@@ -310,7 +316,7 @@ class _EmployeeSummaryRow extends StatelessWidget {
                 width: screenHeight * 0.052,
                 height: screenHeight * 0.052,
                 decoration: BoxDecoration(
-                  color: ColorConstants.greyF5,
+                  color: ColorConstants.primaryBtnLightColor,
                   shape: BoxShape.circle,
                   border: Border.all(color: ColorConstants.greyE8),
                 ),
@@ -447,7 +453,7 @@ class _InlineStatItem extends StatelessWidget {
           width: screenHeight * 0.038,
           height: screenHeight * 0.038,
           decoration: BoxDecoration(
-            color: ColorConstants.greyF5,
+            color: ColorConstants.primaryBtnLightColor,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: ColorConstants.greyE8),
           ),
@@ -524,7 +530,7 @@ class _StatusTimelineButton extends StatelessWidget {
                 height: height,
                 padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
                 decoration: BoxDecoration(
-                  color: ColorConstants.black,
+                  color: ColorConstants.primaryBtnColor,
                   borderRadius: BorderRadius.circular(height / 2),
                 ),
                 alignment: Alignment.center,
@@ -542,7 +548,7 @@ class _StatusTimelineButton extends StatelessWidget {
                 width: circleSize,
                 height: circleSize,
                 decoration: BoxDecoration(
-                  color: ColorConstants.black,
+                  color: ColorConstants.primaryBtnColor,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
@@ -578,6 +584,13 @@ class _WorkRequestedCard extends StatelessWidget {
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: ColorConstants.greyE8),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: ColorConstants.blackWithAlpha06,
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -628,7 +641,7 @@ class _NetworkImagePlaceholder extends StatelessWidget {
     return Container(
       height: screenHeight * 0.11,
       decoration: BoxDecoration(
-        color: ColorConstants.greyF5,
+        color: ColorConstants.primaryBtnLightColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: ColorConstants.greyE8),
       ),
@@ -650,7 +663,7 @@ class _ImagePlaceholder extends StatelessWidget {
     return Container(
       height: screenHeight * 0.11,
       decoration: BoxDecoration(
-        color: ColorConstants.greyF5,
+        color: ColorConstants.primaryBtnLightColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: ColorConstants.greyE8),
       ),
@@ -681,6 +694,13 @@ class _InfoCard extends StatelessWidget {
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: ColorConstants.greyE8),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: ColorConstants.blackWithAlpha06,
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -734,6 +754,13 @@ class _CustomerVehicleInfoCard extends StatelessWidget {
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: ColorConstants.greyE8),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: ColorConstants.blackWithAlpha06,
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         children: [
@@ -825,6 +852,13 @@ class _PartsCostInfoCard extends StatelessWidget {
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: ColorConstants.greyE8),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: ColorConstants.blackWithAlpha06,
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         children: [
@@ -961,7 +995,7 @@ class _StatusChip extends StatelessWidget {
         vertical: screenHeight * 0.006,
       ),
       decoration: BoxDecoration(
-        color: ColorConstants.greyF5,
+        color: ColorConstants.primaryBtnLightColor,
         borderRadius: BorderRadius.circular(40),
       ),
       child: Text(

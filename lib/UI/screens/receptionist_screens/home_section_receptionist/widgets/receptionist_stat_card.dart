@@ -38,7 +38,7 @@ class ReceptionistStatCard extends StatelessWidget {
           ),
         ],
         border: Border.all(
-          color: ColorConstants.greyE8,
+          color: ColorConstants.primaryBtnLightColor,
         ),
       ),
       child: Column(
@@ -53,13 +53,15 @@ class ReceptionistStatCard extends StatelessWidget {
                     width: iconBoxSize,
                     height: iconBoxSize,
                     decoration: BoxDecoration(
-                      color: ColorConstants.greyF5,
+                      color: ColorConstants.primaryBtnLightColor,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: ColorConstants.greyE8),
+                      border: Border.all(
+                        color: ColorConstants.primaryBtnMediumLightColor,
+                      ),
                     ),
                     child: Icon(
                       leadingIcon,
-                      color: ColorConstants.grey888,
+                      color: ColorConstants.primaryBtnColor,
                       size: screenHeight * 0.022,
                     ),
                   ),
@@ -68,7 +70,7 @@ class ReceptionistStatCard extends StatelessWidget {
                     title,
                     style: TextStyle(
                       fontSize: 14,
-                      color: ColorConstants.grey7F,
+                      color: ColorConstants.primaryBtnColor,
                       fontFamily: FontConstant.archivoRegular,
                       fontWeight: FontWeight.w600,
                     ),
@@ -77,7 +79,7 @@ class ReceptionistStatCard extends StatelessWidget {
               ),
               Icon(
                 trailingIcon,
-                color: ColorConstants.black,
+                color: ColorConstants.primaryBtnColor,
                 size: screenHeight * 0.02,
               ),
             ],

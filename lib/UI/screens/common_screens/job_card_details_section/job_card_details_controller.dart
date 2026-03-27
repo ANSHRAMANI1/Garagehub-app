@@ -8,8 +8,10 @@ import 'package:garage_hub/infrastructure/models/job_card.dart';
 import 'package:garage_hub/infrastructure/models/job_card_details_model.dart';
 import 'package:garage_hub/infrastructure/models/job_card_part_request_status.dart';
 import 'package:garage_hub/infrastructure/models/job_card_status.dart';
+import 'package:garage_hub/infrastructure/services/job_card_invoice_pdf_service.dart';
 import 'package:garage_hub/infrastructure/services/job_card_service.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:share_plus/share_plus.dart';
 
 class JobCardDetailsController extends GetxController {
   late JobCard jobCard;
@@ -29,6 +31,7 @@ class JobCardDetailsController extends GetxController {
   final TextEditingController partPriceController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
   final JobCardService _jobCardService = JobCardService();
+  final JobCardInvoicePdfService _invoicePdfService = JobCardInvoicePdfService();
   late final List<JobCardNote> savedNotes;
   late JobCardStatus currentStatus;
   String? selectedVehicleImagePath;
@@ -36,6 +39,9 @@ class JobCardDetailsController extends GetxController {
   bool isInventoryManagerView = false;
   bool showDeclineReasons = false;
   bool isSavingSuggestedRepair = false;
+  bool isActionInProgress = false;
+  String activeActionKey = '';
+  bool isInvoiceDownloading = false;
   final Set<String> selectedDeclineReasons = <String>{};
   bool isDiagnosisRunning = false;
   bool isRepairRunning = false;
@@ -168,10 +174,39 @@ class JobCardDetailsController extends GetxController {
   }
 
   void onDownloadInvoice() {
+    _downloadInvoice();
+  }
+
+  Future<void> _downloadInvoice() async {
+    if (isInvoiceDownloading) {
+      return;
+    }
+
     Get.snackbar(
       AppConstants.downloadInvoiceText.tr,
       AppConstants.downloadPreparingText.tr,
     );
+    isInvoiceDownloading = true;
+    update();
+
+    try {
+      final file = await _invoicePdfService.saveInvoicePdf(jobCard);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: <XFile>[XFile(file.path)],
+          subject: '${AppConstants.downloadInvoiceText.tr} ${jobCard.jobId}',
+          text: '${AppConstants.downloadInvoiceText.tr} ${jobCard.jobId}',
+        ),
+      );
+    } catch (_) {
+      Get.snackbar(
+        AppConstants.errorText.tr,
+        AppConstants.estimatePdfDownloadFailedText.tr,
+      );
+    } finally {
+      isInvoiceDownloading = false;
+      update();
+    }
   }
 
   void toggleDeclineReasons() {
@@ -245,6 +280,9 @@ class JobCardDetailsController extends GetxController {
   }
 
   Future<void> onSaveSuggestedRepairTap() async {
+    if (isActionInProgress) {
+      return;
+    }
     await _persistSuggestedRepairDraft(
       successTitle: 'Saved',
       successMessage: 'Suggested repair updated',
@@ -252,6 +290,9 @@ class JobCardDetailsController extends GetxController {
   }
 
   Future<void> onSendForApprovalTap() async {
+    if (isActionInProgress) {
+      return;
+    }
     if (currentStatus == JobCardStatus.diagnosisStarted) {
       _stopDiagnosisTimer();
     }
@@ -272,6 +313,9 @@ class JobCardDetailsController extends GetxController {
   }
 
   Future<void> onSendForTestingTap() async {
+    if (isActionInProgress) {
+      return;
+    }
     _stopRepairTimer();
     await _updateStatus(
       JobCardStatus.testing,
@@ -281,6 +325,9 @@ class JobCardDetailsController extends GetxController {
   }
 
   Future<void> onCompleteTestingTap() async {
+    if (isActionInProgress) {
+      return;
+    }
     await _updateStatus(
       JobCardStatus.completed,
       successTitle: 'Completed',
@@ -289,6 +336,9 @@ class JobCardDetailsController extends GetxController {
   }
 
   Future<void> onSendPartRequestTap() async {
+    if (isActionInProgress) {
+      return;
+    }
     final String partName = partNameController.text.trim();
     final String quantityRequired = quantityRequiredController.text.trim();
     if (partName.isEmpty) {
@@ -310,6 +360,7 @@ class JobCardDetailsController extends GetxController {
       return;
     }
     try {
+      _setActionLoading('send_part_request', true);
       await _jobCardService.updatePartRequestStatus(
         jobCard.recordId,
         JobCardPartRequestStatus.requested,
@@ -321,15 +372,21 @@ class JobCardDetailsController extends GetxController {
       Get.snackbar('Sent', 'Part request sent successfully');
     } catch (_) {
       Get.snackbar('Error', 'Unable to send part request');
+    } finally {
+      _setActionLoading('send_part_request', false);
     }
   }
 
   Future<void> onApprovePartRequestTap() async {
+    if (isActionInProgress) {
+      return;
+    }
     if (jobCard.recordId.trim().isEmpty) {
       Get.snackbar('Error', 'Job card record was not found');
       return;
     }
     try {
+      _setActionLoading('approve_part_request', true);
       await _jobCardService.updatePartRequestStatus(
         jobCard.recordId,
         JobCardPartRequestStatus.approved,
@@ -341,6 +398,8 @@ class JobCardDetailsController extends GetxController {
       Get.snackbar('Approved', 'Part request approved successfully');
     } catch (_) {
       Get.snackbar('Error', 'Unable to approve part request');
+    } finally {
+      _setActionLoading('approve_part_request', false);
     }
   }
 
@@ -374,6 +433,9 @@ class JobCardDetailsController extends GetxController {
   }
 
   Future<void> onStartDiagnosisTap() async {
+    if (isActionInProgress) {
+      return;
+    }
     if (isDiagnosisRunning) {
       _stopDiagnosisTimer();
     } else {
@@ -388,6 +450,9 @@ class JobCardDetailsController extends GetxController {
   }
 
   Future<void> onStartRepairTap() async {
+    if (isActionInProgress) {
+      return;
+    }
     if (isRepairRunning) {
       _stopRepairTimer();
     } else {
@@ -664,10 +729,11 @@ class JobCardDetailsController extends GetxController {
     required String successMessage,
     bool showToast = true,
   }) async {
-    if (currentStatus == nextStatus) {
+    if (currentStatus == nextStatus || isActionInProgress) {
       return;
     }
     try {
+      _setActionLoading(nextStatus.value, true);
       if (jobCard.recordId.trim().isNotEmpty) {
         await _jobCardService.updateJobCardStatus(jobCard.recordId, nextStatus);
       }
@@ -681,6 +747,17 @@ class JobCardDetailsController extends GetxController {
       }
     } catch (_) {
       Get.snackbar('Error', 'Unable to update job card status');
+    } finally {
+      _setActionLoading(nextStatus.value, false);
     }
+  }
+
+  bool isActionLoading(String actionKey) =>
+      isActionInProgress && activeActionKey == actionKey;
+
+  void _setActionLoading(String actionKey, bool isLoading) {
+    isActionInProgress = isLoading;
+    activeActionKey = isLoading ? actionKey : '';
+    update();
   }
 }

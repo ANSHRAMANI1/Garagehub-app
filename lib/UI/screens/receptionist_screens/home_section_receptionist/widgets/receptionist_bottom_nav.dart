@@ -32,20 +32,20 @@ class ReceptionistBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double selectedItemBackgroundHeight = barHeight * 0.72;
+    final double selectedItemBackgroundHeight = barHeight * 0.68;
     final double selectedItemHorizontalPadding = barHeight * 0.2;
-    final double selectedItemVerticalPadding = barHeight * 0.06;
+    final double selectedItemVerticalPadding = barHeight * 0.035;
 
     return Container(
       width: barWidth,
       height: barHeight,
       padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.02),
       decoration: BoxDecoration(
-        color: ColorConstants.black,
+        color: ColorConstants.primaryBtnColor,
         borderRadius: BorderRadius.circular(50),
         boxShadow: [
           BoxShadow(
-            color: ColorConstants.blackWithAlpha30,
+            color: ColorConstants.blackWithAlpha20,
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
@@ -62,8 +62,8 @@ class ReceptionistBottomNavBar extends StatelessWidget {
             child: SizedBox(
               height: double.infinity,
               child: Center(
-                  child: AnimatedContainer(
-                    width: screenWidth*0.16,
+                child: AnimatedContainer(
+                    width: screenWidth * 0.16,
                     duration: const Duration(milliseconds: 180),
                     curve: Curves.easeOut,
                     height: selectedItemBackgroundHeight,
@@ -90,30 +90,36 @@ class ReceptionistBottomNavBar extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        decoration: BoxDecoration(shape: BoxShape.circle,color: isActive
-                            ? ColorConstants.black
-                            : ColorConstants.white),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isActive
+                              ? ColorConstants.primaryBtnColor
+                              : ColorConstants.whiteWithAlpha12,
+                        ),
                         child: Padding(
-                          padding:  EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 3,
+                            vertical: 2,
+                          ),
                           child: Icon(
                             item.icon,
                             color: isActive
                                 ? ColorConstants.white
-                                : ColorConstants.black,
-                            size: barHeight * 0.24,
+                                : ColorConstants.white,
+                            size: barHeight * 0.22,
                           ),
                         ),
                       ),
-                      SizedBox(height: screenHeight * 0.003),
+                      SizedBox(height: screenHeight * 0.0015),
                       Text(
                         item.labelKey.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 11,
                           color: isActive
-                              ? ColorConstants.black
-                              : ColorConstants.greyBB,
+                              ? ColorConstants.primaryBtnColor
+                              : ColorConstants.white,
                           fontFamily: FontConstant.archivoMedium,
                           fontWeight: FontWeight.w600,
                         ),

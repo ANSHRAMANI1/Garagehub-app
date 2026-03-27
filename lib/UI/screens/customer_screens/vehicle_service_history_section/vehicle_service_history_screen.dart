@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
@@ -21,67 +23,81 @@ class VehicleServiceHistoryScreen
     return GetBuilder<VehicleServiceHistoryController>(
       init: VehicleServiceHistoryController(),
       builder: (VehicleServiceHistoryController controller) {
-        return Scaffold(
-          backgroundColor: ColorConstants.backgroundColor,
-          appBar: CommonAppBar(
-            title: AppConstants.vehicleServiceHistoryTitle.tr,
-            onBack: Get.back,
+        return Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: const <Color>[
+                Color(0xFFE8F3FD),
+                Color(0xFFFAF6ED),
+              ],
+              transform: GradientRotation(46.452 * math.pi / 180),
+            ),
           ),
-          body: controller.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : ListView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: screenWidth * 0.06,
-                    vertical: screenWidth * 0.04,
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: CommonAppBar(
+              title: AppConstants.vehicleServiceHistoryTitle.tr,
+              onBack: Get.back,
+              backgroundColor: Colors.transparent,
+            ),
+            body: controller.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : ListView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.06,
+                      vertical: screenWidth * 0.04,
+                    ),
+                    children: [
+                      _buildSectionTitle(AppConstants.myVehicleAtGarage.tr),
+                      SizedBox(height: screenHeight * 0.014),
+                      if (controller.currentVehicles.isEmpty)
+                        _buildEmptyState(AppConstants.noActiveJobs.tr)
+                      else
+                        ...controller.currentVehicles
+                            .map(
+                              (CustomerVehicleCard card) => GestureDetector(
+                                onTap: () {
+                                  final jobCard =
+                                      controller.buildJobCardFromCurrent(card);
+                                  Get.toNamed(
+                                    RoutesConstants.jobCardDetailsScreen,
+                                    arguments: <String, dynamic>{
+                                      'jobCard': jobCard,
+                                      'isCustomerView': true,
+                                    },
+                                  );
+                                },
+                                child: _buildCurrentVehicleCard(card),
+                              ),
+                            ),
+                      SizedBox(height: screenHeight * 0.02),
+                      _buildSectionTitle(AppConstants.serviceHistoryTitle.tr),
+                      SizedBox(height: screenHeight * 0.014),
+                      if (controller.serviceHistory.isEmpty)
+                        _buildEmptyState(AppConstants.noJobCardsAvailable.tr)
+                      else
+                        ...controller.serviceHistory
+                            .map(
+                              (VehicleHistoryEntry entry) => GestureDetector(
+                                onTap: () {
+                                  final jobCard =
+                                      controller.buildJobCardFromHistory(entry);
+                                  Get.toNamed(
+                                    RoutesConstants.jobCardDetailsScreen,
+                                    arguments: <String, dynamic>{
+                                      'jobCard': jobCard,
+                                      'isCustomerView': true,
+                                    },
+                                  );
+                                },
+                                child: _buildHistoryCard(entry),
+                              ),
+                            ),
+                    ],
                   ),
-                  children: [
-                    _buildSectionTitle(AppConstants.myVehicleAtGarage.tr),
-                    SizedBox(height: screenHeight * 0.014),
-                    if (controller.currentVehicles.isEmpty)
-                      _buildEmptyState(AppConstants.noActiveJobs.tr)
-                    else
-                      ...controller.currentVehicles
-                          .map(
-                            (CustomerVehicleCard card) => GestureDetector(
-                              onTap: () {
-                                final jobCard =
-                                    controller.buildJobCardFromCurrent(card);
-                                Get.toNamed(
-                                  RoutesConstants.jobCardDetailsScreen,
-                                  arguments: <String, dynamic>{
-                                    'jobCard': jobCard,
-                                    'isCustomerView': true,
-                                  },
-                                );
-                              },
-                              child: _buildCurrentVehicleCard(card),
-                            ),
-                          ),
-                    SizedBox(height: screenHeight * 0.02),
-                    _buildSectionTitle(AppConstants.serviceHistoryTitle.tr),
-                    SizedBox(height: screenHeight * 0.014),
-                    if (controller.serviceHistory.isEmpty)
-                      _buildEmptyState(AppConstants.noJobCardsAvailable.tr)
-                    else
-                      ...controller.serviceHistory
-                          .map(
-                            (VehicleHistoryEntry entry) => GestureDetector(
-                              onTap: () {
-                                final jobCard =
-                                    controller.buildJobCardFromHistory(entry);
-                                Get.toNamed(
-                                  RoutesConstants.jobCardDetailsScreen,
-                                  arguments: <String, dynamic>{
-                                    'jobCard': jobCard,
-                                    'isCustomerView': true,
-                                  },
-                                );
-                              },
-                              child: _buildHistoryCard(entry),
-                            ),
-                          ),
-                  ],
-                ),
+          ),
         );
       },
     );
@@ -143,7 +159,7 @@ class VehicleServiceHistoryScreen
                   vertical: screenHeight * 0.008,
                 ),
                 decoration: BoxDecoration(
-                  color: ColorConstants.greyF5,
+                  color: ColorConstants.primaryBtnLightColor,
                   borderRadius: BorderRadius.circular(50),
                 ),
                 child: Text(
@@ -151,7 +167,7 @@ class VehicleServiceHistoryScreen
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: ColorConstants.grey888,
+                    color: ColorConstants.primaryBtnColor,
                     fontFamily: FontConstant.archivoMedium,
                   ),
                 ),
@@ -286,7 +302,7 @@ class VehicleServiceHistoryScreen
                   vertical: screenHeight * 0.008,
                 ),
                 decoration: BoxDecoration(
-                  color: ColorConstants.greyF5,
+                  color: ColorConstants.primaryBtnLightColor,
                   borderRadius: BorderRadius.circular(50),
                 ),
                 child: Text(
@@ -294,7 +310,7 @@ class VehicleServiceHistoryScreen
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: ColorConstants.grey888,
+                    color: ColorConstants.primaryBtnColor,
                     fontFamily: FontConstant.archivoMedium,
                   ),
                 ),
@@ -430,8 +446,8 @@ class VehicleServiceHistoryScreen
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
                                     color: segmentCompleted
-                                        ? ColorConstants.black
-                                        : ColorConstants.greyD5,
+                                        ? ColorConstants.primaryBtnColor
+                                        : ColorConstants.primaryBtnMediumLightColor,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -452,8 +468,8 @@ class VehicleServiceHistoryScreen
                         height: bigDotSize,
                         decoration: BoxDecoration(
                           color: index <= currentIndex
-                              ? ColorConstants.black
-                              : ColorConstants.greyD5,
+                              ? ColorConstants.primaryBtnColor
+                              : ColorConstants.primaryBtnMediumLightColor,
                           shape: BoxShape.circle,
                         ),
                       ),

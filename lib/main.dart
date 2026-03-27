@@ -19,6 +19,7 @@ import 'package:garage_hub/infrastructure/services/notification_service.dart';
 import 'package:garage_hub/infrastructure/shared/network/no_internet_view.dart';
 import 'package:garage_hub/infrastructure/shared/shared_preference_service.dart';
 import 'package:garage_hub/infrastructure/services/auth_service.dart';
+import 'package:garage_hub/infrastructure/services/app_notification_service.dart';
 import 'package:garage_hub/infrastructure/services/customer_service.dart';
 import 'package:garage_hub/infrastructure/services/billing_service.dart';
 import 'package:garage_hub/infrastructure/services/inventory_service.dart';
@@ -77,6 +78,14 @@ void main() async {
         channelDescription: 'Notification channel for missed calls',
         importance: NotificationImportance.High,
         defaultColor: Color(0xFFFF0000),
+        ledColor: Colors.white,
+      ),
+      NotificationChannel(
+        channelKey: 'job_updates',
+        channelName: 'Job Updates',
+        channelDescription: 'Job card and workflow notifications',
+        importance: NotificationImportance.High,
+        defaultColor: ColorConstants.primaryBtnColor,
         ledColor: Colors.white,
       ),
     ], debug: true);
@@ -155,9 +164,11 @@ class MyAppState extends State<MyApp> {
           );
         },
         debugShowCheckedModeBanner: false,
+        themeMode: ThemeMode.light,
         navigatorKey: Keys.navKey,
         initialBinding: BindingsBuilder(() {
           Get.put(AuthService());
+          Get.put(AppNotificationService());
           Get.put(BillingService());
           Get.put(CustomerService());
           Get.put(InventoryService());
@@ -165,16 +176,85 @@ class MyAppState extends State<MyApp> {
         }),
         theme: ThemeData(
           brightness: Brightness.light,
+          useMaterial3: true,
           scaffoldBackgroundColor: ColorConstants.backgroundColor,
-          colorScheme: const ColorScheme.light(
+          canvasColor: ColorConstants.white,
+          cardColor: ColorConstants.white,
+          colorScheme:  ColorScheme.light(
             primary: ColorConstants.primaryBtnColor,
             onPrimary: ColorConstants.primaryBtnTextColor,
+            surface: ColorConstants.white,
+            onSurface: ColorConstants.black,
           ),
           primaryColor: ColorConstants.primaryBtnColor,
           elevatedButtonTheme: ElevatedButtonThemeData(
             style: ElevatedButton.styleFrom(
               backgroundColor: ColorConstants.primaryBtnColor,
               foregroundColor: ColorConstants.primaryBtnTextColor,
+            ),
+          ),
+          popupMenuTheme: PopupMenuThemeData(
+            color: ColorConstants.white,
+            surfaceTintColor: Colors.transparent,
+            textStyle:  TextStyle(color: ColorConstants.black),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: const BorderSide(color: ColorConstants.primaryBtnLightColor),
+            ),
+          ),
+          dialogTheme: DialogThemeData(
+            backgroundColor: ColorConstants.white,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          menuTheme: MenuThemeData(
+            style: MenuStyle(
+              backgroundColor: WidgetStateProperty.all(ColorConstants.white),
+              surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
+              side: WidgetStateProperty.all(
+                const BorderSide(color: ColorConstants.primaryBtnLightColor),
+              ),
+              shape: WidgetStateProperty.all(
+                RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+          datePickerTheme: DatePickerThemeData(
+            backgroundColor: ColorConstants.white,
+            surfaceTintColor: Colors.transparent,
+            headerBackgroundColor: ColorConstants.primaryBtnColor,
+            headerForegroundColor: ColorConstants.white,
+            dayForegroundColor: WidgetStateProperty.resolveWith<Color?>(
+              (Set<WidgetState> states) {
+                if (states.contains(WidgetState.selected)) {
+                  return ColorConstants.white;
+                }
+                return ColorConstants.black;
+              },
+            ),
+            dayBackgroundColor: WidgetStateProperty.resolveWith<Color?>(
+              (Set<WidgetState> states) {
+                if (states.contains(WidgetState.selected)) {
+                  return ColorConstants.primaryBtnColor;
+                }
+                return null;
+              },
+            ),
+            todayForegroundColor: WidgetStateProperty.all(
+              ColorConstants.primaryBtnColor,
+            ),
+            todayBorder: const BorderSide(
+              color: ColorConstants.primaryBtnColor,
+            ),
+            cancelButtonStyle: TextButton.styleFrom(
+              foregroundColor: ColorConstants.primaryBtnColor,
+            ),
+            confirmButtonStyle: TextButton.styleFrom(
+              foregroundColor: ColorConstants.primaryBtnColor,
             ),
           ),
           appBarTheme: const AppBarTheme(
@@ -184,10 +264,15 @@ class MyAppState extends State<MyApp> {
         ),
         darkTheme: ThemeData(
           brightness: Brightness.dark,
+          useMaterial3: true,
           scaffoldBackgroundColor: ColorConstants.backgroundColor,
-          colorScheme: const ColorScheme.dark(
+          canvasColor: ColorConstants.white,
+          cardColor: ColorConstants.white,
+          colorScheme:  ColorScheme.dark(
             primary: ColorConstants.primaryBtnColor,
             onPrimary: ColorConstants.primaryBtnTextColor,
+            surface: ColorConstants.white,
+            onSurface: ColorConstants.black,
           ),
           primaryColor: ColorConstants.primaryBtnColor,
           elevatedButtonTheme: ElevatedButtonThemeData(
@@ -196,7 +281,71 @@ class MyAppState extends State<MyApp> {
               foregroundColor: ColorConstants.primaryBtnTextColor,
             ),
           ),
-          appBarTheme: const AppBarTheme(
+          popupMenuTheme: PopupMenuThemeData(
+            color: ColorConstants.white,
+            surfaceTintColor: Colors.transparent,
+            textStyle:  TextStyle(color: ColorConstants.black),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: const BorderSide(color: ColorConstants.primaryBtnLightColor),
+            ),
+          ),
+          dialogTheme: DialogThemeData(
+            backgroundColor: ColorConstants.white,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          menuTheme: MenuThemeData(
+            style: MenuStyle(
+              backgroundColor: WidgetStateProperty.all(ColorConstants.white),
+              surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
+              side: WidgetStateProperty.all(
+                const BorderSide(color: ColorConstants.primaryBtnLightColor),
+              ),
+              shape: WidgetStateProperty.all(
+                RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+          datePickerTheme: DatePickerThemeData(
+            backgroundColor: ColorConstants.white,
+            surfaceTintColor: Colors.transparent,
+            headerBackgroundColor: ColorConstants.primaryBtnColor,
+            headerForegroundColor: ColorConstants.white,
+            dayForegroundColor: WidgetStateProperty.resolveWith<Color?>(
+              (Set<WidgetState> states) {
+                if (states.contains(WidgetState.selected)) {
+                  return ColorConstants.white;
+                }
+                return ColorConstants.black;
+              },
+            ),
+            dayBackgroundColor: WidgetStateProperty.resolveWith<Color?>(
+              (Set<WidgetState> states) {
+                if (states.contains(WidgetState.selected)) {
+                  return ColorConstants.primaryBtnColor;
+                }
+                return null;
+              },
+            ),
+            todayForegroundColor: WidgetStateProperty.all(
+              ColorConstants.primaryBtnColor,
+            ),
+            todayBorder: const BorderSide(
+              color: ColorConstants.primaryBtnColor,
+            ),
+            cancelButtonStyle: TextButton.styleFrom(
+              foregroundColor: ColorConstants.primaryBtnColor,
+            ),
+            confirmButtonStyle: TextButton.styleFrom(
+              foregroundColor: ColorConstants.primaryBtnColor,
+            ),
+          ),
+          appBarTheme:  AppBarTheme(
             backgroundColor: ColorConstants.backgroundColor,
             surfaceTintColor: Colors.transparent,
           ),

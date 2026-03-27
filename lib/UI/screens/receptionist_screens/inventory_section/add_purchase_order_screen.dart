@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
+import 'package:garage_hub/UI/common_widgets/common_phone_field.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/UI/screens/receptionist_screens/home_section_receptionist/home_receptionist_controller.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -354,26 +355,21 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorConstants.sectionBgGrey,
+      backgroundColor: ColorConstants.backgroundColor,
       appBar: CommonAppBar(
         title: isEditMode ? 'Edit purchase order' : 'Add purchase order',
         onBack: Get.back,
-        actionItems: <CommonAppBarAction>[
-          CommonAppBarAction(icon: Icons.search_outlined, onTap: () {}),
-          CommonAppBarAction(
-            icon: Icons.home_outlined,
-            onTap: () => Get.offAllNamed(RoutesConstants.homeReceptionistScreen),
-          ),
-        ],
+        toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+        toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.012),
       ),
       body: Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
-                screenWidth * 0.03,
-                screenHeight * 0.02,
-                screenWidth * 0.03,
+                screenWidth * 0.05,
+                screenHeight * 0.01,
+                screenWidth * 0.05,
                 screenHeight * 0.02,
               ),
               child: Column(
@@ -397,7 +393,7 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
                     firstReadonly: true,
                     firstSuffix: const Icon(Icons.keyboard_arrow_down),
                     firstOnTap: _selectVendor,
-                    secondKeyboardType: TextInputType.phone,
+                    secondIsPhone: true,
                   ),
                   SizedBox(height: screenHeight * 0.016),
                   _twoFieldRow(
@@ -440,7 +436,7 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: screenWidth * 0.02),
+                      SizedBox(width: screenWidth * 0.04),
                       const Expanded(child: SizedBox.shrink()),
                     ],
                   ),
@@ -450,15 +446,15 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(
-              screenWidth * 0.03,
+              screenWidth * 0.05,
               screenHeight * 0.01,
-              screenWidth * 0.03,
+              screenWidth * 0.05,
               screenHeight * 0.03,
             ),
             child: PrimaryActionButton(
               onPressed: _savePurchaseOrder,
               text: AppConstants.saveText.tr,
-              backgroundColor: ColorConstants.black,
+              backgroundColor: ColorConstants.primaryBtnColor,
               textColor: ColorConstants.white,
               height: screenHeight * 0.065,
               borderRadius: 12,
@@ -483,6 +479,7 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
     VoidCallback? secondOnTap,
     TextInputType firstKeyboardType = TextInputType.text,
     TextInputType secondKeyboardType = TextInputType.text,
+    bool secondIsPhone = false,
   }) {
     return Row(
       children: [
@@ -499,18 +496,24 @@ class _AddPurchaseOrderScreenState extends State<AddPurchaseOrderScreen> {
             ),
           ),
         ),
-        SizedBox(width: screenWidth * 0.02),
+        SizedBox(width: screenWidth * 0.04),
         Expanded(
           child: _POField(
             label: secondLabel,
-            child: AppTextField(
-              controller: secondController,
-              hintText: _hintFor(secondLabel),
-              readOnly: secondReadonly,
-              onTap: secondOnTap,
-              keyboardType: secondKeyboardType,
-              suffixIcon: secondSuffix,
-            ),
+            child: secondIsPhone
+                ? CommonPhoneField(
+                    controller: secondController,
+                    hintText: _hintFor(secondLabel),
+                    readOnly: secondReadonly,
+                  )
+                : AppTextField(
+                    controller: secondController,
+                    hintText: _hintFor(secondLabel),
+                    readOnly: secondReadonly,
+                    onTap: secondOnTap,
+                    keyboardType: secondKeyboardType,
+                    suffixIcon: secondSuffix,
+                  ),
           ),
         ),
       ],

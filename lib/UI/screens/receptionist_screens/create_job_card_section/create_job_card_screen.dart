@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/common_dialog.dart';
+import 'package:garage_hub/UI/common_widgets/common_phone_field.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
@@ -36,20 +37,12 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
       init: CreateJobCardController(),
       builder: (CreateJobCardController controller) {
         return Scaffold(
-          backgroundColor: ColorConstants.sectionBgGrey,
+          backgroundColor: ColorConstants.backgroundColor,
           appBar: CommonAppBar(
             title: AppConstants.addJobCardTitleText.tr,
             onBack: controller.onBackTap,
-            actionItems: <CommonAppBarAction>[
-              CommonAppBarAction(
-                icon: Icons.search_outlined,
-                onTap: controller.onSearchTap,
-              ),
-              CommonAppBarAction(
-                icon: Icons.home_outlined,
-                onTap: controller.onHomeTap,
-              ),
-            ],
+            toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+            toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.012),
           ),
           body: Column(
             children: [
@@ -75,7 +68,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 child: PrimaryActionButton(
                   onPressed: controller.onContinue,
                   text: AppConstants.saveAndContinueText.tr,
-                  backgroundColor: ColorConstants.black,
+                  backgroundColor: ColorConstants.primaryBtnColor,
                   textColor: ColorConstants.white,
                   isLoading: controller.isSubmitting,
                   height: screenHeight * 0.065,
@@ -115,7 +108,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
               offset: const Offset(0, 8),
             ),
           ],
-          border: Border.all(color: ColorConstants.greyE8),
+          border: Border.all(color: ColorConstants.primaryBtnLightColor),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,24 +184,16 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.emailLabelText.tr,
-                    child: AppTextField(
-                      controller: controller.emailController,
-                      hintText: AppConstants.emailHintText.tr,
-                      keyboardType: TextInputType.emailAddress,
-                      fontSize: _fieldFontSize,
-                      hintFontSize: _fieldHintFontSize,
-                      contentPadding: _fieldContentPadding,
-                    ),
+                    child: _buildCustomerEmailAutocomplete(controller),
                   ),
                 ),
                 SizedBox(width: screenWidth * 0.04),
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.mobileNumberLabelText.tr,
-                    child: AppTextField(
+                    child: CommonPhoneField(
                       controller: controller.mobileNumberController,
                       hintText: AppConstants.mobileNumberHintText.tr,
-                      keyboardType: TextInputType.phone,
                       fontSize: _fieldFontSize,
                       hintFontSize: _fieldHintFontSize,
                       contentPadding: _fieldContentPadding,
@@ -216,6 +201,20 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                   ),
                 ),
               ],
+            ),
+            SizedBox(height: screenHeight * 0.012),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: controller.openCreateCustomer,
+                icon: const Icon(Icons.person_add_alt_1_outlined),
+                label: const Text('Create New Customer'),
+                style: TextButton.styleFrom(
+                  foregroundColor: ColorConstants.primaryBtnColor,
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
             ),
             SizedBox(height: screenHeight * 0.016),
             _buildLabeledField(
@@ -423,13 +422,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                 Expanded(
                   child: _buildLabeledField(
                     label: AppConstants.employeeIdLabelText.tr,
-                    child: AppTextField(
-                      controller: controller.employeeIdController,
-                      hintText: AppConstants.employeeIdHintText.tr,
-                      fontSize: _fieldFontSize,
-                      hintFontSize: _fieldHintFontSize,
-                      contentPadding: _fieldContentPadding,
-                    ),
+                    child: _buildMechanicEmailAutocomplete(controller),
                   ),
                 ),
                 SizedBox(width: screenWidth * 0.04),
@@ -446,6 +439,20 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                   ),
                 ),
               ],
+            ),
+            SizedBox(height: screenHeight * 0.012),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: controller.openCreateMechanic,
+                icon: const Icon(Icons.build_circle_outlined),
+                label: const Text('Create New Mechanic'),
+                style: TextButton.styleFrom(
+                  foregroundColor: ColorConstants.primaryBtnColor,
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
             ),
             SizedBox(height: screenHeight * 0.016),
             _buildLabeledField(
@@ -575,7 +582,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: ColorConstants.greyE8,
+          color: ColorConstants.primaryBtnLightColor,
           width: 1,
         ),
       ),
@@ -622,14 +629,14 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
       onTap: () => _showImageSourceDialog(controller),
       child: Container(
         height: fieldHeight,
-        decoration: BoxDecoration(
-          color: ColorConstants.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: ColorConstants.greyE8,
-            width: 1,
-          ),
+      decoration: BoxDecoration(
+        color: ColorConstants.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: ColorConstants.primaryBtnLightColor,
+          width: 1,
         ),
+      ),
         child: Center(
           child: controller.workImageFile == null
               ? Column(
@@ -661,7 +668,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                             horizontal: screenWidth * 0.04,
                             vertical: screenHeight * 0.016,
                           ),
-                          color: ColorConstants.greyF5,
+                          color: ColorConstants.primaryBtnLightColor,
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -694,6 +701,180 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                           fit: BoxFit.cover,
                         ),
                 ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCustomerEmailAutocomplete(CreateJobCardController controller) {
+    return RawAutocomplete<CustomerSuggestion>(
+      textEditingController: controller.emailController,
+      focusNode: controller.emailFocusNode,
+      optionsBuilder: (TextEditingValue value) {
+        return controller.customerEmailOptions(value.text);
+      },
+      displayStringForOption: (CustomerSuggestion option) => option.email,
+      onSelected: controller.onCustomerSelected,
+      fieldViewBuilder: (
+        BuildContext context,
+        TextEditingController textEditingController,
+        FocusNode focusNode,
+        VoidCallback onFieldSubmitted,
+      ) {
+        return AppTextField(
+          controller: textEditingController,
+          hintText: AppConstants.emailHintText.tr,
+          keyboardType: TextInputType.emailAddress,
+          focusNode: focusNode,
+          onChanged: controller.onCustomerEmailChanged,
+          fontSize: _fieldFontSize,
+          hintFontSize: _fieldHintFontSize,
+          contentPadding: _fieldContentPadding,
+        );
+      },
+      optionsViewBuilder: (
+        BuildContext context,
+        AutocompleteOnSelected<CustomerSuggestion> onSelected,
+        Iterable<CustomerSuggestion> options,
+      ) {
+        return _buildAutocompleteOptions<CustomerSuggestion>(
+          options: options,
+          onSelected: onSelected,
+          itemBuilder: (CustomerSuggestion option) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                option.email,
+                style: TextStyle(
+                  fontSize: _fieldFontSize,
+                  color: ColorConstants.black,
+                  fontFamily: FontConstant.archivoMedium,
+                ),
+              ),
+              if (option.name.isNotEmpty || option.mobileNumber.isNotEmpty)
+                Text(
+                  [
+                    if (option.name.isNotEmpty) option.name,
+                    if (option.mobileNumber.isNotEmpty) option.mobileNumber,
+                  ].join(' • '),
+                  style: TextStyle(
+                    fontSize: _fieldHintFontSize,
+                    color: ColorConstants.grey888,
+                    fontFamily: FontConstant.archivoRegular,
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMechanicEmailAutocomplete(CreateJobCardController controller) {
+    return RawAutocomplete<MechanicSuggestion>(
+      textEditingController: controller.employeeIdController,
+      focusNode: controller.mechanicEmailFocusNode,
+      optionsBuilder: (TextEditingValue value) {
+        return controller.mechanicEmailOptions(value.text);
+      },
+      displayStringForOption: (MechanicSuggestion option) => option.primaryValue,
+      onSelected: controller.onMechanicSelected,
+      fieldViewBuilder: (
+        BuildContext context,
+        TextEditingController textEditingController,
+        FocusNode focusNode,
+        VoidCallback onFieldSubmitted,
+      ) {
+        return AppTextField(
+          controller: textEditingController,
+          hintText: AppConstants.employeeIdHintText.tr,
+          keyboardType: TextInputType.emailAddress,
+          focusNode: focusNode,
+          onChanged: controller.onMechanicEmailChanged,
+          fontSize: _fieldFontSize,
+          hintFontSize: _fieldHintFontSize,
+          contentPadding: _fieldContentPadding,
+        );
+      },
+      optionsViewBuilder: (
+        BuildContext context,
+        AutocompleteOnSelected<MechanicSuggestion> onSelected,
+        Iterable<MechanicSuggestion> options,
+      ) {
+        return _buildAutocompleteOptions<MechanicSuggestion>(
+          options: options,
+          onSelected: onSelected,
+          itemBuilder: (MechanicSuggestion option) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                option.primaryValue,
+                style: TextStyle(
+                  fontSize: _fieldFontSize,
+                  color: ColorConstants.black,
+                  fontFamily: FontConstant.archivoMedium,
+                ),
+              ),
+              if (option.name.isNotEmpty || option.employeeId.isNotEmpty)
+                Text(
+                  [
+                    if (option.name.isNotEmpty) option.name,
+                    if (option.employeeId.isNotEmpty &&
+                        option.employeeId != option.primaryValue)
+                      option.employeeId,
+                  ].join(' • '),
+                  style: TextStyle(
+                    fontSize: _fieldHintFontSize,
+                    color: ColorConstants.grey888,
+                    fontFamily: FontConstant.archivoRegular,
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAutocompleteOptions<T extends Object>({
+    required Iterable<T> options,
+    required AutocompleteOnSelected<T> onSelected,
+    required Widget Function(T option) itemBuilder,
+  }) {
+    final List<T> entries = options.toList();
+    if (entries.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Material(
+        elevation: 6,
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: screenWidth * 0.42,
+            maxHeight: screenHeight * 0.25,
+          ),
+          child: ListView.separated(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            itemCount: entries.length,
+            separatorBuilder: (_, __) => const Divider(height: 1),
+            itemBuilder: (BuildContext context, int index) {
+              final T option = entries[index];
+              return InkWell(
+                onTap: () => onSelected(option),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: screenWidth * 0.03,
+                    vertical: screenHeight * 0.012,
+                  ),
+                  child: itemBuilder(option),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -773,7 +954,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
           vertical: screenHeight * 0.018,
         ),
         decoration: BoxDecoration(
-          color: ColorConstants.greyF5,
+          color: ColorConstants.primaryBtnLightColor,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Column(
@@ -781,7 +962,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
           children: [
             Icon(
               icon,
-              color: ColorConstants.black,
+              color: ColorConstants.primaryBtnColor,
               size: screenHeight * 0.032,
             ),
             SizedBox(height: screenHeight * 0.01),
@@ -789,7 +970,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 14,
-                color: ColorConstants.black,
+                color: ColorConstants.primaryBtnColor,
                 fontFamily: FontConstant.archivoMedium,
               ),
             ),
@@ -821,8 +1002,8 @@ class _HorizontalStepper extends StatelessWidget {
             child: Container(
               height: 2,
               color: isCompleted
-                  ? ColorConstants.black
-                  : ColorConstants.greyD5,
+                  ? ColorConstants.primaryBtnColor
+                  : ColorConstants.primaryBtnMediumLightColor,
             ),
           );
         }
@@ -831,8 +1012,8 @@ class _HorizontalStepper extends StatelessWidget {
         final bool isCompleted = stepIndex < currentStep;
         final bool isActive = stepIndex == currentStep;
         final Color borderColor = isCompleted || isActive
-            ? ColorConstants.black
-            : ColorConstants.greyBB;
+            ? ColorConstants.primaryBtnColor
+            : ColorConstants.primaryBtnMediumLightColor;
 
         return Container(
           width: dotSize,
@@ -851,7 +1032,7 @@ class _HorizontalStepper extends StatelessWidget {
                     width: dotSize * 0.45,
                     height: dotSize * 0.45,
                     decoration: BoxDecoration(
-                      color: ColorConstants.black,
+                      color: ColorConstants.primaryBtnColor,
                       shape: BoxShape.circle,
                     ),
                   ),

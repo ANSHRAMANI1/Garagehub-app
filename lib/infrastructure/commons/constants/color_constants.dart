@@ -22,6 +22,8 @@ class ColorConstants {
 
   //button
   static const Color primaryBtnColor = Color(0xFF015198);
+  static const Color primaryBtnMediumLightColor = Color(0xFFB9DEFE);
+  static const Color primaryBtnLightColor = Color(0xFFE0EFFE);
   static const Color primaryBtnBorderColor = Color(0xFFE0EFFE);
   static const Color primaryBtnTextColor = Color(0xFFFFFFFF);
   static const Color secondaryBtnTextColor = Color(0xFF262626);

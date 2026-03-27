@@ -7,6 +7,7 @@ import 'package:garage_hub/UI/screens/common_screens/job_card_details_section/wi
 import 'package:garage_hub/UI/screens/common_screens/job_card_details_section/widgets/customer_action_bar.dart';
 import 'package:garage_hub/UI/screens/common_screens/job_card_details_section/widgets/decline_reason_selector.dart';
 import 'package:get/get.dart';
+import 'package:insta_image_viewer/insta_image_viewer.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_info_card.dart';
 import 'package:garage_hub/UI/common_widgets/common_label_value_row.dart';
@@ -14,6 +15,7 @@ import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/models/job_card_details_model.dart';
+import 'package:garage_hub/infrastructure/models/job_card_status.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
 
 import 'job_card_details_controller.dart';
@@ -28,10 +30,7 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
       builder: (JobCardDetailsController controller) {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
-          appBar: CommonAppBar(
-            title: 'Job card Details',
-            onBack: Get.back,
-          ),
+          appBar: CommonAppBar(title: 'Job card Details', onBack: Get.back),
           body: SafeArea(
             top: false,
             child: SingleChildScrollView(
@@ -126,6 +125,12 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                     CustomerActionBar(
                       onApprove: () => controller.onCustomerApprove(),
                       onDecline: () => controller.onCustomerDecline(),
+                      isLoading: controller.isActionLoading(
+                        JobCardStatus.estimateApproved.value,
+                      ) ||
+                          controller.isActionLoading(
+                            JobCardStatus.estimationDeclined.value,
+                          ),
                     ),
                   ],
                   if (controller.isCustomerView &&
@@ -134,7 +139,8 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: controller.onDownloadInvoice,
+                        onPressed:
+                            controller.isInvoiceDownloading ? null : controller.onDownloadInvoice,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: ColorConstants.primaryBtnColor,
                           foregroundColor: ColorConstants.primaryBtnTextColor,
@@ -149,7 +155,16 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                             fontFamily: FontConstant.archivoMedium,
                           ),
                         ),
-                        child: Text(AppConstants.downloadInvoiceText.tr),
+                        child: controller.isInvoiceDownloading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(AppConstants.downloadInvoiceText.tr),
                       ),
                     ),
                   ],
@@ -157,9 +172,11 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: controller.showCompleteTestingAction
-                            ? controller.onCompleteTestingTap
-                            : () => _showAddNoteBottomSheet(controller),
+                        onPressed: controller.isActionInProgress
+                            ? null
+                            : controller.showCompleteTestingAction
+                                ? controller.onCompleteTestingTap
+                                : () => _showAddNoteBottomSheet(controller),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: ColorConstants.primaryBtnColor,
                           foregroundColor: ColorConstants.primaryBtnTextColor,
@@ -169,16 +186,27 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: Text(
-                          controller.showCompleteTestingAction
-                              ? 'Complete Testing'
-                              : 'Add notes',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: FontConstant.archivoMedium,
-                          ),
-                        ),
+                        child: controller.isActionLoading(
+                                JobCardStatus.completed.value,
+                              )
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(
+                                controller.showCompleteTestingAction
+                                    ? 'Complete Testing'
+                                    : 'Add notes',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: FontConstant.archivoMedium,
+                                ),
+                              ),
                       ),
                     ),
                     if (controller.showSendForApprovalAction) ...[
@@ -187,6 +215,7 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: controller.isSavingSuggestedRepair
+                                  || controller.isActionInProgress
                               ? null
                               : controller.onSendForApprovalTap,
                           style: ElevatedButton.styleFrom(
@@ -198,14 +227,25 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text(
-                            'Send for Approval',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: FontConstant.archivoMedium,
-                            ),
-                          ),
+                          child: controller.isActionLoading(
+                                  JobCardStatus.sentForApproval.value,
+                                )
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text(
+                                  'Send for Approval',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    fontFamily: FontConstant.archivoMedium,
+                                  ),
+                                ),
                         ),
                       ),
                     ],
@@ -214,7 +254,9 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: controller.onSendForTestingTap,
+                          onPressed: controller.isActionInProgress
+                              ? null
+                              : controller.onSendForTestingTap,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: ColorConstants.primaryBtnColor,
                             foregroundColor: ColorConstants.primaryBtnTextColor,
@@ -224,14 +266,25 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text(
-                            'Send for Testing',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: FontConstant.archivoMedium,
-                            ),
-                          ),
+                          child: controller.isActionLoading(
+                                  JobCardStatus.testing.value,
+                                )
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text(
+                                  'Send for Testing',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    fontFamily: FontConstant.archivoMedium,
+                                  ),
+                                ),
                         ),
                       ),
                     ],
@@ -240,7 +293,9 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: controller.onSendPartRequestTap,
+                          onPressed: controller.isActionInProgress
+                              ? null
+                              : controller.onSendPartRequestTap,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: ColorConstants.primaryBtnColor,
                             foregroundColor: ColorConstants.primaryBtnTextColor,
@@ -250,14 +305,23 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text(
-                            'Send part request',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: FontConstant.archivoMedium,
-                            ),
-                          ),
+                          child: controller.isActionLoading('send_part_request')
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text(
+                                  'Send part request',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    fontFamily: FontConstant.archivoMedium,
+                                  ),
+                                ),
                         ),
                       ),
                     ],
@@ -267,7 +331,9 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: controller.onApprovePartRequestTap,
+                        onPressed: controller.isActionInProgress
+                            ? null
+                            : controller.onApprovePartRequestTap,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: ColorConstants.primaryBtnColor,
                           foregroundColor: ColorConstants.primaryBtnTextColor,
@@ -277,14 +343,23 @@ class JobCardDetailsScreen extends GetView<JobCardDetailsController> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: const Text(
-                          'Approve part request',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: FontConstant.archivoMedium,
-                          ),
-                        ),
+                        child: controller.isActionLoading('approve_part_request')
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                'Approve part request',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: FontConstant.archivoMedium,
+                                ),
+                              ),
                       ),
                     ),
                   ],
@@ -348,7 +423,7 @@ class _SummaryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFD3D3D3)),
+        border: Border.all(color: ColorConstants.primaryBtnMediumLightColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -376,7 +451,7 @@ class _SummaryCard extends StatelessWidget {
                       vertical: h * 0.013,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD8D8D8),
+                      color: ColorConstants.primaryBtnLightColor,
                       borderRadius: BorderRadius.circular(30),
                     ),
                     child: Row(
@@ -384,7 +459,7 @@ class _SummaryCard extends StatelessWidget {
                         Icon(
                           Icons.access_time_rounded,
                           size: h * 0.030,
-                          color: const Color(0xFF111111),
+                          color: ColorConstants.authLinkTextColor,
                         ),
                         SizedBox(width: w * 0.020),
                         Text(
@@ -392,7 +467,7 @@ class _SummaryCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: Colors.black,
+                            color: ColorConstants.authLinkTextColor,
                             fontFamily: FontConstant.archivoBold,
                             letterSpacing: 0.3,
                           ),
@@ -414,13 +489,26 @@ class _SummaryCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: controller.onStartDiagnosisTap,
-                icon: Icon(
-                  controller.isDiagnosisRunning
-                      ? Icons.stop_rounded
-                      : Icons.play_arrow_rounded,
-                  size: 14,
-                ),
+                onPressed: controller.isActionInProgress
+                    ? null
+                    : controller.onStartDiagnosisTap,
+                icon: controller.isActionLoading(
+                        JobCardStatus.diagnosisStarted.value,
+                      )
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Icon(
+                        controller.isDiagnosisRunning
+                            ? Icons.stop_rounded
+                            : Icons.play_arrow_rounded,
+                        size: 14,
+                      ),
                 label: Text(
                   controller.isDiagnosisRunning
                       ? 'Stop Diagnosis'
@@ -448,13 +536,26 @@ class _SummaryCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: controller.onStartRepairTap,
-                icon: Icon(
-                  controller.isRepairRunning
-                      ? Icons.stop_rounded
-                      : Icons.play_arrow_rounded,
-                  size: 14,
-                ),
+                onPressed: controller.isActionInProgress
+                    ? null
+                    : controller.onStartRepairTap,
+                icon: controller.isActionLoading(
+                        JobCardStatus.workInProgress.value,
+                      )
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Icon(
+                        controller.isRepairRunning
+                            ? Icons.stop_rounded
+                            : Icons.play_arrow_rounded,
+                        size: 14,
+                      ),
                 label: Text(
                   controller.isRepairRunning
                       ? 'Stop Repairing'
@@ -534,19 +635,19 @@ class _MetaInformationRow extends StatelessWidget {
           Container(
             constraints: BoxConstraints(minWidth: w * 0.30),
             padding: EdgeInsets.symmetric(
-              horizontal: w * 0.045,
-              vertical: h * 0.014,
+              horizontal: w * 0.038,
+              vertical: h * 0.011,
             ),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0F0F0),
+              color: ColorConstants.primaryBtnLightColor,
               borderRadius: BorderRadius.circular(14),
             ),
             alignment: Alignment.center,
             child: Text(
               controller.currentStatusLabel,
               style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF555555),
+                fontSize: 12,
+                color: ColorConstants.authLinkTextColor,
                 fontWeight: FontWeight.w600,
                 fontFamily: FontConstant.archivoMedium,
               ),
@@ -663,8 +764,8 @@ class _SuggestedRepairEditorCard extends StatelessWidget {
                   ? null
                   : controller.onSaveSuggestedRepairTap,
               style: OutlinedButton.styleFrom(
-                foregroundColor: ColorConstants.black,
-                side: BorderSide(color: ColorConstants.greyD5),
+                foregroundColor: ColorConstants.authLinkTextColor,
+                side: BorderSide(color: ColorConstants.primaryBtnColor),
                 padding: EdgeInsets.symmetric(vertical: h * 0.016),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -702,7 +803,7 @@ class _FieldLabel extends StatelessWidget {
         style: const TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: Colors.black,
+          color: ColorConstants.authLinkTextColor,
           fontFamily: FontConstant.archivoMedium,
         ),
       ),
@@ -780,11 +881,15 @@ class _MultilineInput extends StatelessWidget {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: ColorConstants.greyE8),
+          borderSide: const BorderSide(
+            color: ColorConstants.primaryBtnLightColor,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: ColorConstants.greyE8),
+          borderSide: const BorderSide(
+            color: ColorConstants.primaryBtnLightColor,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -874,7 +979,8 @@ class _WorkRequestedSection extends StatelessWidget {
         SizedBox(height: h * 0.008),
         Row(
           children: List<Widget>.generate(_imageCount(details), (index) {
-            final bool hasUrl = details.imageUrls.isNotEmpty &&
+            final bool hasUrl =
+                details.imageUrls.isNotEmpty &&
                 index < details.imageUrls.length;
             return Expanded(
               child: Padding(
@@ -951,11 +1057,14 @@ class _NotesSection extends StatelessWidget {
         return Container(
           width: double.infinity,
           margin: EdgeInsets.only(bottom: isLast ? 0 : h * 0.016),
-          padding: EdgeInsets.symmetric(horizontal: w * 0.035, vertical: w * 0.035),
+          padding: EdgeInsets.symmetric(
+            horizontal: w * 0.035,
+            vertical: w * 0.035,
+          ),
           decoration: BoxDecoration(
             color: const Color(0xFFF8F8F8),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE2E2E2)),
+            border: Border.all(color: ColorConstants.primaryBtnLightColor),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1005,32 +1114,35 @@ class _NoteImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-      return GestureDetector(
-        onTap: () => _showFullScreenImage(
-          context,
-          imageProvider: CachedNetworkImageProvider(imagePath),
-        ),
-        child: CachedNetworkImage(
+      return SizedBox(
+        width: double.infinity,
+        height: h * 0.18,
+        child: InstaImageViewer(
           imageUrl: imagePath,
-          width: double.infinity,
-          height: h * 0.18,
-          fit: BoxFit.cover,
-          placeholder: (_, __) => const _ImagePlaceholderCard(),
-          errorWidget: (_, __, ___) => const _ImagePlaceholderCard(),
+          backgroundColor: Colors.black,
+          backgroundIsTransparent: false,
+          child: CachedNetworkImage(
+            imageUrl: imagePath,
+            width: double.infinity,
+            height: double.infinity,
+            fit: BoxFit.cover,
+            placeholder: (_, __) => const _ImagePlaceholderCard(),
+            errorWidget: (_, __, ___) => const _ImagePlaceholderCard(),
+          ),
         ),
       );
     }
 
-    return GestureDetector(
-      onTap: () => _showFullScreenImage(
-        context,
-        imageProvider: FileImage(File(imagePath)),
-      ),
-      child: Image.file(
-        File(imagePath),
-        width: double.infinity,
-        height: h * 0.18,
-        fit: BoxFit.cover,
+    return SizedBox(
+      width: double.infinity,
+      height: h * 0.18,
+      child: InstaImageViewer(
+        backgroundColor: Colors.black,
+        backgroundIsTransparent: false,
+        child: _AdaptiveImage(
+          imageProvider: FileImage(File(imagePath)),
+          thumbnailFit: BoxFit.cover,
+        ),
       ),
     );
   }
@@ -1053,7 +1165,7 @@ class _TopActionChip extends StatelessWidget {
           vertical: h * 0.014,
         ),
         decoration: BoxDecoration(
-          color: Colors.black,
+          color: ColorConstants.primaryBtnColor,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Row(
@@ -1102,8 +1214,10 @@ class _ProgressRing extends StatelessWidget {
               value: value,
               strokeWidth: 6,
               strokeCap: StrokeCap.round,
-              backgroundColor: const Color(0xFFD8D8D8),
-              valueColor: const AlwaysStoppedAnimation<Color>(Colors.black),
+              backgroundColor: ColorConstants.primaryBtnLightColor,
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                ColorConstants.primaryBtnColor,
+              ),
             ),
           ),
           Text(
@@ -1129,12 +1243,12 @@ class _ImagePlaceholderCard extends StatelessWidget {
     return Container(
       height: h * 0.085,
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F1F1),
+        color: ColorConstants.primaryBtnLightColor,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Icon(
         Icons.image_outlined,
-        color: const Color(0xFF666666),
+        color: ColorConstants.authLinkTextColor,
         size: h * 0.022,
       ),
     );
@@ -1148,20 +1262,19 @@ class _NetworkImageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => _showFullScreenImage(
-        context,
-        imageProvider: CachedNetworkImageProvider(imageUrl),
+    return Container(
+      height: h * 0.12,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F5F5),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: ColorConstants.primaryBtnLightColor),
       ),
-      child: Container(
-        height: h * 0.12,
-        decoration: BoxDecoration(
-          color: const Color(0xFFF5F5F5),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE8E8E8)),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: InstaImageViewer(
+          imageUrl: imageUrl,
+          backgroundColor: Colors.black,
+          backgroundIsTransparent: false,
           child: CachedNetworkImage(
             imageUrl: imageUrl,
             fit: BoxFit.cover,
@@ -1174,44 +1287,27 @@ class _NetworkImageCard extends StatelessWidget {
   }
 }
 
-void _showFullScreenImage(
-  BuildContext context, {
-  required ImageProvider imageProvider,
-}) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => _FullScreenImageViewer(imageProvider: imageProvider),
-    ),
-  );
-}
-
-class _FullScreenImageViewer extends StatelessWidget {
-  const _FullScreenImageViewer({required this.imageProvider});
+class _AdaptiveImage extends StatelessWidget {
+  const _AdaptiveImage({
+    required this.imageProvider,
+    this.thumbnailFit = BoxFit.cover,
+  });
 
   final ImageProvider imageProvider;
+  final BoxFit thumbnailFit;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: CommonAppBar(
-        title: '',
-        onBack: () => Navigator.of(context).pop(),
-        backgroundColor: Colors.black,
-        backButtonBackgroundColor: Colors.transparent,
-        backButtonBorderColor: Colors.transparent,
-        backButtonIconColor: Colors.white,
-      ),
-      body: Center(
-        child: InteractiveViewer(
-          minScale: 0.8,
-          maxScale: 4,
-          child: Image(
-            image: imageProvider,
-            fit: BoxFit.contain,
-          ),
-        ),
-      ),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool isFullscreen = constraints.maxHeight > h * 0.3;
+        return Image(
+          image: imageProvider,
+          width: double.infinity,
+          height: double.infinity,
+          fit: isFullscreen ? BoxFit.contain : thumbnailFit,
+        );
+      },
     );
   }
 }

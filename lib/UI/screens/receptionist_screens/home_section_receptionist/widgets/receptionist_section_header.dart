@@ -54,7 +54,7 @@ class ReceptionistSectionHeader extends StatelessWidget {
           height: buttonHeight,
           padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
           decoration: BoxDecoration(
-            color: ColorConstants.black,
+            color: ColorConstants.primaryBtnColor,
             borderRadius: pillRadius,
             boxShadow: [
               BoxShadow(
@@ -81,7 +81,7 @@ class ReceptionistSectionHeader extends StatelessWidget {
             width: circleSize,
             height: circleSize,
             decoration: BoxDecoration(
-              color: ColorConstants.black,
+              color: ColorConstants.primaryBtnColor,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(

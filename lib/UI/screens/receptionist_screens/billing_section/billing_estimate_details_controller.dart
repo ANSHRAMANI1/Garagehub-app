@@ -1,12 +1,17 @@
 import 'package:get/get.dart';
+import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:intl/intl.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 import 'package:garage_hub/infrastructure/models/billing_estimate_model.dart';
+import 'package:garage_hub/infrastructure/services/billing_estimate_pdf_service.dart';
+import 'package:share_plus/share_plus.dart';
 
 class BillingEstimateDetailsController extends GetxController {
   final NumberFormat _currencyFormatter = NumberFormat.decimalPattern();
+  final BillingEstimatePdfService _pdfService = BillingEstimatePdfService();
   late final BillingEstimateModel estimate;
+  bool isExporting = false;
 
   @override
   void onInit() {
@@ -65,14 +70,67 @@ class BillingEstimateDetailsController extends GetxController {
 
   void onSearchTap() {}
 
-  void onShareTap() {
+  Future<void> onShareTap() async {
+    if (isExporting) {
+      return;
+    }
+
     Get.snackbar(AppConstants.share.tr, AppConstants.sharePrepare.tr);
+    isExporting = true;
+    update();
+
+    try {
+      final file = await _pdfService.saveEstimatePdf(estimate);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: <XFile>[XFile(file.path)],
+          subject: '${AppConstants.estimateDetailsTitleText.tr} ${estimate.id}',
+          text: '${AppConstants.estimateDetailsTitleText.tr} ${estimate.id}',
+        ),
+      );
+    } catch (_) {
+      Get.snackbar(
+        AppConstants.errorText.tr,
+        AppConstants.estimatePdfShareFailedText.tr,
+        backgroundColor: ColorConstants.red,
+        colorText: ColorConstants.white,
+      );
+    } finally {
+      isExporting = false;
+      update();
+    }
   }
 
-  void onDownloadTap() {
+  Future<void> onDownloadTap() async {
+    if (isExporting) {
+      return;
+    }
+
     Get.snackbar(
       AppConstants.downloadInvoiceText.tr,
       AppConstants.downloadPreparingText.tr,
     );
+    isExporting = true;
+    update();
+
+    try {
+      await _pdfService.saveEstimatePdf(estimate);
+      Get.snackbar(
+        AppConstants.successText.tr,
+        AppConstants.estimatePdfSavedText.tr,
+        backgroundColor: ColorConstants.green,
+        colorText: ColorConstants.white,
+      );
+    } catch (_) {
+      Get.snackbar(
+        AppConstants.errorText.tr,
+        AppConstants.estimatePdfDownloadFailedText.tr,
+        backgroundColor: ColorConstants.red,
+        colorText: ColorConstants.white,
+      );
+    } finally {
+      isExporting = false;
+      update();
+    }
   }
 }

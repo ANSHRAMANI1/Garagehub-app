@@ -49,9 +49,9 @@ class InventoryManagerPurchaseOrderDetailsScreen extends StatelessWidget {
               width: screenWidth * 0.16,
               height: screenWidth * 0.16,
               decoration: BoxDecoration(
-                color: ColorConstants.white,
+                color: ColorConstants.primaryBtnLightColor,
                 shape: BoxShape.circle,
-                border: Border.all(color: ColorConstants.greyE0),
+                border: Border.all(color: ColorConstants.primaryBtnMediumLightColor),
               ),
               alignment: Alignment.center,
               child: Icon(
@@ -127,14 +127,14 @@ class InventoryManagerPurchaseOrderDetailsScreen extends StatelessWidget {
                       vertical: screenHeight * 0.01,
                     ),
                     decoration: BoxDecoration(
-                      color: ColorConstants.greyF5,
+                      color: ColorConstants.primaryBtnLightColor,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
-                      'Active',
+                      order.statusLabel,
                       style: TextStyle(
                         fontSize: 12.5,
-                        color: ColorConstants.grey7F,
+                        color: ColorConstants.primaryBtnColor,
                         fontFamily: FontConstant.archivoMedium,
                       ),
                     ),

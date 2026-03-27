@@ -25,7 +25,7 @@ void showLogoutDialog({
     Dialog(
       backgroundColor: ColorConstants.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
       ),
       insetPadding: EdgeInsets.symmetric(horizontal: screenWidth * 0.06),
       child: _LogoutDialogContent(
@@ -76,14 +76,14 @@ class _LogoutDialogContent extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: ColorConstants.greyBB,
-                    width: 1.2,
+                    color: ColorConstants.primaryBtnColor,
+                    width: 1,
                   ),
                 ),
                 child: Icon(
                   Icons.close,
                   size: screenHeight * 0.02,
-                  color: ColorConstants.black,
+                  color: ColorConstants.authLinkTextColor,
                 ),
               ),
             ),
@@ -102,11 +102,11 @@ class _LogoutDialogContent extends StatelessWidget {
           Text(
             AppConstants.areYouSureText.tr,
             style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
+              fontSize: 28,
+              fontWeight: FontWeight.w600,
               color: ColorConstants.black,
               fontFamily: FontConstant.archivoBold,
-              letterSpacing: -0.3,
+              letterSpacing: -0.5,
             ),
           ),
           SizedBox(height: screenHeight * 0.01),
@@ -136,10 +136,10 @@ class _LogoutDialogContent extends StatelessWidget {
                     onCancelCallback?.call();
                   },
                   height: screenHeight * 0.058,
-                  borderRadius: 12,
-                  borderWidth: 1.2,
-                  borderColor: ColorConstants.black,
-                  textColor: ColorConstants.black,
+                  borderRadius: 14,
+                  borderWidth: 1,
+                  borderColor: ColorConstants.primaryBtnColor,
+                  textColor: ColorConstants.authLinkTextColor,
                   text: AppConstants.cancelText.tr,
                 ),
               ),
@@ -153,9 +153,9 @@ class _LogoutDialogContent extends StatelessWidget {
                     onNextCallback();
                   },
                   height: screenHeight * 0.058,
-                  borderRadius: 12,
+                  borderRadius: 14,
                   text: AppConstants.logoutText.tr,
-                  backgroundColor: ColorConstants.black,
+                  backgroundColor: ColorConstants.primaryBtnColor,
                   textColor: ColorConstants.white,
                   textSize: 15,
                 ),

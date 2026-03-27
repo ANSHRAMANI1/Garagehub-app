@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 30,
+      "includeFiles": "credentials/service-account.json"
+    }
+  },
+  "routes": [
+    {
+      "src": "/api/send-notification",
+      "dest": "/api/send-notification.js"
+    },
+    {
+      "src": "/api/health",
+      "dest": "/api/health.js"
+    }
+  ]
+}

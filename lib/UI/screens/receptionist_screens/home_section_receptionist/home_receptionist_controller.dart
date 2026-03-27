@@ -22,7 +22,10 @@ import 'package:garage_hub/infrastructure/services/job_card_service.dart';
 import 'package:garage_hub/infrastructure/shared/shared_preference_service.dart';
 
 class HomeReceptionistController extends GetxController {
+  static const String jobCardCanvasUpdateId = 'job_card_canvas';
   final TextEditingController searchController = TextEditingController();
+  final ScrollController jobCardGridScrollController = ScrollController();
+  final GlobalKey jobCardGridViewKey = GlobalKey();
   final NumberFormat _currencyFormatter = NumberFormat.decimalPattern();
   final DateFormat _dateFormatter = DateFormat('dd MMM yyyy');
   final JobCardService _jobCardService = JobCardService();
@@ -33,7 +36,8 @@ class HomeReceptionistController extends GetxController {
   StreamSubscription<List<BillingEstimateModel>>? _billingSubscription;
   StreamSubscription<List<PartRecordModel>>? _partSubscription;
   StreamSubscription<List<VendorRecordModel>>? _vendorSubscription;
-  StreamSubscription<List<PurchaseOrderRecordModel>>? _purchaseOrderSubscription;
+  StreamSubscription<List<PurchaseOrderRecordModel>>?
+  _purchaseOrderSubscription;
 
   String userName = '';
   int selectedNavIndex = -1;
@@ -55,12 +59,26 @@ class HomeReceptionistController extends GetxController {
   final List<ReceptionistInventoryItem> purchaseOrderItems =
       <ReceptionistInventoryItem>[];
 
+  bool isSectionSearchVisible = false;
   List<ReceptionistJobCardItem> filteredJobCards = <ReceptionistJobCardItem>[];
   List<ReceptionistBillingItem> filteredBillingItems =
       <ReceptionistBillingItem>[];
   List<ReceptionistCustomerItem> filteredCustomers =
       <ReceptionistCustomerItem>[];
+  List<ReceptionistInventoryItem> filteredPartItems =
+      <ReceptionistInventoryItem>[];
+  List<ReceptionistInventoryItem> filteredVendorItems =
+      <ReceptionistInventoryItem>[];
+  List<ReceptionistInventoryItem> filteredPurchaseOrderItems =
+      <ReceptionistInventoryItem>[];
+  List<ReceptionistPaymentRecord> filteredPaymentRecords =
+      <ReceptionistPaymentRecord>[];
+  String selectedJobCardFilter = 'All';
+  String selectedBillingFilter = 'All';
+  String selectedCustomerFilter = 'All';
+  String selectedInventoryFilter = 'All';
   ReceptionistInventoryTab selectedInventoryTab = ReceptionistInventoryTab.part;
+  bool isJobCardCanvasView = false;
 
   @override
   void onInit() {
@@ -78,6 +96,7 @@ class HomeReceptionistController extends GetxController {
   @override
   void onClose() {
     searchController.dispose();
+    jobCardGridScrollController.dispose();
     _jobCardSubscription?.cancel();
     _customerSubscription?.cancel();
     _billingSubscription?.cancel();
@@ -247,6 +266,14 @@ class HomeReceptionistController extends GetxController {
         ),
       ]);
 
+    filteredPartItems = List<ReceptionistInventoryItem>.from(partItems);
+    filteredVendorItems = List<ReceptionistInventoryItem>.from(vendorItems);
+    filteredPurchaseOrderItems = List<ReceptionistInventoryItem>.from(
+      purchaseOrderItems,
+    );
+    filteredPaymentRecords = List<ReceptionistPaymentRecord>.from(
+      paymentRecords,
+    );
   }
 
   void _listenJobCards() {
@@ -254,9 +281,11 @@ class HomeReceptionistController extends GetxController {
     _jobCardSubscription = _jobCardService.watchJobCards().listen((
       List<JobCardCreationModel> data,
     ) {
+      final List<ReceptionistJobCardItem> mappedItems =
+          data.map(_mapJobCardToItem).toList()..sort(_compareJobCardItems);
       jobCards
         ..clear()
-        ..addAll(data.map(_mapJobCardToItem));
+        ..addAll(mappedItems);
       _applySearch();
       update();
     });
@@ -299,6 +328,7 @@ class HomeReceptionistController extends GetxController {
       partItems
         ..clear()
         ..addAll(data.map(_mapPartToItem));
+      _applySearch();
       update();
     });
 
@@ -308,17 +338,19 @@ class HomeReceptionistController extends GetxController {
       vendorItems
         ..clear()
         ..addAll(data.map(_mapVendorToItem));
+      _applySearch();
       update();
     });
 
-    _purchaseOrderSubscription = _inventoryService.watchPurchaseOrders().listen((
-      List<PurchaseOrderRecordModel> data,
-    ) {
-      purchaseOrderItems
-        ..clear()
-        ..addAll(data.map(_mapPurchaseOrderToItem));
-      update();
-    });
+    _purchaseOrderSubscription = _inventoryService.watchPurchaseOrders().listen(
+      (List<PurchaseOrderRecordModel> data) {
+        purchaseOrderItems
+          ..clear()
+          ..addAll(data.map(_mapPurchaseOrderToItem));
+        _applySearch();
+        update();
+      },
+    );
   }
 
   ReceptionistJobCardItem _mapJobCardToItem(JobCardCreationModel model) {
@@ -392,7 +424,9 @@ class HomeReceptionistController extends GetxController {
       headerSubtitle: model.email,
       status: 'Available',
       primaryMeta: model.email,
-      secondaryMeta: formatDate(model.updatedAt ?? model.createdAt ?? DateTime.now()),
+      secondaryMeta: formatDate(
+        model.updatedAt ?? model.createdAt ?? DateTime.now(),
+      ),
       date: formatDate(model.updatedAt ?? model.createdAt ?? DateTime.now()),
       amount: _parseAmount(model.mobileNumber),
       details: <String, String>{
@@ -409,19 +443,23 @@ class HomeReceptionistController extends GetxController {
   ReceptionistInventoryItem _mapPurchaseOrderToItem(
     PurchaseOrderRecordModel model,
   ) {
+    final String status = model.status.trim().isEmpty
+        ? 'In Transit'
+        : model.status.trim();
     return ReceptionistInventoryItem(
       documentId: model.documentId,
       code: model.code,
       title: model.vendorName,
       subtitle: model.partName,
       headerSubtitle: model.email,
-      status: 'Active',
+      status: status,
       primaryMeta: model.email,
       secondaryMeta: model.purchaseDate,
       date: model.purchaseDate,
       amount: model.amount,
       details: <String, String>{
         'Purchase date': model.purchaseDate,
+        'Status': status,
         'Mobile no.': model.mobileNumber,
         'Address': model.address,
         'Manufacturer name': model.manufacturerName,
@@ -477,14 +515,14 @@ class HomeReceptionistController extends GetxController {
     switch (status.toLowerCase()) {
       case 'rejected':
         return const ReceptionistStatusTone(
-          backgroundColor: ColorConstants.greyF5,
-          textColor: ColorConstants.grey7F,
+          backgroundColor: ColorConstants.primaryBtnLightColor,
+          textColor: ColorConstants.primaryBtnColor,
         );
       case 'approved':
       default:
         return const ReceptionistStatusTone(
-          backgroundColor: ColorConstants.greyF5,
-          textColor: ColorConstants.grey7F,
+          backgroundColor: ColorConstants.primaryBtnLightColor,
+          textColor: ColorConstants.primaryBtnColor,
         );
     }
   }
@@ -497,22 +535,36 @@ class HomeReceptionistController extends GetxController {
   void onNavTap(int index) {
     selectedNavIndex = index;
     currentSection = ReceptionistHomeSection.values[index + 1];
+    _resetSectionSearch();
     update();
   }
 
   void onHomeTap() {
     selectedNavIndex = -1;
     currentSection = ReceptionistHomeSection.home;
+    _resetSectionSearch();
     update();
   }
 
-  void onJobCardSearchTap() {}
+  void onJobCardSearchTap() {
+    _toggleSectionSearch();
+  }
 
-  void onCustomerSearchTap() {}
+  void onCustomerSearchTap() {
+    _toggleSectionSearch();
+  }
 
-  void onInventorySearchTap() {}
+  void onInventorySearchTap() {
+    _toggleSectionSearch();
+  }
 
-  void onEarningsSearchTap() {}
+  void onBillingSearchTap() {
+    _toggleSectionSearch();
+  }
+
+  void onEarningsSearchTap() {
+    _toggleSectionSearch();
+  }
 
   void onJobCardFilterTap() {}
 
@@ -528,8 +580,9 @@ class HomeReceptionistController extends GetxController {
     final dynamic result = await Get.toNamed(
       RoutesConstants.createBillingEstimateScreen,
     );
-    final String? message =
-        result is Map ? result['message']?.toString() : null;
+    final String? message = result is Map
+        ? result['message']?.toString()
+        : null;
     if (message == null || message.trim().isEmpty) {
       return;
     }
@@ -551,7 +604,56 @@ class HomeReceptionistController extends GetxController {
 
   void onInventoryTabChanged(ReceptionistInventoryTab tab) {
     selectedInventoryTab = tab;
+    selectedInventoryFilter = 'All';
+    _applySearch();
     update();
+  }
+
+  void setJobCardFilter(String value) {
+    selectedJobCardFilter = value;
+    _applySearch();
+    update();
+  }
+
+  void setJobCardView(bool useCanvasView) {
+    if (isJobCardCanvasView == useCanvasView) {
+      return;
+    }
+    isJobCardCanvasView = useCanvasView;
+    update();
+  }
+
+  void setBillingFilter(String value) {
+    selectedBillingFilter = value;
+    _applySearch();
+    update();
+  }
+
+  void setCustomerFilter(String value) {
+    selectedCustomerFilter = value;
+    _applySearch();
+    update();
+  }
+
+  void setInventoryFilter(String value) {
+    selectedInventoryFilter = value;
+    _applySearch();
+    update();
+  }
+
+  void _toggleSectionSearch() {
+    isSectionSearchVisible = !isSectionSearchVisible;
+    if (!isSectionSearchVisible) {
+      searchController.clear();
+      _applySearch();
+    }
+    update();
+  }
+
+  void _resetSectionSearch() {
+    isSectionSearchVisible = false;
+    searchController.clear();
+    _applySearch();
   }
 
   void onInventoryItemTap(ReceptionistInventoryItem item) {
@@ -582,6 +684,47 @@ class HomeReceptionistController extends GetxController {
       RoutesConstants.receptionistJobCardDetailsScreen,
       arguments: {'jobCard': item.jobCard},
     );
+  }
+
+  bool get canReorderJobCards =>
+      !isJobCardCanvasView && canArrangeJobCards;
+
+  bool get canArrangeJobCards =>
+      searchController.text.trim().isEmpty &&
+      selectedJobCardFilter.toLowerCase() == 'all';
+
+  List<ReceptionistJobCardItem> get displayedJobCards => filteredJobCards;
+
+  Future<void> reorderJobCards(int oldIndex, int newIndex) async {
+    if (!canReorderJobCards) {
+      return;
+    }
+
+    final List<ReceptionistJobCardItem> reorderedItems =
+        List<ReceptionistJobCardItem>.from(jobCards);
+    if (oldIndex < 0 ||
+        oldIndex >= reorderedItems.length ||
+        newIndex < 0 ||
+        newIndex > reorderedItems.length) {
+      return;
+    }
+
+    if (oldIndex < newIndex) {
+      newIndex -= 1;
+    }
+    final ReceptionistJobCardItem movedItem = reorderedItems.removeAt(oldIndex);
+    reorderedItems.insert(newIndex, movedItem);
+
+    await _persistJobCardOrder(reorderedItems);
+  }
+
+  Future<void> persistJobCardOrder(
+    List<ReceptionistJobCardItem> orderedItems,
+  ) async {
+    if (!canArrangeJobCards) {
+      return;
+    }
+    await _persistJobCardOrder(orderedItems);
   }
 
   void onCustomerItemTap(ReceptionistCustomerItem item) {
@@ -715,21 +858,26 @@ class HomeReceptionistController extends GetxController {
 
   void _applySearch() {
     final String query = searchController.text.trim().toLowerCase();
-    if (query.isEmpty) {
-      filteredJobCards = List<ReceptionistJobCardItem>.from(jobCards);
-      filteredBillingItems = List<ReceptionistBillingItem>.from(billingItems);
-      filteredCustomers = List<ReceptionistCustomerItem>.from(customers);
-      return;
-    }
-
     filteredJobCards = jobCards.where((ReceptionistJobCardItem card) {
+      if (!_matchesJobCardFilter(card)) {
+        return false;
+      }
+      if (query.isEmpty) {
+        return true;
+      }
       return card.id.toLowerCase().contains(query) ||
           card.customerName.toLowerCase().contains(query) ||
           card.vehicleNumber.toLowerCase().contains(query) ||
           card.statusLabel.toLowerCase().contains(query);
-    }).toList();
+    }).toList()..sort(_compareJobCardItems);
 
     filteredBillingItems = billingItems.where((ReceptionistBillingItem item) {
+      if (!_matchesBillingFilter(item)) {
+        return false;
+      }
+      if (query.isEmpty) {
+        return true;
+      }
       return item.id.toLowerCase().contains(query) ||
           item.customerName.toLowerCase().contains(query) ||
           item.vehicleNumber.toLowerCase().contains(query) ||
@@ -737,6 +885,12 @@ class HomeReceptionistController extends GetxController {
     }).toList();
 
     filteredCustomers = customers.where((ReceptionistCustomerItem customer) {
+      if (!_matchesCustomerFilter(customer)) {
+        return false;
+      }
+      if (query.isEmpty) {
+        return true;
+      }
       final String label = customerLabel(customer).toLowerCase();
       return label.contains(query) ||
           customer.name.toLowerCase().contains(query) ||
@@ -744,6 +898,123 @@ class HomeReceptionistController extends GetxController {
           customer.mobileNumber.toLowerCase().contains(query) ||
           customer.vehicleNumber.toLowerCase().contains(query);
     }).toList();
+
+    filteredPartItems = partItems.where((ReceptionistInventoryItem item) {
+      if (!_matchesInventoryFilter(item)) {
+        return false;
+      }
+      if (query.isEmpty) {
+        return true;
+      }
+      return item.code.toLowerCase().contains(query) ||
+          item.title.toLowerCase().contains(query) ||
+          item.subtitle.toLowerCase().contains(query) ||
+          item.status.toLowerCase().contains(query) ||
+          item.primaryMeta.toLowerCase().contains(query) ||
+          item.secondaryMeta.toLowerCase().contains(query) ||
+          item.details.values.any(
+            (String value) => value.toLowerCase().contains(query),
+          );
+    }).toList();
+
+    filteredVendorItems = vendorItems.where((ReceptionistInventoryItem item) {
+      if (!_matchesInventoryFilter(item)) {
+        return false;
+      }
+      if (query.isEmpty) {
+        return true;
+      }
+      return item.code.toLowerCase().contains(query) ||
+          item.title.toLowerCase().contains(query) ||
+          item.subtitle.toLowerCase().contains(query) ||
+          item.status.toLowerCase().contains(query) ||
+          item.primaryMeta.toLowerCase().contains(query) ||
+          item.secondaryMeta.toLowerCase().contains(query) ||
+          item.details.values.any(
+            (String value) => value.toLowerCase().contains(query),
+          );
+    }).toList();
+
+    filteredPurchaseOrderItems = purchaseOrderItems.where((
+      ReceptionistInventoryItem item,
+    ) {
+      if (!_matchesInventoryFilter(item)) {
+        return false;
+      }
+      if (query.isEmpty) {
+        return true;
+      }
+      return item.code.toLowerCase().contains(query) ||
+          item.title.toLowerCase().contains(query) ||
+          item.subtitle.toLowerCase().contains(query) ||
+          item.status.toLowerCase().contains(query) ||
+          item.primaryMeta.toLowerCase().contains(query) ||
+          item.secondaryMeta.toLowerCase().contains(query) ||
+          item.details.values.any(
+            (String value) => value.toLowerCase().contains(query),
+          );
+    }).toList();
+
+    filteredPaymentRecords = paymentRecords.where((
+      ReceptionistPaymentRecord record,
+    ) {
+      if (query.isEmpty) {
+        return true;
+      }
+      final String amountLabel = formatCurrency(
+        record.amount.abs(),
+      ).toLowerCase();
+      return record.customerName.toLowerCase().contains(query) ||
+          record.timeLabel.toLowerCase().contains(query) ||
+          record.paymentMethod.toLowerCase().contains(query) ||
+          record.paymentStatus.toLowerCase().contains(query) ||
+          amountLabel.contains(query);
+    }).toList();
+  }
+
+  bool _matchesJobCardFilter(ReceptionistJobCardItem card) {
+    final String filter = selectedJobCardFilter.toLowerCase();
+    if (filter == 'all') {
+      return true;
+    }
+    final String status = card.statusLabel.toLowerCase();
+    switch (filter) {
+      case 'pending':
+        return status.contains('job card created') ||
+            status.contains('diagnosis') ||
+            status.contains('approval');
+      case 'on working':
+        return status.contains('work in progress') ||
+            status.contains('testing');
+      case 'completed':
+        return status.contains('completed');
+      default:
+        return true;
+    }
+  }
+
+  bool _matchesBillingFilter(ReceptionistBillingItem item) {
+    final String filter = selectedBillingFilter.toLowerCase();
+    if (filter == 'all') {
+      return true;
+    }
+    return item.statusLabel.toLowerCase() == filter;
+  }
+
+  bool _matchesCustomerFilter(ReceptionistCustomerItem customer) {
+    final String filter = selectedCustomerFilter.toLowerCase();
+    if (filter == 'all') {
+      return true;
+    }
+    return customer.gender.toLowerCase() == filter;
+  }
+
+  bool _matchesInventoryFilter(ReceptionistInventoryItem item) {
+    final String filter = selectedInventoryFilter.toLowerCase();
+    if (filter == 'all') {
+      return true;
+    }
+    return item.status.toLowerCase() == filter;
   }
 
   String formatCurrency(int amount) {
@@ -786,11 +1057,11 @@ class HomeReceptionistController extends GetxController {
   List<ReceptionistInventoryItem> currentInventoryItems() {
     switch (selectedInventoryTab) {
       case ReceptionistInventoryTab.part:
-        return partItems;
+        return filteredPartItems;
       case ReceptionistInventoryTab.vendor:
-        return vendorItems;
+        return filteredVendorItems;
       case ReceptionistInventoryTab.purchaseOrder:
-        return purchaseOrderItems;
+        return filteredPurchaseOrderItems;
     }
   }
 
@@ -807,8 +1078,9 @@ class HomeReceptionistController extends GetxController {
         result = await Get.toNamed(RoutesConstants.addPurchaseOrderScreen);
         break;
     }
-    final String? message =
-        result is Map ? result['message']?.toString() : null;
+    final String? message = result is Map
+        ? result['message']?.toString()
+        : null;
     if (message != null && message.trim().isNotEmpty) {
       Get.snackbar(
         AppConstants.successText.tr,
@@ -913,25 +1185,30 @@ class HomeReceptionistController extends GetxController {
     final int unitPrice = _parseAmount(price);
     final int quantityValue =
         int.tryParse(quantity.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-    final PurchaseOrderRecordModel saved =
-        await _inventoryService.savePurchaseOrder(
-      PurchaseOrderRecordModel(
-        documentId: existingItem?.documentId ?? '',
-        code: existingItem?.code ?? _nextInventoryCode('PUR', purchaseOrderItems),
-        purchaseDate: purchaseDate.trim(),
-        vendorName: vendorName.trim(),
-        mobileNumber: mobileNumber.trim(),
-        email: email.trim(),
-        address: address.trim(),
-        manufacturerName: manufacturerName.trim(),
-        partName: partName.trim(),
-        price: unitPrice,
-        quantity: quantityValue,
-        amount: unitPrice * quantityValue,
-        createdAt: null,
-        updatedAt: null,
-      ),
-    );
+    final PurchaseOrderRecordModel saved = await _inventoryService
+        .savePurchaseOrder(
+          PurchaseOrderRecordModel(
+            documentId: existingItem?.documentId ?? '',
+            code:
+                existingItem?.code ??
+                _nextInventoryCode('PUR', purchaseOrderItems),
+            purchaseDate: purchaseDate.trim(),
+            vendorName: vendorName.trim(),
+            mobileNumber: mobileNumber.trim(),
+            email: email.trim(),
+            address: address.trim(),
+            manufacturerName: manufacturerName.trim(),
+            partName: partName.trim(),
+            price: unitPrice,
+            quantity: quantityValue,
+            amount: unitPrice * quantityValue,
+            status: existingItem?.status.trim().isNotEmpty == true
+                ? existingItem!.status.trim()
+                : 'In Transit',
+            createdAt: null,
+            updatedAt: null,
+          ),
+        );
     return _mapPurchaseOrderToItem(saved);
   }
 
@@ -1002,7 +1279,8 @@ class HomeReceptionistController extends GetxController {
   }
 
   String _inventoryStockStatus(String stock) {
-    final int quantity = int.tryParse(stock.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+    final int quantity =
+        int.tryParse(stock.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
     if (quantity <= 0) {
       return 'Out stock';
     }
@@ -1017,20 +1295,69 @@ class HomeReceptionistController extends GetxController {
     return '${AppConstants.currencySymbol.tr}$amount';
   }
 
+  int _compareJobCardItems(
+    ReceptionistJobCardItem a,
+    ReceptionistJobCardItem b,
+  ) {
+    if (a.orderPriority != null && b.orderPriority != null) {
+      return a.orderPriority!.compareTo(b.orderPriority!);
+    }
+    if (a.orderPriority != null || b.orderPriority != null) {
+      return a.orderPriority != null ? -1 : 1;
+    }
+    return b.date.compareTo(a.date);
+  }
+
+  Future<void> _persistJobCardOrder(
+    List<ReceptionistJobCardItem> orderedItems,
+  ) async {
+    final Map<String, int> orderPriorityUpdates = <String, int>{};
+
+    for (int index = 0; index < orderedItems.length; index++) {
+      orderPriorityUpdates[orderedItems[index].jobCard.id] = index;
+    }
+
+    final List<ReceptionistJobCardItem> nextItems =
+        orderedItems
+            .map(
+              (ReceptionistJobCardItem item) => _mapJobCardToItem(
+                JobCardCreationModel.fromJson(<String, dynamic>{
+                  ...item.jobCard.toJson(),
+                  'orderPriority': orderPriorityUpdates[item.jobCard.id],
+                }, id: item.jobCard.id),
+              ),
+            )
+            .toList()
+          ..sort(_compareJobCardItems);
+
+    jobCards
+      ..clear()
+      ..addAll(nextItems);
+    _applySearch();
+    update();
+
+    try {
+      await _jobCardService.updateJobCardOrderPriorities(orderPriorityUpdates);
+    } catch (e) {
+      log('ReceptionistHome → Error updating job card order: $e');
+      _listenJobCards();
+      Get.snackbar('Error', 'Unable to update job card order');
+    }
+  }
+
   void onExportEarningsTap() {
     Get.snackbar('Export', 'Export list feature coming soon.');
   }
 
   List<ReceptionistPaymentRecord> paymentRecordsForDay(DateTime day) {
-    return paymentRecords.where((ReceptionistPaymentRecord record) {
+    return filteredPaymentRecords.where((ReceptionistPaymentRecord record) {
       return record.timestamp.year == day.year &&
           record.timestamp.month == day.month &&
           record.timestamp.day == day.day;
-    }).toList()
-      ..sort(
-        (ReceptionistPaymentRecord a, ReceptionistPaymentRecord b) =>
-            b.timestamp.compareTo(a.timestamp),
-      );
+    }).toList()..sort(
+      (ReceptionistPaymentRecord a, ReceptionistPaymentRecord b) =>
+          b.timestamp.compareTo(a.timestamp),
+    );
   }
 
   int paymentTotalForDay(DateTime day) {

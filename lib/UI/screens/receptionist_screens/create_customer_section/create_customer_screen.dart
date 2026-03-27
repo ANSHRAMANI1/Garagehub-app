@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
+import 'package:garage_hub/UI/common_widgets/common_phone_field.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/UI/screens/receptionist_screens/create_customer_section/create_customer_controller.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -24,18 +25,14 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
       init: CreateCustomerController(),
       builder: (CreateCustomerController controller) {
         return Scaffold(
-          backgroundColor: ColorConstants.sectionBgGrey,
+          backgroundColor: ColorConstants.backgroundColor,
           appBar: CommonAppBar(
             title: controller.isEditMode
                 ? AppConstants.editCustomerTitleText.tr
                 : AppConstants.addCustomerTitleText.tr,
             onBack: controller.onBackTap,
-            actionItems: <CommonAppBarAction>[
-              CommonAppBarAction(
-                icon: Icons.home_outlined,
-                onTap: controller.onHomeTap,
-              ),
-            ],
+            toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+            toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.012),
           ),
           body: Column(
             children: [
@@ -91,10 +88,9 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
                           Expanded(
                             child: _buildLabeledField(
                               label: AppConstants.mobileNumberLabelText.tr,
-                              child: AppTextField(
+                              child: CommonPhoneField(
                                 controller: controller.mobileNumberController,
                                 hintText: AppConstants.mobileNumberHintText.tr,
-                                keyboardType: TextInputType.phone,
                                 fontSize: 15,
                                 hintFontSize: 14.5,
                                 contentPadding: _fieldContentPadding,
@@ -109,10 +105,9 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
                           Expanded(
                             child: _buildLabeledField(
                               label: AppConstants.alternateMobileNumberLabelText.tr,
-                              child: AppTextField(
+                              child: CommonPhoneField(
                                 controller: controller.alternateMobileNumberController,
                                 hintText: AppConstants.alternateMobileNumberHintText.tr,
-                                keyboardType: TextInputType.phone,
                                 fontSize: 15,
                                 hintFontSize: 14.5,
                                 contentPadding: _fieldContentPadding,
@@ -196,7 +191,7 @@ class CreateCustomerScreen extends GetView<CreateCustomerController> {
                   onPressed: () => controller.onSaveTap(),
                   text: AppConstants.saveText.tr,
                   isLoading: controller.isSaving,
-                  backgroundColor: ColorConstants.black,
+                  backgroundColor: ColorConstants.primaryBtnColor,
                   textColor: ColorConstants.white,
                   height: screenHeight * 0.065,
                   borderRadius: 12,

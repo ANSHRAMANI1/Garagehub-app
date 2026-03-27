@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
-import 'package:garage_hub/UI/common_widgets/common_back_button.dart';
+import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/common_dialog.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/UI/screens/receptionist_screens/home_section_receptionist/home_receptionist_controller.dart';
@@ -408,16 +408,21 @@ class _AddPartScreenState extends State<AddPartScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorConstants.sectionBgGrey,
-      appBar: _InventoryAppBar(title: isEditMode ? 'Edit part' : 'Add part'),
+      backgroundColor: ColorConstants.backgroundColor,
+      appBar: CommonAppBar(
+        title: isEditMode ? 'Edit part' : 'Add part',
+        onBack: Get.back,
+        toolbarHeight: kToolbarHeight + (screenHeight * 0.02),
+        toolbarContentPadding: EdgeInsets.only(top: screenHeight * 0.012),
+      ),
       body: Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
-                screenWidth * 0.03,
-                screenHeight * 0.02,
-                screenWidth * 0.03,
+                screenWidth * 0.05,
+                screenHeight * 0.01,
+                screenWidth * 0.05,
                 screenHeight * 0.02,
               ),
               child: Column(
@@ -432,7 +437,7 @@ class _AddPartScreenState extends State<AddPartScreen> {
                           onTap: _showImageSourceDialog,
                         ),
                       ),
-                      SizedBox(width: screenWidth * 0.02),
+                      SizedBox(width: screenWidth * 0.04),
                       Expanded(
                         child: _FieldBlock(
                           label: 'Date *',
@@ -459,7 +464,7 @@ class _AddPartScreenState extends State<AddPartScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: screenWidth * 0.02),
+                      SizedBox(width: screenWidth * 0.04),
                       Expanded(
                         child: _FieldBlock(
                           label: 'Category *',
@@ -489,7 +494,7 @@ class _AddPartScreenState extends State<AddPartScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: screenWidth * 0.02),
+                      SizedBox(width: screenWidth * 0.04),
                       Expanded(
                         child: _FieldBlock(
                           label: 'Price *',
@@ -515,7 +520,7 @@ class _AddPartScreenState extends State<AddPartScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: screenWidth * 0.02),
+                      SizedBox(width: screenWidth * 0.04),
                       Expanded(
                         child: _FieldBlock(
                           label: 'Warranty',
@@ -540,7 +545,7 @@ class _AddPartScreenState extends State<AddPartScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: screenWidth * 0.02),
+                      SizedBox(width: screenWidth * 0.04),
                       const Expanded(child: SizedBox.shrink()),
                     ],
                   ),
@@ -550,15 +555,15 @@ class _AddPartScreenState extends State<AddPartScreen> {
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(
-              screenWidth * 0.03,
+              screenWidth * 0.05,
               screenHeight * 0.01,
-              screenWidth * 0.03,
+              screenWidth * 0.05,
               screenHeight * 0.03,
             ),
             child: PrimaryActionButton(
               onPressed: _savePart,
               text: AppConstants.saveText.tr,
-              backgroundColor: ColorConstants.black,
+              backgroundColor: ColorConstants.primaryBtnColor,
               textColor: ColorConstants.white,
               height: screenHeight * 0.065,
               borderRadius: 12,
@@ -567,60 +572,6 @@ class _AddPartScreenState extends State<AddPartScreen> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _InventoryAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const _InventoryAppBar({required this.title});
-
-  final String title;
-
-  @override
-  Size get preferredSize => Size.fromHeight(kToolbarHeight);
-
-  @override
-  Widget build(BuildContext context) {
-    return AppBar(
-      backgroundColor: ColorConstants.backgroundColor,
-      surfaceTintColor: ColorConstants.transparent,
-      elevation: 3,
-      shadowColor: ColorConstants.blackWithAlpha15,
-      scrolledUnderElevation: 3,
-      leadingWidth: screenWidth * 0.12,
-      leading: Padding(
-        padding: EdgeInsets.only(left: screenWidth * 0.035),
-        child: CommonBackButton(onTap: Get.back),
-      ),
-      titleSpacing: 0,
-      title: Text(
-        title,
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: ColorConstants.black,
-          fontFamily: FontConstant.archivoBold,
-        ),
-      ),
-      actions: [
-        IconButton(
-          onPressed: () {},
-          icon: Icon(
-            Icons.search_outlined,
-            color: ColorConstants.black,
-            size: screenHeight * 0.026,
-          ),
-        ),
-        IconButton(
-          onPressed: () => Get.offAllNamed(RoutesConstants.homeReceptionistScreen),
-          icon: Icon(
-            Icons.home_outlined,
-            color: ColorConstants.black,
-            size: screenHeight * 0.026,
-          ),
-        ),
-        SizedBox(width: screenWidth * 0.01),
-      ],
     );
   }
 }
@@ -677,9 +628,9 @@ class _UploadCard extends StatelessWidget {
       child: Container(
         height: screenHeight * 0.135,
         decoration: BoxDecoration(
-          color: ColorConstants.white,
+          color: ColorConstants.primaryBtnLightColor,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: ColorConstants.greyE8),
+          border: Border.all(color: ColorConstants.primaryBtnMediumLightColor),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
@@ -740,14 +691,14 @@ class _UploadPlaceholder extends StatelessWidget {
         Icon(
           Icons.cloud_upload_outlined,
           size: screenHeight * 0.04,
-          color: ColorConstants.grey888,
+          color: ColorConstants.primaryBtnColor,
         ),
         SizedBox(height: screenHeight * 0.008),
         Text(
           label,
           style: TextStyle(
             fontSize: 13,
-            color: ColorConstants.grey888,
+            color: ColorConstants.primaryBtnColor,
             fontFamily: FontConstant.archivoRegular,
           ),
         ),
@@ -819,7 +770,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
           vertical: screenHeight * 0.018,
         ),
         decoration: BoxDecoration(
-          color: ColorConstants.greyF5,
+          color: ColorConstants.primaryBtnLightColor,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Column(
@@ -827,7 +778,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
           children: [
             Icon(
               icon,
-              color: ColorConstants.black,
+              color: ColorConstants.primaryBtnColor,
               size: screenHeight * 0.032,
             ),
             SizedBox(height: screenHeight * 0.01),
@@ -835,7 +786,7 @@ class _ImageSourceOptionCard extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 14,
-                color: ColorConstants.black,
+                color: ColorConstants.primaryBtnColor,
                 fontFamily: FontConstant.archivoMedium,
                 fontWeight: FontWeight.w600,
               ),

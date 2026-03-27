@@ -53,6 +53,7 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.backButtonIconColor,
     this.leadingChild,
     this.toolbarHeight,
+    this.toolbarContentPadding,
   });
 
   final String title;
@@ -79,6 +80,7 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Color? backButtonIconColor;
   final Widget? leadingChild;
   final double? toolbarHeight;
+  final EdgeInsetsGeometry? toolbarContentPadding;
 
   @override
   Size get preferredSize =>
@@ -97,6 +99,10 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
         leadingPadding ?? EdgeInsets.only(left: screenWidth * 0.035);
     final EdgeInsetsGeometry resolvedActionsPadding =
         actionsPadding ?? EdgeInsets.only(right: screenWidth * 0.035);
+    final EdgeInsetsGeometry resolvedToolbarContentPadding =
+        toolbarContentPadding ?? EdgeInsets.zero;
+    final double titleLeftInset =
+        showBackButton ? 0 : screenWidth * 0.035;
     final EdgeInsetsGeometry resolvedBottomPadding = bottomPadding ??
         EdgeInsets.fromLTRB(
           screenWidth * 0.05,
@@ -163,7 +169,9 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
       titleSpacing: titleSpacing,
       title: Padding(
-        padding: EdgeInsets.only(left: titleSpacing),
+        padding: resolvedToolbarContentPadding.add(
+          EdgeInsets.only(left: titleSpacing + titleLeftInset),
+        ),
         child: Row(
           children: <Widget>[
             if (showBackButton)
