@@ -88,21 +88,29 @@ class ReceptionistEarningMetric {
   });
 }
 
-class ReceptionistPaymentRecord {
+class ReceptionistEarningItem {
+  final JobCardCreationModel jobCard;
+  final String id;
   final String customerName;
-  final String timeLabel;
-  final String paymentMethod;
+  final String vehicleNumber;
   final String paymentStatus;
+  final String paymentMethod;
   final int amount;
-  final DateTime timestamp;
+  final DateTime completedAt;
+  final DateTime? paymentUpdatedAt;
+  final ReceptionistStatusTone statusTone;
 
-  const ReceptionistPaymentRecord({
+  const ReceptionistEarningItem({
+    required this.jobCard,
+    required this.id,
     required this.customerName,
-    required this.timeLabel,
-    required this.paymentMethod,
+    required this.vehicleNumber,
     required this.paymentStatus,
+    required this.paymentMethod,
     required this.amount,
-    required this.timestamp,
+    required this.completedAt,
+    required this.paymentUpdatedAt,
+    required this.statusTone,
   });
 }
 

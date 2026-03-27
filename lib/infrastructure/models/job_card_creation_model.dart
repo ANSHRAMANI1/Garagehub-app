@@ -9,6 +9,9 @@ class JobCardCreationModel {
   String status;
   DateTime? createdAt;
   DateTime? completedAt;
+  String paymentStatus;
+  String paymentMethod;
+  DateTime? paymentUpdatedAt;
   int diagnosisDurationSeconds;
   int repairDurationSeconds;
   String activeTimerType;
@@ -59,6 +62,9 @@ class JobCardCreationModel {
     this.status = 'job_card_created',
     this.createdAt,
     this.completedAt,
+    this.paymentStatus = 'unpaid',
+    this.paymentMethod = '',
+    this.paymentUpdatedAt,
     this.diagnosisDurationSeconds = 0,
     this.repairDurationSeconds = 0,
     this.activeTimerType = '',
@@ -110,6 +116,9 @@ class JobCardCreationModel {
       'status': status,
       'createdAt': createdAt,
       'completedAt': completedAt,
+      'paymentStatus': paymentStatus,
+      'paymentMethod': paymentMethod,
+      'paymentUpdatedAt': paymentUpdatedAt,
       'diagnosisDurationSeconds': diagnosisDurationSeconds,
       'repairDurationSeconds': repairDurationSeconds,
       'activeTimerType': activeTimerType,
@@ -187,6 +196,7 @@ class JobCardCreationModel {
   }) {
     final DateTime? createdAt = _parseDateTime(json['createdAt']);
     final DateTime? completedAt = _parseDateTime(json['completedAt']);
+    final DateTime? paymentUpdatedAt = _parseDateTime(json['paymentUpdatedAt']);
 
     return JobCardCreationModel(
       id: id,
@@ -194,6 +204,9 @@ class JobCardCreationModel {
       status: json['status']?.toString() ?? JobCardStatus.jobCardCreated.value,
       createdAt: createdAt,
       completedAt: completedAt,
+      paymentStatus: json['paymentStatus']?.toString() ?? 'unpaid',
+      paymentMethod: json['paymentMethod']?.toString() ?? '',
+      paymentUpdatedAt: paymentUpdatedAt,
       diagnosisDurationSeconds: _parseInt(json['diagnosisDurationSeconds']),
       repairDurationSeconds: _parseInt(json['repairDurationSeconds']),
       activeTimerType: json['activeTimerType']?.toString() ?? '',

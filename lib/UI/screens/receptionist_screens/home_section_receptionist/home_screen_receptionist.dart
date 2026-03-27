@@ -2207,13 +2207,6 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
     HomeReceptionistController controller, {
     required double barHeight,
   }) {
-    final DateTime today = DateTime.now();
-    final DateTime yesterday = today.subtract(const Duration(days: 1));
-    final List<ReceptionistPaymentRecord> todayPayments = controller
-        .paymentRecordsForDay(today);
-    final List<ReceptionistPaymentRecord> yesterdayPayments = controller
-        .paymentRecordsForDay(yesterday);
-
     return RefreshIndicator(
       onRefresh: controller.refreshData,
       child: ListView(
@@ -2241,10 +2234,6 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
           SizedBox(height: screenHeight * 0.018),
           _buildRecentPaymentsPanel(
             controller,
-            todayPayments: todayPayments,
-            yesterdayPayments: yesterdayPayments,
-            todayTotal: controller.paymentTotalForDay(today),
-            yesterdayTotal: controller.paymentTotalForDay(yesterday),
           ),
         ],
       ),
@@ -2339,9 +2328,9 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                 ),
               ),
               Icon(
-                metric.title == 'Total income'
-                    ? Icons.trending_up_rounded
-                    : Icons.trending_down_rounded,
+                metric.title == 'Pending collection'
+                    ? Icons.trending_down_rounded
+                    : Icons.trending_up_rounded,
                 color: ColorConstants.black,
                 size: screenHeight * 0.017,
               ),
@@ -2371,13 +2360,7 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
     );
   }
 
-  Widget _buildRecentPaymentsPanel(
-    HomeReceptionistController controller, {
-    required List<ReceptionistPaymentRecord> todayPayments,
-    required List<ReceptionistPaymentRecord> yesterdayPayments,
-    required int todayTotal,
-    required int yesterdayTotal,
-  }) {
+  Widget _buildRecentPaymentsPanel(HomeReceptionistController controller) {
     return Container(
       padding: EdgeInsets.fromLTRB(
         screenWidth * 0.03,
@@ -2436,84 +2419,71 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
             ],
           ),
           SizedBox(height: screenHeight * 0.018),
-          _buildPaymentDaySection(
+          _buildPaymentSummaryRow(
             controller,
-            title: AppConstants.todayText.tr,
-            totalAmount: todayTotal,
-            records: todayPayments,
+            title: 'Collected',
+            amount: controller.totalPaidAmount(),
           ),
-          SizedBox(height: screenHeight * 0.018),
-          _buildPaymentDaySection(
+          SizedBox(height: screenHeight * 0.012),
+          _buildPaymentSummaryRow(
             controller,
-            title: AppConstants.yesterdayText.tr,
-            totalAmount: yesterdayTotal,
-            records: yesterdayPayments,
+            title: 'Outstanding',
+            amount: controller.totalPendingAmount(),
           ),
+          SizedBox(height: screenHeight * 0.02),
+          if (controller.filteredEarningItems.isEmpty)
+            Text(
+              'No completed job cards yet',
+              style: TextStyle(
+                fontSize: 13,
+                color: ColorConstants.grey888,
+                fontFamily: FontConstant.archivoRegular,
+              ),
+            )
+          else
+            ...controller.filteredEarningItems.map(
+              (ReceptionistEarningItem item) =>
+                  _buildPaymentRow(controller, item),
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildPaymentDaySection(
+  Widget _buildPaymentSummaryRow(
     HomeReceptionistController controller, {
     required String title,
-    required int totalAmount,
-    required List<ReceptionistPaymentRecord> records,
+    required int amount,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 18,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoMedium,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Text(
-              controller.formatCurrency(totalAmount),
-              style: TextStyle(
-                fontSize: 17,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoBold,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: screenHeight * 0.014),
-        if (records.isEmpty)
-          Text(
-            'No payments available',
-            style: TextStyle(
-              fontSize: 13,
-              color: ColorConstants.grey888,
-              fontFamily: FontConstant.archivoRegular,
-            ),
-          )
-        else
-          ...records.map(
-            (ReceptionistPaymentRecord record) =>
-                _buildPaymentRow(controller, record),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 16,
+            color: ColorConstants.black,
+            fontFamily: FontConstant.archivoMedium,
+            fontWeight: FontWeight.w600,
           ),
+        ),
+        Text(
+          controller.formatCurrency(amount),
+          style: TextStyle(
+            fontSize: 16,
+            color: ColorConstants.black,
+            fontFamily: FontConstant.archivoBold,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildPaymentRow(
     HomeReceptionistController controller,
-    ReceptionistPaymentRecord record,
+    ReceptionistEarningItem record,
   ) {
-    final bool isPositive = record.amount >= 0;
-    final Color amountColor = isPositive
-        ? ColorConstants.black
-        : ColorConstants.redError;
-
     return Container(
       padding: EdgeInsets.symmetric(vertical: screenHeight * 0.012),
       decoration: BoxDecoration(
@@ -2554,7 +2524,7 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
                 ),
                 SizedBox(height: screenHeight * 0.003),
                 Text(
-                  record.timeLabel,
+                  '${record.id} • ${record.vehicleNumber}',
                   style: TextStyle(
                     fontSize: 11,
                     color: ColorConstants.greyBB,
@@ -2565,38 +2535,138 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
             ),
           ),
           Expanded(
+            flex: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: screenWidth * 0.022,
+                    vertical: screenHeight * 0.006,
+                  ),
+                  decoration: BoxDecoration(
+                    color: record.statusTone.backgroundColor,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    controller.earningStatusLabel(record.paymentStatus),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: record.statusTone.textColor,
+                      fontFamily: FontConstant.archivoMedium,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.006),
+                Text(
+                  controller.earningSubtitle(record),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: ColorConstants.grey888,
+                    fontFamily: FontConstant.archivoRegular,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
             flex: 2,
-            child: Text(
-              record.paymentMethod,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoRegular,
+              child: PopupMenuButton<String>(
+              tooltip: 'Edit payment status',
+              onSelected: (String value) async {
+                switch (value) {
+                  case 'paid_cash':
+                    await controller.updateEarningPaymentStatus(
+                      record,
+                      status: 'paid',
+                      paymentMethod: 'Cash',
+                    );
+                    break;
+                  case 'paid_card':
+                    await controller.updateEarningPaymentStatus(
+                      record,
+                      status: 'paid',
+                      paymentMethod: 'Card',
+                    );
+                    break;
+                  case 'paid_upi':
+                    await controller.updateEarningPaymentStatus(
+                      record,
+                      status: 'paid',
+                      paymentMethod: 'UPI',
+                    );
+                    break;
+                  case 'unpaid':
+                    await controller.updateEarningPaymentStatus(
+                      record,
+                      status: 'unpaid',
+                    );
+                    break;
+                }
+              },
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                const PopupMenuItem<String>(
+                  value: 'paid_cash',
+                  child: Text('Mark paid by Cash'),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'paid_card',
+                  child: Text('Mark paid by Card'),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'paid_upi',
+                  child: Text('Mark paid by UPI'),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'unpaid',
+                  child: Text('Mark as unpaid'),
+                ),
+              ],
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.022,
+                  vertical: screenHeight * 0.01,
+                ),
+                decoration: BoxDecoration(
+                  color: ColorConstants.primaryBtnLightColor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.edit_outlined,
+                      size: screenHeight * 0.018,
+                      color: ColorConstants.primaryBtnColor,
+                    ),
+                    SizedBox(width: screenWidth * 0.01),
+                    Text(
+                      'Edit',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: ColorConstants.primaryBtnColor,
+                        fontFamily: FontConstant.archivoMedium,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           Expanded(
             flex: 2,
             child: Text(
-              record.paymentStatus,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                color: ColorConstants.black,
-                fontFamily: FontConstant.archivoRegular,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              '${isPositive ? '+' : '-'} ${controller.formatCurrency(record.amount.abs())}',
+              controller.formatCurrency(record.amount),
               textAlign: TextAlign.right,
               style: TextStyle(
                 fontSize: 13,
-                color: amountColor,
-                fontFamily: FontConstant.archivoMedium,
+                color: ColorConstants.black,
+                fontFamily: FontConstant.archivoBold,
                 fontWeight: FontWeight.w600,
               ),
             ),

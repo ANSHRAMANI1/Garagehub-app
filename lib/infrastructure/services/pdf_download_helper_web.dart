@@ -4,9 +4,13 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:html' as html;
 
-Future<String?> savePdfBytes(Uint8List bytes, String fileName) async {
+Future<String?> saveFileBytes(
+  Uint8List bytes,
+  String fileName, {
+  String mimeType = 'application/octet-stream',
+}) async {
   final String base64Data = base64Encode(bytes);
-  final String href = 'data:application/pdf;base64,$base64Data';
+  final String href = 'data:$mimeType;base64,$base64Data';
 
   final html.AnchorElement anchor = html.AnchorElement(href: href)
     ..download = fileName
@@ -17,4 +21,8 @@ Future<String?> savePdfBytes(Uint8List bytes, String fileName) async {
   anchor.remove();
 
   return fileName;
+}
+
+Future<String?> savePdfBytes(Uint8List bytes, String fileName) async {
+  return saveFileBytes(bytes, fileName, mimeType: 'application/pdf');
 }

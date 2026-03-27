@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:typed_data';
 
+import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -19,6 +21,7 @@ import 'package:garage_hub/infrastructure/services/billing_service.dart';
 import 'package:garage_hub/infrastructure/services/customer_service.dart';
 import 'package:garage_hub/infrastructure/services/inventory_service.dart';
 import 'package:garage_hub/infrastructure/services/job_card_service.dart';
+import 'package:garage_hub/infrastructure/services/pdf_download_helper.dart';
 import 'package:garage_hub/infrastructure/shared/shared_preference_service.dart';
 
 class HomeReceptionistController extends GetxController {
@@ -47,10 +50,10 @@ class HomeReceptionistController extends GetxController {
   final List<ReceptionistJobCardItem> jobCards = <ReceptionistJobCardItem>[];
   final List<ReceptionistBillingItem> billingItems =
       <ReceptionistBillingItem>[];
+  final List<ReceptionistEarningItem> earningItems =
+      <ReceptionistEarningItem>[];
   final List<ReceptionistEarningMetric> earningMetrics =
       <ReceptionistEarningMetric>[];
-  final List<ReceptionistPaymentRecord> paymentRecords =
-      <ReceptionistPaymentRecord>[];
   final List<ReceptionistCustomerItem> customers = <ReceptionistCustomerItem>[];
   final List<ReceptionistInventoryItem> partItems =
       <ReceptionistInventoryItem>[];
@@ -71,8 +74,8 @@ class HomeReceptionistController extends GetxController {
       <ReceptionistInventoryItem>[];
   List<ReceptionistInventoryItem> filteredPurchaseOrderItems =
       <ReceptionistInventoryItem>[];
-  List<ReceptionistPaymentRecord> filteredPaymentRecords =
-      <ReceptionistPaymentRecord>[];
+  List<ReceptionistEarningItem> filteredEarningItems =
+      <ReceptionistEarningItem>[];
   String selectedJobCardFilter = 'All';
   String selectedBillingFilter = 'All';
   String selectedCustomerFilter = 'All';
@@ -142,36 +145,34 @@ class HomeReceptionistController extends GetxController {
   }
 
   void _loadDemoData() {
-    final DateTime now = DateTime.now();
-
     stats
       ..clear()
       ..addAll(<ReceptionistStatItem>[
         const ReceptionistStatItem(
           titleKey: AppConstants.totalCreatedJobsText,
           subtitleKey: AppConstants.thisMonthText,
-          value: 72,
+          value: 0,
           leadingIcon: Icons.assignment_outlined,
           trailingIcon: Icons.trending_up_rounded,
         ),
         const ReceptionistStatItem(
           titleKey: AppConstants.totalCompleteJobsText,
           subtitleKey: AppConstants.thisMonthText,
-          value: 72,
+          value: 0,
           leadingIcon: Icons.check_circle_outline,
           trailingIcon: Icons.trending_up_rounded,
         ),
         const ReceptionistStatItem(
           titleKey: AppConstants.totalPendingJobsText,
           subtitleKey: AppConstants.thisMonthText,
-          value: 72,
+          value: 0,
           leadingIcon: Icons.pending_actions_outlined,
           trailingIcon: Icons.trending_up_rounded,
         ),
         const ReceptionistStatItem(
           titleKey: AppConstants.totalEarningText,
           subtitleKey: AppConstants.thisMonthText,
-          value: 290000,
+          value: 0,
           leadingIcon: Icons.account_balance_wallet_outlined,
           trailingIcon: Icons.trending_up_rounded,
         ),
@@ -188,81 +189,20 @@ class HomeReceptionistController extends GetxController {
         ReceptionistEarningMetric(
           title: 'Total Earning',
           subtitle: 'This month',
-          value: formatCurrency(290000),
+          value: formatCurrency(0),
           icon: Icons.account_balance_wallet_outlined,
         ),
-        const ReceptionistEarningMetric(
-          title: 'Total income',
+        ReceptionistEarningMetric(
+          title: 'Paid jobs',
           subtitle: 'This month',
-          value: '72',
+          value: '0',
           icon: Icons.trending_up_rounded,
         ),
-        const ReceptionistEarningMetric(
-          title: 'Total expense',
+        ReceptionistEarningMetric(
+          title: 'Pending collection',
           subtitle: 'This month',
-          value: '72',
+          value: formatCurrency(0),
           icon: Icons.trending_down_rounded,
-        ),
-      ]);
-
-    paymentRecords
-      ..clear()
-      ..addAll(<ReceptionistPaymentRecord>[
-        ReceptionistPaymentRecord(
-          customerName: 'Ravi Patel',
-          timeLabel: '18.35',
-          paymentMethod: 'Cash',
-          paymentStatus: 'Paid',
-          amount: 2000,
-          timestamp: DateTime(now.year, now.month, now.day, 18, 35),
-        ),
-        ReceptionistPaymentRecord(
-          customerName: 'Rakesh Kushwaha',
-          timeLabel: '12.00',
-          paymentMethod: 'Card',
-          paymentStatus: 'Failed',
-          amount: -200,
-          timestamp: DateTime(now.year, now.month, now.day, 12, 0),
-        ),
-        ReceptionistPaymentRecord(
-          customerName: 'Ravi Patel',
-          timeLabel: '10.45',
-          paymentMethod: 'Card',
-          paymentStatus: 'Paid',
-          amount: 3000,
-          timestamp: DateTime(now.year, now.month, now.day, 10, 45),
-        ),
-        ReceptionistPaymentRecord(
-          customerName: 'Ravi Patel',
-          timeLabel: '9.00',
-          paymentMethod: 'Check',
-          paymentStatus: 'Paid',
-          amount: 2500,
-          timestamp: DateTime(now.year, now.month, now.day, 9, 0),
-        ),
-        ReceptionistPaymentRecord(
-          customerName: 'Ravi Patel',
-          timeLabel: '18.35',
-          paymentMethod: 'Check',
-          paymentStatus: 'Paid',
-          amount: 2000,
-          timestamp: DateTime(now.year, now.month, now.day - 1, 18, 35),
-        ),
-        ReceptionistPaymentRecord(
-          customerName: 'Ravi Patel',
-          timeLabel: '10.45',
-          paymentMethod: 'Cash',
-          paymentStatus: 'Failed',
-          amount: -200,
-          timestamp: DateTime(now.year, now.month, now.day - 1, 10, 45),
-        ),
-        ReceptionistPaymentRecord(
-          customerName: 'Ravi Patel',
-          timeLabel: '9.00',
-          paymentMethod: 'Check',
-          paymentStatus: 'Paid',
-          amount: 2500,
-          timestamp: DateTime(now.year, now.month, now.day - 1, 9, 0),
         ),
       ]);
 
@@ -271,9 +211,7 @@ class HomeReceptionistController extends GetxController {
     filteredPurchaseOrderItems = List<ReceptionistInventoryItem>.from(
       purchaseOrderItems,
     );
-    filteredPaymentRecords = List<ReceptionistPaymentRecord>.from(
-      paymentRecords,
-    );
+    filteredEarningItems = List<ReceptionistEarningItem>.from(earningItems);
   }
 
   void _listenJobCards() {
@@ -286,6 +224,7 @@ class HomeReceptionistController extends GetxController {
       jobCards
         ..clear()
         ..addAll(mappedItems);
+      _syncEarningsFromJobCards(data);
       _applySearch();
       update();
     });
@@ -471,6 +410,149 @@ class HomeReceptionistController extends GetxController {
     );
   }
 
+  void _syncEarningsFromJobCards(List<JobCardCreationModel> data) {
+    final List<JobCardCreationModel> completedJobs = data.where((
+      JobCardCreationModel jobCard,
+    ) {
+      return jobCard.statusEnum == JobCardStatus.completed;
+    }).toList()
+      ..sort(
+        (JobCardCreationModel a, JobCardCreationModel b) =>
+            (b.completedAt ?? b.createdAt ?? DateTime.now()).compareTo(
+              a.completedAt ?? a.createdAt ?? DateTime.now(),
+            ),
+      );
+
+    earningItems
+      ..clear()
+      ..addAll(completedJobs.map(_mapJobCardToEarningItem));
+
+    _rebuildEarningMetrics(completedJobs);
+    _rebuildStats(data, completedJobs);
+  }
+
+  ReceptionistEarningItem _mapJobCardToEarningItem(JobCardCreationModel model) {
+    final String paymentStatus = _normalizedPaymentStatus(model.paymentStatus);
+    return ReceptionistEarningItem(
+      jobCard: model,
+      id: model.jobCardNumber.isNotEmpty ? model.jobCardNumber : model.id,
+      customerName: model.customerName,
+      vehicleNumber: model.vehicleNumber,
+      paymentStatus: paymentStatus,
+      paymentMethod: model.paymentMethod.trim(),
+      amount: _parseAmount(model.laborCost) + _parseAmount(model.partsCost),
+      completedAt: model.completedAt ?? model.createdAt ?? DateTime.now(),
+      paymentUpdatedAt: model.paymentUpdatedAt,
+      statusTone: _earningStatusTone(paymentStatus),
+    );
+  }
+
+  void _rebuildEarningMetrics(List<JobCardCreationModel> completedJobs) {
+    final DateTime now = DateTime.now();
+    final List<JobCardCreationModel> thisMonthJobs = completedJobs.where((
+      JobCardCreationModel jobCard,
+    ) {
+      final DateTime date = jobCard.completedAt ?? jobCard.createdAt ?? now;
+      return date.year == now.year && date.month == now.month;
+    }).toList();
+
+    int totalEarnings = 0;
+    int pendingCollection = 0;
+    int paidJobs = 0;
+
+    for (final JobCardCreationModel jobCard in thisMonthJobs) {
+      final int amount = _parseAmount(jobCard.laborCost) + _parseAmount(jobCard.partsCost);
+      totalEarnings += amount;
+      if (_normalizedPaymentStatus(jobCard.paymentStatus) == 'paid') {
+        paidJobs += 1;
+      } else {
+        pendingCollection += amount;
+      }
+    }
+
+    earningMetrics
+      ..clear()
+      ..addAll(<ReceptionistEarningMetric>[
+        ReceptionistEarningMetric(
+          title: 'Total earnings',
+          subtitle: 'Completed this month',
+          value: formatCurrency(totalEarnings),
+          icon: Icons.account_balance_wallet_outlined,
+        ),
+        ReceptionistEarningMetric(
+          title: 'Paid jobs',
+          subtitle: 'Closed this month',
+          value: paidJobs.toString(),
+          icon: Icons.trending_up_rounded,
+        ),
+        ReceptionistEarningMetric(
+          title: 'Pending collection',
+          subtitle: 'Unpaid completed jobs',
+          value: formatCurrency(pendingCollection),
+          icon: Icons.pending_actions_outlined,
+        ),
+      ]);
+  }
+
+  void _rebuildStats(
+    List<JobCardCreationModel> allJobs,
+    List<JobCardCreationModel> completedJobs,
+  ) {
+    final DateTime now = DateTime.now();
+    final List<JobCardCreationModel> thisMonthJobs = allJobs.where((
+      JobCardCreationModel jobCard,
+    ) {
+      final DateTime date = jobCard.createdAt ?? now;
+      return date.year == now.year && date.month == now.month;
+    }).toList();
+    final int completedThisMonth = completedJobs.where((JobCardCreationModel jobCard) {
+      final DateTime date = jobCard.completedAt ?? jobCard.createdAt ?? now;
+      return date.year == now.year && date.month == now.month;
+    }).length;
+    final int pendingThisMonth = thisMonthJobs.where((JobCardCreationModel jobCard) {
+      return jobCard.statusEnum != JobCardStatus.completed;
+    }).length;
+    final int totalEarning = completedJobs.fold<int>(0, (
+      int total,
+      JobCardCreationModel jobCard,
+    ) {
+      return total + _parseAmount(jobCard.laborCost) + _parseAmount(jobCard.partsCost);
+    });
+
+    stats
+      ..clear()
+      ..addAll(<ReceptionistStatItem>[
+        ReceptionistStatItem(
+          titleKey: AppConstants.totalCreatedJobsText,
+          subtitleKey: AppConstants.thisMonthText,
+          value: thisMonthJobs.length,
+          leadingIcon: Icons.assignment_outlined,
+          trailingIcon: Icons.trending_up_rounded,
+        ),
+        ReceptionistStatItem(
+          titleKey: AppConstants.totalCompleteJobsText,
+          subtitleKey: AppConstants.thisMonthText,
+          value: completedThisMonth,
+          leadingIcon: Icons.check_circle_outline,
+          trailingIcon: Icons.trending_up_rounded,
+        ),
+        ReceptionistStatItem(
+          titleKey: AppConstants.totalPendingJobsText,
+          subtitleKey: AppConstants.thisMonthText,
+          value: pendingThisMonth,
+          leadingIcon: Icons.pending_actions_outlined,
+          trailingIcon: Icons.trending_up_rounded,
+        ),
+        ReceptionistStatItem(
+          titleKey: AppConstants.totalEarningText,
+          subtitleKey: AppConstants.thisMonthText,
+          value: totalEarning,
+          leadingIcon: Icons.account_balance_wallet_outlined,
+          trailingIcon: Icons.trending_up_rounded,
+        ),
+      ]);
+  }
+
   int _parseAmount(String value) {
     final String cleaned = value.replaceAll(RegExp('[^0-9]'), '');
     return int.tryParse(cleaned) ?? 0;
@@ -523,6 +605,22 @@ class HomeReceptionistController extends GetxController {
         return const ReceptionistStatusTone(
           backgroundColor: ColorConstants.primaryBtnLightColor,
           textColor: ColorConstants.primaryBtnColor,
+        );
+    }
+  }
+
+  ReceptionistStatusTone _earningStatusTone(String status) {
+    switch (status) {
+      case 'paid':
+        return const ReceptionistStatusTone(
+          backgroundColor: ColorConstants.primaryBtnLightColor,
+          textColor: ColorConstants.primaryBtnColor,
+        );
+      case 'unpaid':
+      default:
+        return const ReceptionistStatusTone(
+          backgroundColor: ColorConstants.greyF5,
+          textColor: ColorConstants.grey7F,
         );
     }
   }
@@ -884,6 +982,17 @@ class HomeReceptionistController extends GetxController {
           item.statusLabel.toLowerCase().contains(query);
     }).toList();
 
+    filteredEarningItems = earningItems.where((ReceptionistEarningItem item) {
+      if (query.isEmpty) {
+        return true;
+      }
+      return item.id.toLowerCase().contains(query) ||
+          item.customerName.toLowerCase().contains(query) ||
+          item.vehicleNumber.toLowerCase().contains(query) ||
+          item.paymentStatus.toLowerCase().contains(query) ||
+          item.paymentMethod.toLowerCase().contains(query);
+    }).toList();
+
     filteredCustomers = customers.where((ReceptionistCustomerItem customer) {
       if (!_matchesCustomerFilter(customer)) {
         return false;
@@ -955,21 +1064,6 @@ class HomeReceptionistController extends GetxController {
           );
     }).toList();
 
-    filteredPaymentRecords = paymentRecords.where((
-      ReceptionistPaymentRecord record,
-    ) {
-      if (query.isEmpty) {
-        return true;
-      }
-      final String amountLabel = formatCurrency(
-        record.amount.abs(),
-      ).toLowerCase();
-      return record.customerName.toLowerCase().contains(query) ||
-          record.timeLabel.toLowerCase().contains(query) ||
-          record.paymentMethod.toLowerCase().contains(query) ||
-          record.paymentStatus.toLowerCase().contains(query) ||
-          amountLabel.contains(query);
-    }).toList();
   }
 
   bool _matchesJobCardFilter(ReceptionistJobCardItem card) {
@@ -1345,25 +1439,156 @@ class HomeReceptionistController extends GetxController {
     }
   }
 
-  void onExportEarningsTap() {
-    Get.snackbar('Export', 'Export list feature coming soon.');
+  Future<void> onExportEarningsTap() async {
+    if (filteredEarningItems.isEmpty) {
+      Get.snackbar('Export', 'No earnings data available to export.');
+      return;
+    }
+
+    Get.snackbar('Export', 'Preparing earnings export...');
+
+    try {
+      final Uint8List bytes = _buildEarningsExcelBytes();
+      final String timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+      final String fileName = 'receptionist_earnings_$timestamp.xlsx';
+      final String? filePath = await saveFileBytes(
+        bytes,
+        fileName,
+        mimeType:
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+
+      if (filePath == null || filePath.trim().isEmpty) {
+        throw StateError('Unable to save export file.');
+      }
+
+      Get.snackbar(
+        AppConstants.successText.tr,
+        'Earnings list exported successfully.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: ColorConstants.greenSuccess,
+        colorText: ColorConstants.white,
+      );
+    } catch (e) {
+      log('ReceptionistHome → Error exporting earnings list: $e');
+      Get.snackbar(
+        AppConstants.errorText.tr,
+        'Unable to export earnings list right now.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
   }
 
-  List<ReceptionistPaymentRecord> paymentRecordsForDay(DateTime day) {
-    return filteredPaymentRecords.where((ReceptionistPaymentRecord record) {
-      return record.timestamp.year == day.year &&
-          record.timestamp.month == day.month &&
-          record.timestamp.day == day.day;
-    }).toList()..sort(
-      (ReceptionistPaymentRecord a, ReceptionistPaymentRecord b) =>
-          b.timestamp.compareTo(a.timestamp),
+  Uint8List _buildEarningsExcelBytes() {
+    final Excel excel = Excel.createExcel();
+    final Sheet sheet = excel['Earnings'];
+
+    sheet.appendRow(<CellValue>[
+      TextCellValue('Job Card ID'),
+      TextCellValue('Customer Name'),
+      TextCellValue('Vehicle Number'),
+      TextCellValue('Amount'),
+      TextCellValue('Payment Status'),
+      TextCellValue('Payment Method'),
+      TextCellValue('Completed At'),
+      TextCellValue('Payment Updated At'),
+    ]);
+
+    for (final ReceptionistEarningItem item in filteredEarningItems) {
+      sheet.appendRow(<CellValue>[
+        TextCellValue(item.id),
+        TextCellValue(item.customerName),
+        TextCellValue(item.vehicleNumber),
+        IntCellValue(item.amount),
+        TextCellValue(earningStatusLabel(item.paymentStatus)),
+        TextCellValue(
+          item.paymentMethod.trim().isEmpty ? '-' : item.paymentMethod.trim(),
+        ),
+        TextCellValue(formatDate(item.completedAt)),
+        TextCellValue(
+          item.paymentUpdatedAt == null ? '-' : formatDate(item.paymentUpdatedAt!),
+        ),
+      ]);
+    }
+
+    final List<int>? bytes = excel.encode();
+    if (bytes == null || bytes.isEmpty) {
+      throw StateError('Unable to build earnings spreadsheet.');
+    }
+    return Uint8List.fromList(bytes);
+  }
+
+  String earningStatusLabel(String status) {
+    switch (_normalizedPaymentStatus(status)) {
+      case 'paid':
+        return 'Paid';
+      case 'unpaid':
+      default:
+        return 'Unpaid';
+    }
+  }
+
+  String earningSubtitle(ReceptionistEarningItem item) {
+    final String completedLabel = 'Completed ${formatDate(item.completedAt)}';
+    if (_normalizedPaymentStatus(item.paymentStatus) != 'paid' ||
+        item.paymentMethod.trim().isEmpty ||
+        item.paymentUpdatedAt == null) {
+      return completedLabel;
+    }
+    return 'Paid by ${item.paymentMethod} on ${formatDate(item.paymentUpdatedAt!)}';
+  }
+
+  Future<void> updateEarningPaymentStatus(
+    ReceptionistEarningItem item, {
+    required String status,
+    String paymentMethod = '',
+  }) async {
+    try {
+      await _jobCardService.updatePaymentDetails(
+        item.jobCard.id,
+        paymentStatus: status,
+        paymentMethod: paymentMethod,
+      );
+      Get.snackbar(
+        AppConstants.successText.tr,
+        'Payment status updated to ${earningStatusLabel(status)}.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: ColorConstants.greenSuccess,
+        colorText: ColorConstants.white,
+      );
+    } catch (e) {
+      log('ReceptionistHome → Error updating payment status: $e');
+      Get.snackbar(
+        AppConstants.errorText.tr,
+        'Unable to update payment status right now.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
+  String _normalizedPaymentStatus(String status) {
+    final String normalized = status.trim().toLowerCase();
+    if (normalized == 'paid') {
+      return 'paid';
+    }
+    return 'unpaid';
+  }
+
+  int totalPaidAmount() {
+    return earningItems.fold<int>(
+      0,
+      (int total, ReceptionistEarningItem item) => total + (
+        _normalizedPaymentStatus(item.paymentStatus) == 'paid' ? item.amount : 0
+      ),
     );
   }
 
-  int paymentTotalForDay(DateTime day) {
-    return paymentRecordsForDay(day).fold<int>(
+  int totalPendingAmount() {
+    return earningItems.fold<int>(
       0,
-      (int total, ReceptionistPaymentRecord record) => total + record.amount,
+      (int total, ReceptionistEarningItem item) => total + (
+        _normalizedPaymentStatus(item.paymentStatus) == 'paid' ? 0 : item.amount
+      ),
     );
   }
 

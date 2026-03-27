@@ -194,6 +194,13 @@ class JobCardService {
         'completedAt': status == JobCardStatus.completed
             ? FieldValue.serverTimestamp()
             : FieldValue.delete(),
+        'paymentStatus': status == JobCardStatus.completed
+            ? 'unpaid'
+            : FieldValue.delete(),
+        'paymentMethod': FieldValue.delete(),
+        'paymentUpdatedAt': status == JobCardStatus.completed
+            ? FieldValue.serverTimestamp()
+            : FieldValue.delete(),
         'declineReasons': status == JobCardStatus.estimationDeclined
             ? (declineReasons ?? <String>[])
             : FieldValue.delete(),
@@ -217,6 +224,21 @@ class JobCardService {
         );
       }
     }
+  }
+
+  Future<void> updatePaymentDetails(
+    String documentId, {
+    required String paymentStatus,
+    String paymentMethod = '',
+  }) async {
+    final String normalizedStatus = paymentStatus.trim().toLowerCase();
+    await _firestore.collection(_collection).doc(documentId).update(
+      <String, dynamic>{
+        'paymentStatus': normalizedStatus.isEmpty ? 'unpaid' : normalizedStatus,
+        'paymentMethod': paymentMethod.trim(),
+        'paymentUpdatedAt': FieldValue.serverTimestamp(),
+      },
+    );
   }
 
   Future<void> startDiagnosisTimer(String documentId) async {
