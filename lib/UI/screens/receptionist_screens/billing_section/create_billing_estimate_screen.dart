@@ -528,7 +528,7 @@ class _DropdownField extends StatelessWidget {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
-          value: selectedKey,
+          value: items.contains(selectedKey) ? selectedKey : null,
           isExpanded: true,
           icon: Icon(
             Icons.keyboard_arrow_down_rounded,

@@ -10,6 +10,7 @@ import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
+import 'package:garage_hub/infrastructure/services/dropdown_config_service.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'inventory_manager_parts_controller.dart';
@@ -38,6 +39,9 @@ class _InventoryManagerAddPartScreenState
   String existingImageUrl = '';
   XFile? selectedImage;
   Uint8List? selectedImageBytes;
+  List<String> get _categoryOptions => DropdownConfigService.to.partCategoryOptions;
+  List<String> get _manufacturerOptions =>
+      DropdownConfigService.to.manufacturerOptions;
 
   @override
   void initState() {
@@ -199,7 +203,10 @@ class _InventoryManagerAddPartScreenState
             SizedBox(height: screenHeight * 0.008),
             AppTextField(
               controller: categoryController,
-              hintText: 'Enter category',
+              hintText: 'Select category',
+              readOnly: true,
+              onTap: _pickCategory,
+              suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
             ),
             SizedBox(height: screenHeight * 0.016),
             _buildLabel('Vendor'),
@@ -232,7 +239,10 @@ class _InventoryManagerAddPartScreenState
             SizedBox(height: screenHeight * 0.008),
             AppTextField(
               controller: manufacturerController,
-              hintText: 'Enter Manufacturer name',
+              hintText: 'Select manufacturer name',
+              readOnly: true,
+              onTap: _pickManufacturer,
+              suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
             ),
             SizedBox(height: screenHeight * 0.016),
             _buildLabel('Warranty'),
@@ -288,6 +298,51 @@ class _InventoryManagerAddPartScreenState
     );
   }
 
+  Future<String?> _showSelector(String title, List<String> options) async {
+    return showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: ColorConstants.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (BuildContext context) {
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              screenWidth * 0.05,
+              screenHeight * 0.02,
+              screenWidth * 0.05,
+              screenHeight * 0.03,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: ColorConstants.black,
+                    fontFamily: FontConstant.archivoBold,
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.012),
+                ...options.map(
+                  (String option) => ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(option),
+                    onTap: () => Navigator.of(context).pop(option),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _pickVendor() async {
     final List<String> vendors = controller.vendorNames;
     final String? selected = await showModalBottomSheet<String>(
@@ -336,6 +391,30 @@ class _InventoryManagerAddPartScreenState
       return;
     }
     vendorController.text = selected;
+  }
+
+  Future<void> _pickCategory() async {
+    final String? selected = await _showSelector(
+      'Select category',
+      _categoryOptions,
+    );
+    if (selected == null) {
+      return;
+    }
+    categoryController.text = selected;
+    setState(() {});
+  }
+
+  Future<void> _pickManufacturer() async {
+    final String? selected = await _showSelector(
+      'Select manufacturer',
+      _manufacturerOptions,
+    );
+    if (selected == null) {
+      return;
+    }
+    manufacturerController.text = selected;
+    setState(() {});
   }
 
   Future<void> _pickDate() async {

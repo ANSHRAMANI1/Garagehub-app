@@ -73,6 +73,8 @@ import '../../../UI/screens/receptionist_screens/create_customer_section/create_
 import '../../../UI/screens/receptionist_screens/create_customer_section/create_customer_screen.dart';
 import '../../../UI/screens/receptionist_screens/customer_details_section/customer_details_binding.dart';
 import '../../../UI/screens/receptionist_screens/customer_details_section/customer_details_screen.dart';
+import '../../../UI/screens/receptionist_screens/dropdown_settings_section/dropdown_settings_binding.dart';
+import '../../../UI/screens/receptionist_screens/dropdown_settings_section/dropdown_settings_screen.dart';
 import '../../../UI/screens/receptionist_screens/inventory_section/add_part_screen.dart';
 import '../../../UI/screens/receptionist_screens/inventory_section/part_details_screen.dart';
 import '../../../UI/screens/receptionist_screens/inventory_section/add_vendor_screen.dart';
@@ -324,6 +326,11 @@ class AppPages {
     GetPage(
       name: RoutesConstants.addPurchaseOrderScreen,
       page: () => AppPopScope(child: const AddPurchaseOrderScreen()),
+    ),
+    GetPage(
+      name: RoutesConstants.dropdownSettingsScreen,
+      page: () => AppPopScope(child: const DropdownSettingsScreen()),
+      binding: DropdownSettingsBinding(),
     ),
     GetPage(
       name: RoutesConstants.purchaseOrderDetailsScreen,

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/models/job_card.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
@@ -37,6 +38,14 @@ class HomeController extends GetxController {
   List<JobCard> filteredJobCards = <JobCard>[];
   String selectedFilter = 'All';
   bool showFilterDropdown = false;
+
+  static const List<String> uploadImageFilters = <String>[
+    AppConstants.uploadImageFilterAll,
+    AppConstants.uploadImageFilterToday,
+    AppConstants.uploadImageFilterPending,
+    AppConstants.uploadImageFilterOnWorking,
+    AppConstants.uploadImageFilterCompleted,
+  ];
 
   @override
   void onInit() {
@@ -147,39 +156,45 @@ class HomeController extends GetxController {
       suggestedRepairReason: _valueOrFallback(model.recommendationReason),
       customerInfo: <DetailInfoRow>[
         DetailInfoRow(
-          label: 'Customer name',
+          label: AppConstants.customerNameText,
           value: _valueOrFallback(model.customerName),
         ),
-        DetailInfoRow(label: 'Email', value: _valueOrFallback(model.email)),
         DetailInfoRow(
-          label: 'Mobile no.',
+          label: AppConstants.emailText,
+          value: _valueOrFallback(model.email),
+        ),
+        DetailInfoRow(
+          label: AppConstants.mobileNumberText,
           value: _valueOrFallback(model.mobileNumber),
         ),
-        DetailInfoRow(label: 'Address', value: _valueOrFallback(model.address)),
+        DetailInfoRow(
+          label: AppConstants.addressText,
+          value: _valueOrFallback(model.address),
+        ),
       ],
       vehicleInfo: <DetailInfoRow>[
         DetailInfoRow(
-          label: 'Brand name',
+          label: AppConstants.brandNameText,
           value: _valueOrFallback(model.brandName),
         ),
         DetailInfoRow(
-          label: 'Vehicle type',
+          label: AppConstants.vehicleTypeText,
           value: _valueOrFallback(model.vehicleType),
         ),
         DetailInfoRow(
-          label: 'Vehicle no.',
+          label: AppConstants.vehicleNumberText,
           value: _valueOrFallback(model.vehicleNumber),
         ),
         DetailInfoRow(
-          label: 'Fuel type',
+          label: AppConstants.fuelTypeText,
           value: _valueOrFallback(model.fuelType),
         ),
         DetailInfoRow(
-          label: 'Vehicle make',
+          label: AppConstants.vehicleMakeText,
           value: _valueOrFallback(model.vehicleMake),
         ),
         DetailInfoRow(
-          label: 'Year of Manufacture',
+          label: AppConstants.yearOfManufactureText,
           value: _valueOrFallback(model.yearOfManufacture),
         ),
       ],
@@ -195,15 +210,22 @@ class HomeController extends GetxController {
       partsInfo: _buildPartsInfoRows(model),
       estimatedCost: <CostInfoRow>[
         CostInfoRow(
-          label: 'Labor cost',
+          label: AppConstants.laborCostText,
           value: _formatCurrency(_parseAmount(model.laborCost)),
         ),
         CostInfoRow(
-          label: 'Parts Cost',
+          label: AppConstants.partsCostText,
           value: _formatCurrency(_parseAmount(model.partsCost)),
         ),
-        const CostInfoRow(label: 'GST', value: '18 %'),
-        CostInfoRow(label: 'Total', value: total, isHighlighted: true),
+        const CostInfoRow(
+          label: AppConstants.gstText,
+          value: AppConstants.gstValueText,
+        ),
+        CostInfoRow(
+          label: AppConstants.totalText,
+          value: total,
+          isHighlighted: true,
+        ),
       ],
     );
   }
@@ -237,23 +259,23 @@ class HomeController extends GetxController {
   List<DetailInfoRow> _buildPartsInfoRows(JobCardCreationModel model) {
     final List<DetailInfoRow> rows = <DetailInfoRow>[
       DetailInfoRow(
-        label: 'Part code',
+        label: AppConstants.partCodeText,
         value: _valueOrFallback(model.partCode),
       ),
       DetailInfoRow(
-        label: 'Part name',
+        label: AppConstants.partNameText,
         value: _valueOrFallback(model.partName),
       ),
       DetailInfoRow(
-        label: 'Quantity Required',
+        label: AppConstants.quantityRequiredText,
         value: _valueOrFallback(model.quantityRequired),
       ),
       DetailInfoRow(
-        label: 'Price',
+        label: AppConstants.priceText,
         value: _formatCurrency(_parseAmount(model.partPrice)),
       ),
       DetailInfoRow(
-        label: 'Part request status',
+        label: AppConstants.partRequestStatusText,
         value: model.partRequestStatusEnum.label,
       ),
     ];
@@ -261,17 +283,19 @@ class HomeController extends GetxController {
     if (model.partRequestStatusEnum == JobCardPartRequestStatus.approved) {
       rows.addAll(<DetailInfoRow>[
         DetailInfoRow(
-          label: 'Issued quantity',
+          label: AppConstants.issuedQuantityText,
           value:
-              '${model.issuedQuantity} unit${model.issuedQuantity == 1 ? '' : 's'}',
+              '${model.issuedQuantity} ${model.issuedQuantity == 1 ? AppConstants.singularUnitText : AppConstants.pluralUnitsText}',
         ),
         DetailInfoRow(
-          label: 'Stock before issue',
-          value: '${model.stockAvailableBeforeIssue} units',
+          label: AppConstants.stockBeforeIssueText,
+          value:
+              '${model.stockAvailableBeforeIssue} ${AppConstants.pluralUnitsText}',
         ),
         DetailInfoRow(
-          label: 'Stock after issue',
-          value: '${model.stockAvailableAfterIssue} units',
+          label: AppConstants.stockAfterIssueText,
+          value:
+              '${model.stockAvailableAfterIssue} ${AppConstants.pluralUnitsText}',
         ),
       ]);
     }
@@ -282,34 +306,34 @@ class HomeController extends GetxController {
   List<JobCardTimelineItem> _buildTimelineItems(JobCardStatus status) {
     const List<JobCardTimelineItem> baseItems = <JobCardTimelineItem>[
       JobCardTimelineItem(
-        title: 'Job Card Created',
-        description: 'Customer drop-off and initial write-up.',
-        timestamp: '2025-12-09 / 09:30',
+        title: AppConstants.timelineJobCardCreatedTitle,
+        description: AppConstants.timelineJobCardCreatedDescription,
+        timestamp: AppConstants.sampleTimelineTimestamp,
       ),
       JobCardTimelineItem(
-        title: 'Diagnosis Started',
-        description: 'Vehicle moved to Bay 3.',
-        timestamp: '2025-12-09 / 09:30',
+        title: AppConstants.timelineDiagnosisStartedTitle,
+        description: AppConstants.timelineDiagnosisStartedDescription,
+        timestamp: AppConstants.sampleTimelineTimestamp,
       ),
       JobCardTimelineItem(
-        title: 'Estimate Approved',
-        description: 'Customer called and approved \$674.10 estimate.',
-        timestamp: '2025-12-09 / 09:30',
+        title: AppConstants.timelineEstimateApprovedTitle,
+        description: AppConstants.timelineEstimateApprovedDescription,
+        timestamp: AppConstants.sampleTimelineTimestamp,
       ),
       JobCardTimelineItem(
-        title: 'Work In Progress',
-        description: 'Old components removed; new parts installation began.',
-        timestamp: '2025-12-09 / 09:30',
+        title: AppConstants.timelineWorkInProgressTitle,
+        description: AppConstants.timelineWorkInProgressDescription,
+        timestamp: AppConstants.sampleTimelineTimestamp,
       ),
       JobCardTimelineItem(
-        title: 'Quality Check',
-        description: 'Test drive complete; all systems green.',
-        timestamp: '2025-12-09 / 09:30',
+        title: AppConstants.timelineQualityCheckTitle,
+        description: AppConstants.timelineQualityCheckDescription,
+        timestamp: AppConstants.sampleTimelineTimestamp,
       ),
       JobCardTimelineItem(
-        title: 'Ready for Pickup',
-        description: 'Vehicle cleaned and parked in pickup area.',
-        timestamp: '2025-12-09 / 09:30',
+        title: AppConstants.timelineReadyForPickupTitle,
+        description: AppConstants.timelineReadyForPickupDescription,
+        timestamp: AppConstants.sampleTimelineTimestamp,
       ),
     ];
 
@@ -343,7 +367,7 @@ class HomeController extends GetxController {
   void _filterJobCards() {
     Iterable<JobCard> results = jobCards;
 
-    if (selectedFilter != 'All') {
+    if (selectedFilter != AppConstants.uploadImageFilterAll) {
       final String pendingLabel = JobCardStatus.jobCardCreated.label
           .toLowerCase();
       final String diagnosisLabel = JobCardStatus.diagnosisStarted.label
@@ -353,11 +377,11 @@ class HomeController extends GetxController {
       final String testingLabel = JobCardStatus.testing.label.toLowerCase();
       final String completedLabel = JobCardStatus.completed.label.toLowerCase();
       switch (selectedFilter) {
-        case 'Today':
+        case AppConstants.uploadImageFilterToday:
           final String today = _dateFormatter.format(DateTime.now());
           results = results.where((JobCard card) => card.date == today);
           break;
-        case 'Pending':
+        case AppConstants.uploadImageFilterPending:
           results = results.where(
             (JobCard card) =>
                 card.statusLabel.toLowerCase() == pendingLabel ||
@@ -365,14 +389,14 @@ class HomeController extends GetxController {
                 card.statusLabel.toLowerCase() == approvalLabel,
           );
           break;
-        case 'On working':
+        case AppConstants.uploadImageFilterOnWorking:
           results = results.where(
             (JobCard card) =>
                 card.status == JobCardStatus.workInProgress ||
                 card.statusLabel.toLowerCase() == testingLabel,
           );
           break;
-        case 'Completed':
+        case AppConstants.uploadImageFilterCompleted:
           results = results.where(
             (JobCard card) => card.statusLabel.toLowerCase() == completedLabel,
           );
@@ -397,20 +421,20 @@ class HomeController extends GetxController {
   Color getStatusColor(String status) {
     switch (JobCardStatusX.fromValue(status)) {
       case JobCardStatus.jobCardCreated:
-        return Colors.blue;
+        return ColorConstants.blue;
       case JobCardStatus.diagnosisStarted:
-        return Colors.orange;
+        return ColorConstants.orange;
       case JobCardStatus.sentForApproval:
-        return Colors.red;
+        return ColorConstants.red;
       case JobCardStatus.estimationDeclined:
-        return Colors.redAccent;
+        return ColorConstants.redAccent;
       case JobCardStatus.estimateApproved:
       case JobCardStatus.workInProgress:
-        return Colors.purple;
+        return ColorConstants.purple;
       case JobCardStatus.testing:
-        return Colors.teal;
+        return ColorConstants.teal;
       case JobCardStatus.completed:
-        return Colors.green;
+        return ColorConstants.green;
     }
   }
 
@@ -451,7 +475,10 @@ class HomeController extends GetxController {
   /// Handle add tap
   void onAddTap() {
     // TODO: Navigate to add item screen
-    Get.snackbar('Add', 'Add functionality coming soon!');
+    Get.snackbar(
+      AppConstants.addSnackbarTitle,
+      AppConstants.addFunctionalityComingSoonText,
+    );
   }
 
   Future<void> onJobCardTap(JobCard jobCard) async {
@@ -477,14 +504,20 @@ class HomeController extends GetxController {
       await onImageCaptured(jobCard, image);
     } catch (error) {
       log('Error capturing image for ${jobCard.jobId}: $error');
-      Get.snackbar('Camera error', 'Unable to open camera right now.');
+      Get.snackbar(
+        AppConstants.cameraErrorTitle,
+        AppConstants.cameraUnavailableText,
+      );
     }
   }
 
   Future<void> onImageCaptured(JobCard jobCard, XFile image) async {
     log('Captured image for ${jobCard.jobId}: ${image.path}');
     if (jobCard.recordId.trim().isEmpty) {
-      Get.snackbar('Upload failed', 'Job card record was not found.');
+      Get.snackbar(
+        AppConstants.uploadFailedTitle,
+        AppConstants.jobCardRecordNotFoundText,
+      );
       return;
     }
     _showUploadLoader();
@@ -493,7 +526,10 @@ class HomeController extends GetxController {
       if (Get.isDialogOpen == true) {
         Get.back<void>();
       }
-      Get.snackbar('Uploaded', 'Image added to ${jobCard.jobId}.');
+      Get.snackbar(
+        AppConstants.uploadedTitle,
+        '${AppConstants.imageAddedToJobTextPrefix}${jobCard.jobId}.',
+      );
       await refreshData();
       final JobCard updatedJobCard = jobCards.firstWhere(
         (JobCard card) => card.recordId == jobCard.recordId,
@@ -508,7 +544,10 @@ class HomeController extends GetxController {
         Get.back<void>();
       }
       log('Error uploading image for ${jobCard.jobId}: $error');
-      Get.snackbar('Upload failed', 'Unable to add image to this job card.');
+      Get.snackbar(
+        AppConstants.uploadFailedTitle,
+        AppConstants.unableToAddImageToJobCardText,
+      );
     }
   }
 
@@ -517,19 +556,19 @@ class HomeController extends GetxController {
       PopScope(
         canPop: false,
         child: AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: ColorConstants.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          content: Row(
-            children: const <Widget>[
+          content: const Row(
+            children: <Widget>[
               SizedBox(
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(strokeWidth: 2.5),
               ),
               SizedBox(width: 16),
-              Expanded(child: Text('Uploading image to the card')),
+              Expanded(child: Text(AppConstants.uploadImageLoadingText)),
             ],
           ),
         ),
@@ -541,7 +580,10 @@ class HomeController extends GetxController {
   /// Handle view all activity tap
   void onViewAllActivityTap() {
     // TODO: Navigate to activity history screen
-    Get.snackbar('Activity', 'Activity history coming soon!');
+    Get.snackbar(
+      AppConstants.activityTitle,
+      AppConstants.activityHistoryComingSoonText,
+    );
   }
 
   /// Refresh data
@@ -565,7 +607,7 @@ class HomeController extends GetxController {
       await AuthService.to.signOutAndRedirectToLogin();
     } catch (e) {
       log('Error during logout: $e');
-      Get.snackbar('Error', 'Failed to logout');
+      Get.snackbar(AppConstants.errorTitle, AppConstants.failedToLogoutText);
     }
   }
 

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 
 class PermissionDialog extends StatelessWidget {

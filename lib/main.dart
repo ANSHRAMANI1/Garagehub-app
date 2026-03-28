@@ -23,6 +23,7 @@ import 'package:garage_hub/infrastructure/services/auth_service.dart';
 import 'package:garage_hub/infrastructure/services/app_notification_service.dart';
 import 'package:garage_hub/infrastructure/services/customer_service.dart';
 import 'package:garage_hub/infrastructure/services/billing_service.dart';
+import 'package:garage_hub/infrastructure/services/dropdown_config_service.dart';
 import 'package:garage_hub/infrastructure/services/inventory_service.dart';
 import 'package:garage_hub/infrastructure/services/profile_service.dart';
 import 'package:garage_hub/infrastructure/services/android_home_widget_service.dart';
@@ -213,6 +214,7 @@ class MyAppState extends State<MyApp> {
           Get.put(AppNotificationService());
           Get.put(BillingService());
           Get.put(CustomerService());
+          Get.put(DropdownConfigService());
           Get.put(InventoryService());
           Get.put(ProfileService());
         }),

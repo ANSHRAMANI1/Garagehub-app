@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
+import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/constants/image_constants.dart';
@@ -21,12 +22,12 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
           appBar: CommonAppBar(
-            title: 'Upload image to job',
+            title: AppConstants.uploadImageToJobScreenTitle,
             showBackButton: false,
             bottomHeight: screenHeight * 0.09,
             bottomChild: AppTextField(
               controller: controller.searchController,
-              hintText: 'Search job card, customer, vehicle',
+              hintText: AppConstants.uploadImageToJobSearchHint,
               onChanged: controller.onSearchChanged,
               keyboardType: TextInputType.text,
               textInputAction: TextInputAction.search,
@@ -90,30 +91,30 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
   void _showFilterPopup(UploadImageToJobController controller) {
     showDialog(
       context: Get.context!,
-      barrierColor: Colors.transparent,
+      barrierColor: ColorConstants.transparent,
       builder: (context) => Stack(
         children: [
           GestureDetector(
             onTap: () => Navigator.of(context).pop(),
-            child: Container(color: Colors.transparent),
+            child: Container(color: ColorConstants.transparent),
           ),
           Positioned(
             top: screenHeight * 0.08,
             right: screenWidth * 0.04,
             child: Theme(
               data: Theme.of(Get.context!).copyWith(
-                highlightColor: Colors.transparent,
-                splashColor: Colors.transparent,
-                hoverColor: Colors.transparent,
+                highlightColor: ColorConstants.transparent,
+                splashColor: ColorConstants.transparent,
+                hoverColor: ColorConstants.transparent,
               ),
               child: Container(
                 width: screenWidth * 0.4,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: ColorConstants.white,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.15),
+                      color: ColorConstants.blackWithAlpha15,
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -122,11 +123,14 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildFilterOption('All', controller),
-                    _buildFilterOption('Today', controller),
-                    _buildFilterOption('Pending', controller),
-                    _buildFilterOption('On working', controller),
-                    _buildFilterOption('Completed', controller),
+                    for (final String filter in <String>[
+                      AppConstants.uploadImageFilterAll,
+                      AppConstants.uploadImageFilterToday,
+                      AppConstants.uploadImageFilterPending,
+                      AppConstants.uploadImageFilterOnWorking,
+                      AppConstants.uploadImageFilterCompleted,
+                    ])
+                      _buildFilterOption(filter, controller),
                   ],
                 ),
               ),
@@ -187,8 +191,8 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
             SizedBox(height: screenHeight * 0.02),
             Text(
               isSearchActive
-                  ? 'No matching job cards'
-                  : 'No Job Cards Available',
+                  ? AppConstants.noMatchingJobCardsText
+                  : AppConstants.noJobCardsAvailableText,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
@@ -228,7 +232,7 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
+              color: ColorConstants.blackWithAlpha15,
               blurRadius: 20,
               offset: const Offset(0, 8),
               spreadRadius: 0,
@@ -238,7 +242,10 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04, vertical: screenWidth * 0.04),
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.04,
+                vertical: screenWidth * 0.04,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -282,7 +289,10 @@ class UploadImageToJobScreen extends GetView<UploadImageToJobController> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04, vertical: screenWidth * 0.04),
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.04,
+                vertical: screenWidth * 0.04,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [

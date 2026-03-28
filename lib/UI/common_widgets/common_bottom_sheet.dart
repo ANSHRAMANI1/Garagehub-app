@@ -44,7 +44,7 @@ class CommonBottomSheet extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: Colors.black,
+                    color: ColorConstants.black,
                     fontFamily: FontConstant.archivoMedium,
                   ),
                 ),
@@ -55,7 +55,7 @@ class CommonBottomSheet extends StatelessWidget {
                 child: Icon(
                   Icons.cancel_outlined,
                   size: h * 0.030,
-                  color: const Color(0xFF6A6A6A),
+                  color: ColorConstants.grey6A,
                 ),
               ),
             ],

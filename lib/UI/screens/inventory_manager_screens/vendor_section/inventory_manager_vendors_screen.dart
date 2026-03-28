@@ -90,7 +90,7 @@ class InventoryManagerVendorsScreen extends GetView<InventoryManagerVendorsContr
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        'All vendor',
+                        'All Vendors',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
@@ -254,44 +254,58 @@ class _VendorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: screenWidth * 0.42,
+      padding: EdgeInsets.fromLTRB(
+        screenWidth * 0.035,
+        screenHeight * 0.014,
+        screenWidth * 0.035,
+        screenHeight * 0.014,
+      ),
       decoration: BoxDecoration(
         color: ColorConstants.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: ColorConstants.greyE0),
+        border: Border.all(color: ColorConstants.greyE8),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: ColorConstants.blackWithAlpha06,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Align(
-            alignment: Alignment.topRight,
-            child: Container(
-              margin: const EdgeInsets.all(10),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: ColorConstants.primaryBtnLightColor,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                vendor.statusLabel,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: ColorConstants.grey7F,
-                  fontFamily: FontConstant.archivoRegular,
-                ),
-              ),
+          Text(
+            vendor.vendorName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13.5,
+              color: ColorConstants.grey7F,
+              fontFamily: FontConstant.archivoRegular,
             ),
           ),
+          SizedBox(height: screenHeight * 0.006),
+          Text(
+            vendor.categories.isEmpty ? 'No category assigned' : vendor.categories.first,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: ColorConstants.grey9B,
+              fontFamily: FontConstant.archivoRegular,
+            ),
+          ),
+          SizedBox(height: screenHeight * 0.012),
           Expanded(
             child: Center(
               child: vendor.logoUrl.trim().isNotEmpty
                   ? Padding(
-                      padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.02,
+                        vertical: screenHeight * 0.004,
+                      ),
                       child: Image.network(
                         vendor.logoUrl,
                         fit: BoxFit.contain,
@@ -301,54 +315,39 @@ class _VendorCard extends StatelessWidget {
                   : _buildBrandFallback(),
             ),
           ),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.fromLTRB(
-              screenWidth * 0.03,
-              screenHeight * 0.01,
-              screenWidth * 0.03,
-              screenHeight * 0.01,
-            ),
-            decoration: const BoxDecoration(
-              color: Color(0xFF353535),
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  vendor.vendorName,
+          SizedBox(height: screenHeight * 0.01),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  vendor.contactPersonName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: ColorConstants.white,
+                    color: ColorConstants.black,
                     fontFamily: FontConstant.archivoMedium,
                   ),
                 ),
-                SizedBox(height: screenHeight * 0.003),
-                Row(
-                  children: <Widget>[
-                    const Icon(
-                      Icons.subdirectory_arrow_right_rounded,
-                      size: 14,
-                      color: Color(0xFFD0D0D0),
-                    ),
-                    Expanded(
-                      child: Text(
-                        vendor.categories.isEmpty ? '-' : vendor.categories.first,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: const Color(0xFFD0D0D0),
-                          fontFamily: FontConstant.archivoRegular,
-                        ),
-                      ),
-                    ),
-                  ],
+              ),
+              SizedBox(width: screenWidth * 0.02),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: ColorConstants.primaryBtnLightColor,
+                  borderRadius: BorderRadius.circular(999),
                 ),
-              ],
-            ),
+                child: Text(
+                  vendor.statusLabel,
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    color: ColorConstants.grey7F,
+                    fontFamily: FontConstant.archivoRegular,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -356,15 +355,39 @@ class _VendorCard extends StatelessWidget {
   }
 
   Widget _buildBrandFallback() {
-    return Text(
-      'Castrol',
-      style: TextStyle(
-        fontSize: 28,
-        fontStyle: FontStyle.italic,
-        fontWeight: FontWeight.w700,
-        color: ColorConstants.grey8F,
-        fontFamily: FontConstant.archivoBold,
-      ),
+    return Stack(
+      alignment: Alignment.center,
+      children: <Widget>[
+        Container(
+          width: screenWidth * 0.15,
+          height: screenHeight * 0.085,
+          decoration: BoxDecoration(
+            color: ColorConstants.primaryBtnLightColor,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: ColorConstants.primaryBtnMediumLightColor),
+          ),
+        ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(
+              Icons.storefront_rounded,
+              size: screenHeight * 0.04,
+              color: ColorConstants.primaryBtnColor,
+            ),
+            SizedBox(height: screenHeight * 0.006),
+            Text(
+              vendor.vendorId,
+              style: TextStyle(
+                fontSize: 11,
+                color: ColorConstants.primaryBtnColor,
+                fontFamily: FontConstant.archivoMedium,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -1,11 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/models/billing_estimate_model.dart';
+import 'package:garage_hub/infrastructure/models/dropdown_config_model.dart';
 import 'package:garage_hub/infrastructure/services/billing_service.dart';
+import 'package:garage_hub/infrastructure/services/dropdown_config_service.dart';
 
 class CreateBillingEstimateController extends GetxController {
   final BillingService _billingService = BillingService.to;
+  final DropdownConfigService _dropdownConfigService = DropdownConfigService.to;
+  StreamSubscription<DropdownConfigModel>? _dropdownConfigSubscription;
 
   int currentStep = 0;
   bool isSubmitting = false;
@@ -33,17 +39,9 @@ class CreateBillingEstimateController extends GetxController {
       TextEditingController();
   final TextEditingController partPriceController = TextEditingController();
 
-  List<String> get vehicleTypeOptions => <String>[
-    AppConstants.vehicleTypeSedanText,
-    AppConstants.vehicleTypeSuvText,
-    AppConstants.vehicleTypeHatchbackText,
-  ];
+  List<String> get vehicleTypeOptions => _dropdownConfigService.vehicleTypeOptions;
 
-  List<String> get fuelTypeOptions => <String>[
-    AppConstants.fuelTypePetrolText,
-    AppConstants.fuelTypeDieselText,
-    AppConstants.fuelTypeElectricText,
-  ];
+  List<String> get fuelTypeOptions => _dropdownConfigService.fuelTypeOptions;
 
   List<String> get stepTitleKeys => <String>[
     AppConstants.customerInformationText,
@@ -56,6 +54,16 @@ class CreateBillingEstimateController extends GetxController {
   String get currentStepKey => stepTitleKeys[currentStep];
   String? get nextStepKey =>
       currentStep < totalSteps - 1 ? stepTitleKeys[currentStep + 1] : null;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _dropdownConfigSubscription = _dropdownConfigService.watchConfig().listen((
+      DropdownConfigModel _,
+    ) {
+      update();
+    });
+  }
 
   void onBackTap() {
     if (currentStep > 0) {
@@ -122,9 +130,9 @@ class CreateBillingEstimateController extends GetxController {
       mobileNumber: mobileNumberController.text.trim(),
       address: addressController.text.trim(),
       brandName: brandNameController.text.trim(),
-      vehicleType: selectedVehicleTypeKey?.tr ?? '',
+      vehicleType: selectedVehicleTypeKey ?? '',
       vehicleNumber: vehicleNumberController.text.trim(),
-      fuelType: selectedFuelTypeKey?.tr ?? '',
+      fuelType: selectedFuelTypeKey ?? '',
       vehicleMake: vehicleMakeController.text.trim(),
       yearOfManufacture: yearOfManufactureController.text.trim(),
       laborCost: _parseAmount(laborCostController.text),
@@ -144,6 +152,7 @@ class CreateBillingEstimateController extends GetxController {
 
   @override
   void onClose() {
+    _dropdownConfigSubscription?.cancel();
     customerNameController.dispose();
     emailController.dispose();
     mobileNumberController.dispose();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
 
@@ -32,7 +33,7 @@ class CommonLabelValueRow extends StatelessWidget {
                   labelStyle ??
                   const TextStyle(
                     fontSize: 11.5,
-                    color: Color(0xFF666666),
+                    color: ColorConstants.grey66,
                     fontFamily: FontConstant.archivoMedium,
                     fontWeight: FontWeight.w500,
                   ),
@@ -47,7 +48,7 @@ class CommonLabelValueRow extends StatelessWidget {
                   valueStyle ??
                   const TextStyle(
                     fontSize: 11.5,
-                    color: Colors.black,
+                    color: ColorConstants.black,
                     fontFamily: FontConstant.archivoMedium,
                     fontWeight: FontWeight.w600,
                   ),

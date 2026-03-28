@@ -46,7 +46,7 @@ class CommonDialog extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
-                              color: Colors.black,
+                              color: ColorConstants.black,
                               fontFamily: FontConstant.archivoMedium,
                             ),
                           ),
@@ -58,7 +58,7 @@ class CommonDialog extends StatelessWidget {
                       child: Icon(
                         Icons.cancel_outlined,
                         size: h * 0.032,
-                        color: const Color(0xFF6A6A6A),
+                        color: ColorConstants.grey6A,
                       ),
                     ),
                 ],

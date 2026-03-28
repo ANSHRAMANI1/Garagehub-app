@@ -5,20 +5,92 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
 import 'package:garage_hub/UI/common_widgets/outlined_action_button.dart';
+import 'package:garage_hub/UI/screens/receptionist_screens/home_section_receptionist/home_receptionist_controller.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
 import 'package:garage_hub/infrastructure/models/receptionist_home_models.dart';
 
-class VendorDetailsScreen extends StatelessWidget {
+class VendorDetailsScreen extends StatefulWidget {
   const VendorDetailsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final ReceptionistInventoryItem item =
-        (Get.arguments as Map?)?['item'] as ReceptionistInventoryItem;
+  State<VendorDetailsScreen> createState() => _VendorDetailsScreenState();
+}
 
+class _VendorDetailsScreenState extends State<VendorDetailsScreen> {
+  final HomeReceptionistController homeController =
+      Get.find<HomeReceptionistController>();
+
+  bool isDeleting = false;
+
+  ReceptionistInventoryItem get item =>
+      (Get.arguments as Map?)?['item'] as ReceptionistInventoryItem;
+
+  Future<void> _deleteVendor() async {
+    if (isDeleting || item.documentId.trim().isEmpty) {
+      return;
+    }
+
+    final bool? shouldDelete = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text('Delete vendor'),
+        content: Text('Delete ${item.title} from vendors?'),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(result: false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Get.back(result: true),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: ColorConstants.redError),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldDelete != true) {
+      return;
+    }
+
+    setState(() {
+      isDeleting = true;
+    });
+
+    try {
+      await homeController.deleteVendor(item);
+      if (!mounted) {
+        return;
+      }
+      Get.back<void>();
+      Get.snackbar(
+        'Success',
+        'Vendor deleted successfully.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: ColorConstants.greenSuccess,
+        colorText: ColorConstants.white,
+      );
+    } catch (_) {
+      Get.snackbar(
+        'Error',
+        'Unable to delete vendor right now.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isDeleting = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ColorConstants.backgroundColor,
       appBar: CommonAppBar(
@@ -36,26 +108,42 @@ class VendorDetailsScreen extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: SizedBox(
-                width: screenWidth * 0.22,
-                child: OutlinedActionButton(
-                  onPressed: () => Get.toNamed(
-                    RoutesConstants.addVendorScreen,
-                    arguments: <String, dynamic>{'item': item},
-                  ),
-                  text: 'Edit',
-                  height: screenHeight * 0.045,
-                  borderRadius: 24,
-                  borderColor: ColorConstants.primaryBtnColor,
-                  textColor: ColorConstants.primaryBtnColor,
-                  icon: const Icon(
-                    Icons.edit_outlined,
-                    color: ColorConstants.primaryBtnColor,
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedActionButton(
+                    onPressed: () => Get.toNamed(
+                      RoutesConstants.addVendorScreen,
+                      arguments: <String, dynamic>{'item': item},
+                    ),
+                    text: 'Edit',
+                    height: screenHeight * 0.045,
+                    borderRadius: 24,
+                    borderColor: ColorConstants.primaryBtnColor,
+                    textColor: ColorConstants.primaryBtnColor,
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      color: ColorConstants.primaryBtnColor,
+                    ),
                   ),
                 ),
-              ),
+                SizedBox(width: screenWidth * 0.03),
+                Expanded(
+                  child: OutlinedActionButton(
+                    onPressed: _deleteVendor,
+                    text: isDeleting ? 'Deleting...' : 'Delete',
+                    height: screenHeight * 0.045,
+                    borderRadius: 24,
+                    isDisabled: isDeleting,
+                    borderColor: ColorConstants.redError,
+                    textColor: ColorConstants.redError,
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: ColorConstants.redError,
+                    ),
+                  ),
+                ),
+              ],
             ),
             SizedBox(height: screenHeight * 0.016),
             _VendorAvatar(imagePath: item.imagePath),
@@ -272,7 +360,6 @@ class _VendorDetailsCard extends StatelessWidget {
                           fontSize: 15,
                           color: ColorConstants.black,
                           fontFamily: FontConstant.archivoMedium,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -281,9 +368,8 @@ class _VendorDetailsCard extends StatelessWidget {
               ),
               if (!isLast)
                 Divider(
+                  color: ColorConstants.primaryBtnBorderColor,
                   height: 1,
-                  thickness: 1,
-                  color: ColorConstants.primaryBtnLightColor,
                 ),
             ],
           );

@@ -20,7 +20,7 @@ class AppPopScope extends StatelessWidget {
 
     return PopScope(
       canPop: canPop,
-      onPopInvoked: (bool didPop) {
+      onPopInvokedWithResult: (bool didPop, Object? result) {
         if (didPop || canPop) {
           return;
         }

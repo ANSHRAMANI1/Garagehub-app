@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -5,17 +6,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:garage_hub/infrastructure/models/receptionist_home_models.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/app_routes.dart';
+import 'package:garage_hub/infrastructure/models/dropdown_config_model.dart';
 import 'package:garage_hub/infrastructure/models/job_card_creation_model.dart';
 import 'package:garage_hub/infrastructure/models/job_card_status.dart';
+import 'package:garage_hub/infrastructure/services/dropdown_config_service.dart';
 import 'package:garage_hub/infrastructure/services/job_card_service.dart';
 
 class CreateJobCardController extends GetxController {
   final JobCardCreationModel jobCard = JobCardCreationModel();
   final JobCardService _jobCardService = JobCardService();
+  final DropdownConfigService _dropdownConfigService = DropdownConfigService.to;
   final ImagePicker _imagePicker = ImagePicker();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  StreamSubscription<DropdownConfigModel>? _dropdownConfigSubscription;
 
   int currentStep = 0;
   String? selectedVehicleTypeKey;
@@ -27,23 +33,11 @@ class CreateJobCardController extends GetxController {
   final List<Uint8List> workImageBytesList = <Uint8List>[];
   final List<String> workImageFileNames = <String>[];
 
-  List<String> get vehicleTypeOptions => [
-        AppConstants.vehicleTypeSedanText,
-        AppConstants.vehicleTypeSuvText,
-        AppConstants.vehicleTypeHatchbackText,
-      ];
+  List<String> get vehicleTypeOptions => _dropdownConfigService.vehicleTypeOptions;
 
-  List<String> get fuelTypeOptions => [
-        AppConstants.fuelTypePetrolText,
-        AppConstants.fuelTypeDieselText,
-        AppConstants.fuelTypeElectricText,
-      ];
+  List<String> get fuelTypeOptions => _dropdownConfigService.fuelTypeOptions;
 
-  List<String> get serviceTypeOptions => [
-        AppConstants.serviceTypeGeneralText,
-        AppConstants.serviceTypeRepairText,
-        AppConstants.serviceTypeInspectionText,
-      ];
+  List<String> get serviceTypeOptions => _dropdownConfigService.serviceTypeOptions;
 
   final TextEditingController customerNameController =
       TextEditingController();
@@ -88,7 +82,9 @@ class CreateJobCardController extends GetxController {
   final TextEditingController assignedDateTimeController =
       TextEditingController();
 
+  final FocusNode partNameFocusNode = FocusNode();
   final TextEditingController partNameController = TextEditingController();
+  final FocusNode partCodeFocusNode = FocusNode();
   final TextEditingController partCodeController = TextEditingController();
   final TextEditingController quantityRequiredController =
       TextEditingController();
@@ -97,6 +93,7 @@ class CreateJobCardController extends GetxController {
 
   List<CustomerSuggestion> _customerSuggestions = <CustomerSuggestion>[];
   List<MechanicSuggestion> _mechanicSuggestions = <MechanicSuggestion>[];
+  List<PartSuggestion> _partSuggestions = <PartSuggestion>[];
 
   List<String> get stepTitleKeys => [
         AppConstants.customerInformationText,
@@ -119,6 +116,11 @@ class CreateJobCardController extends GetxController {
   void onInit() {
     super.onInit();
     jobCard.statusEnum = JobCardStatus.jobCardCreated;
+    _dropdownConfigSubscription = _dropdownConfigService.watchConfig().listen((
+      DropdownConfigModel _,
+    ) {
+      update();
+    });
     _loadAutocompleteData();
   }
 
@@ -160,6 +162,23 @@ class CreateJobCardController extends GetxController {
           (MechanicSuggestion a, MechanicSuggestion b) =>
               a.primaryValue.compareTo(b.primaryValue),
         );
+
+      final QuerySnapshot<Map<String, dynamic>> partSnapshot =
+          await _firestore.collection('inventory_parts').get();
+      _partSuggestions = partSnapshot.docs
+          .map(
+            (QueryDocumentSnapshot<Map<String, dynamic>> doc) =>
+                PartSuggestion.fromMap(doc.data()),
+          )
+          .where(
+            (PartSuggestion item) =>
+                item.partName.isNotEmpty || item.code.isNotEmpty,
+          )
+          .toList()
+        ..sort(
+          (PartSuggestion a, PartSuggestion b) =>
+              a.primaryValue.compareTo(b.primaryValue),
+        );
       update();
     } catch (e, s) {
       debugPrint('CreateJobCardController._loadAutocompleteData error: $e\n$s');
@@ -187,6 +206,30 @@ class CreateJobCardController extends GetxController {
       return item.email.toLowerCase().contains(normalized) ||
           item.name.toLowerCase().contains(normalized) ||
           item.employeeId.toLowerCase().contains(normalized);
+    }).take(8);
+  }
+
+  Iterable<PartSuggestion> partNameOptions(String query) {
+    final String normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) {
+      return _partSuggestions.take(8);
+    }
+    return _partSuggestions.where((PartSuggestion item) {
+      return item.partName.toLowerCase().contains(normalized) ||
+          item.code.toLowerCase().contains(normalized) ||
+          item.vendorName.toLowerCase().contains(normalized);
+    }).take(8);
+  }
+
+  Iterable<PartSuggestion> partCodeOptions(String query) {
+    final String normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) {
+      return _partSuggestions.take(8);
+    }
+    return _partSuggestions.where((PartSuggestion item) {
+      return item.code.toLowerCase().contains(normalized) ||
+          item.partName.toLowerCase().contains(normalized) ||
+          item.vendorName.toLowerCase().contains(normalized);
     }).take(8);
   }
 
@@ -253,6 +296,60 @@ class CreateJobCardController extends GetxController {
     }
   }
 
+  void onPartNameChanged(String value) {
+    clearFieldError('partName');
+    clearFieldError('partCode');
+    final String normalized = value.trim().toLowerCase();
+    final PartSuggestion? exactMatch = _partSuggestions
+        .cast<PartSuggestion?>()
+        .firstWhere(
+          (PartSuggestion? item) =>
+              item?.partName.toLowerCase() == normalized ||
+              item?.code.toLowerCase() == normalized,
+          orElse: () => null,
+        );
+    if (exactMatch != null) {
+      _applyPartSuggestion(exactMatch);
+    }
+  }
+
+  void onPartCodeChanged(String value) {
+    clearFieldError('partCode');
+    clearFieldError('partName');
+    final String normalized = value.trim().toLowerCase();
+    final PartSuggestion? exactMatch = _partSuggestions
+        .cast<PartSuggestion?>()
+        .firstWhere(
+          (PartSuggestion? item) =>
+              item?.code.toLowerCase() == normalized ||
+              item?.partName.toLowerCase() == normalized,
+          orElse: () => null,
+        );
+    if (exactMatch != null) {
+      _applyPartSuggestion(exactMatch);
+    }
+  }
+
+  void onPartSelected(PartSuggestion selection) {
+    _applyPartSuggestion(selection);
+    clearFieldError('partName');
+    clearFieldError('partCode');
+    clearFieldError('partPrice');
+    update();
+  }
+
+  void _applyPartSuggestion(PartSuggestion selection) {
+    if (selection.partName.isNotEmpty) {
+      partNameController.text = selection.partName;
+    }
+    if (selection.code.isNotEmpty) {
+      partCodeController.text = selection.code;
+    }
+    if (selection.price > 0) {
+      partPriceController.text = selection.price.toString();
+    }
+  }
+
   void onBackTap() {
     if (currentStep > 0) {
       currentStep -= 1;
@@ -271,21 +368,21 @@ class CreateJobCardController extends GetxController {
 
   void onVehicleTypeChanged(String? value) {
     selectedVehicleTypeKey = value;
-    vehicleTypeController.text = value?.tr ?? '';
+    vehicleTypeController.text = value ?? '';
     clearFieldError('vehicleType');
     update();
   }
 
   void onFuelTypeChanged(String? value) {
     selectedFuelTypeKey = value;
-    fuelTypeController.text = value?.tr ?? '';
+    fuelTypeController.text = value ?? '';
     clearFieldError('fuelType');
     update();
   }
 
   void onServiceTypeChanged(String? value) {
     selectedServiceTypeKey = value;
-    serviceTypeController.text = value?.tr ?? '';
+    serviceTypeController.text = value ?? '';
     clearFieldError('serviceType');
     update();
   }
@@ -319,6 +416,31 @@ class CreateJobCardController extends GetxController {
       snackPosition: SnackPosition.BOTTOM,
       duration: const Duration(seconds: 4),
     );
+  }
+
+  Future<void> openCreatePart() async {
+    final dynamic result = await Get.toNamed(RoutesConstants.addPartScreen);
+    ReceptionistInventoryItem? item;
+    if (result is ReceptionistInventoryItem) {
+      item = result;
+    } else if (result is Map && result['item'] is ReceptionistInventoryItem) {
+      item = result['item'] as ReceptionistInventoryItem;
+    }
+
+    if (item == null) {
+      return;
+    }
+
+    partNameController.text = item.details['Part name'] ?? item.title;
+    partCodeController.text = item.code;
+    partPriceController.text = item.amount > 0
+        ? item.amount.toString()
+        : item.details['Price']?.replaceAll(RegExp(r'[^0-9]'), '') ?? '';
+    clearFieldError('partName');
+    clearFieldError('partCode');
+    clearFieldError('partPrice');
+    await _loadAutocompleteData();
+    update();
   }
 
   Future<void> onSelectDate(BuildContext context) async {
@@ -797,6 +919,7 @@ class CreateJobCardController extends GetxController {
 
   @override
   void onClose() {
+    _dropdownConfigSubscription?.cancel();
     customerNameController.dispose();
     emailController.dispose();
     emailFocusNode.dispose();
@@ -819,7 +942,9 @@ class CreateJobCardController extends GetxController {
     mechanicEmailFocusNode.dispose();
     mechanicNameController.dispose();
     assignedDateTimeController.dispose();
+    partNameFocusNode.dispose();
     partNameController.dispose();
+    partCodeFocusNode.dispose();
     partCodeController.dispose();
     quantityRequiredController.dispose();
     partPriceController.dispose();
@@ -870,4 +995,39 @@ class MechanicSuggestion {
       employeeId: (data['employeeId'] ?? '').toString().trim(),
     );
   }
+}
+
+class PartSuggestion {
+  const PartSuggestion({
+    required this.code,
+    required this.partName,
+    required this.vendorName,
+    required this.price,
+    required this.stockQuantity,
+  });
+
+  final String code;
+  final String partName;
+  final String vendorName;
+  final int price;
+  final int stockQuantity;
+
+  String get primaryValue => partName.isNotEmpty ? partName : code;
+
+  factory PartSuggestion.fromMap(Map<String, dynamic> data) {
+    return PartSuggestion(
+      code: (data['code'] ?? '').toString().trim(),
+      partName: (data['partName'] ?? '').toString().trim(),
+      vendorName: (data['vendorName'] ?? '').toString().trim(),
+      price: _readInt(data['price']),
+      stockQuantity: _readInt(data['stockQuantity']),
+    );
+  }
+}
+
+int _readInt(dynamic value) {
+  if (value is num) {
+    return value.toInt();
+  }
+  return int.tryParse(value?.toString() ?? '') ?? 0;
 }

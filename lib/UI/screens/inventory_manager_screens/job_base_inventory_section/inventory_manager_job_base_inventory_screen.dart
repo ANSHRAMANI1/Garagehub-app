@@ -6,6 +6,7 @@ import 'package:garage_hub/UI/common_widgets/common_icon_button.dart';
 import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/home_inventory_manager_controller.dart';
 import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/widgets/inventory_manager_job_inventory_card.dart';
 import 'package:garage_hub/UI/screens/inventory_manager_screens/home_section_inventory_manager/widgets/inventory_manager_sidebar.dart';
+import 'package:garage_hub/infrastructure/commons/constants/app_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
@@ -24,12 +25,13 @@ class InventoryManagerJobBaseInventoryScreen
         return Scaffold(
           backgroundColor: ColorConstants.backgroundColor,
           appBar: CommonAppBar(
-            title: 'Job base inventory',
+            title: AppConstants.inventoryManagerJobBaseInventoryTitle,
             bottomHeight: screenHeight * 0.09,
             bottomChild: controller.isSearchVisible
                 ? AppTextField(
                     controller: controller.searchController,
-                    hintText: 'Search job cards, part numbers, parts',
+                    hintText:
+                        AppConstants.inventoryManagerJobBaseInventorySearchHint,
                     onChanged: controller.onSearchChanged,
                     keyboardType: TextInputType.text,
                     textInputAction: TextInputAction.search,
@@ -91,7 +93,7 @@ class InventoryManagerJobBaseInventoryScreen
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        'All Job base inventory',
+                        AppConstants.inventoryManagerJobBaseInventoryHeading,
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
@@ -129,7 +131,9 @@ class InventoryManagerJobBaseInventoryScreen
     );
   }
 
-  Widget _buildProfileAvatar(InventoryManagerJobBaseInventoryController controller) {
+  Widget _buildProfileAvatar(
+    InventoryManagerJobBaseInventoryController controller,
+  ) {
     return Container(
       width: screenWidth * 0.1,
       height: screenWidth * 0.1,
@@ -157,8 +161,8 @@ class InventoryManagerJobBaseInventoryScreen
     return showGeneralDialog<void>(
       context: Get.context!,
       barrierDismissible: true,
-      barrierLabel: 'Inventory manager sidebar',
-      barrierColor: Colors.black.withValues(alpha: 0.35),
+      barrierLabel: AppConstants.inventoryManagerSidebarBarrierLabel,
+      barrierColor: ColorConstants.blackWithAlpha35,
       transitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (BuildContext context, _, __) {
         return StatefulBuilder(
@@ -204,12 +208,13 @@ class InventoryManagerJobBaseInventoryScreen
         );
       },
       transitionBuilder: (_, Animation<double> animation, __, Widget child) {
-        final Animation<Offset> offsetAnimation = Tween<Offset>(
-          begin: const Offset(-0.2, 0),
-          end: Offset.zero,
-        ).animate(
-          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-        );
+        final Animation<Offset> offsetAnimation =
+            Tween<Offset>(
+              begin: const Offset(-0.2, 0),
+              end: Offset.zero,
+            ).animate(
+              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+            );
         return FadeTransition(
           opacity: animation,
           child: SlideTransition(position: offsetAnimation, child: child),
@@ -219,8 +224,9 @@ class InventoryManagerJobBaseInventoryScreen
   }
 
   Widget _buildProfileFallback(String userName) {
-    final String initial =
-        userName.trim().isEmpty ? 'I' : userName.trim()[0].toUpperCase();
+    final String initial = userName.trim().isEmpty
+        ? 'I'
+        : userName.trim()[0].toUpperCase();
     return Center(
       child: Text(
         initial,

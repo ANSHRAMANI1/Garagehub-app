@@ -11,6 +11,7 @@ import 'package:garage_hub/UI/common_widgets/primary_action_button.dart';
 import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart';
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
+import 'package:garage_hub/infrastructure/services/dropdown_config_service.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'inventory_manager_vendors_controller.dart';
@@ -33,18 +34,11 @@ class _InventoryManagerAddVendorScreenState
   final TextEditingController addressController = TextEditingController();
   final TextEditingController categoriesController = TextEditingController();
   final ImagePicker imagePicker = ImagePicker();
-  final List<String> categoryOptions = <String>[
-    'Lubricants',
-    'Filters',
-    'Brake Parts',
-    'Engine Parts',
-    'Suspension',
-    'Battery',
-  ];
   final List<String> selectedCategories = <String>[];
   String selectedGender = 'Male';
   XFile? selectedLogo;
   Uint8List? selectedLogoBytes;
+  List<String> get categoryOptions => DropdownConfigService.to.partCategoryOptions;
 
   @override
   void initState() {
@@ -81,114 +75,128 @@ class _InventoryManagerAddVendorScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            _buildLabel('Company logo'),
-            SizedBox(height: screenHeight * 0.012),
-            GestureDetector(
-              onTap: _showImageSourceDialog,
-              child: Container(
-                width: screenWidth * 0.4,
-                height: screenWidth * 0.32,
-                decoration: BoxDecoration(
-                  color: ColorConstants.primaryBtnLightColor,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: ColorConstants.primaryBtnMediumLightColor),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: selectedLogo != null || selectedLogoBytes != null
-                      ? Stack(
-                          fit: StackFit.expand,
-                          children: <Widget>[
-                            if (selectedLogoBytes != null)
-                              Image.memory(selectedLogoBytes!, fit: BoxFit.cover)
-                            else if (!kIsWeb && selectedLogo != null)
-                              Image.file(File(selectedLogo!.path), fit: BoxFit.cover),
-                            Positioned(
-                              right: 8,
-                              bottom: 8,
-                              child: Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: ColorConstants.blackWithAlpha30,
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Icon(
-                                  Icons.edit_outlined,
-                                  size: screenHeight * 0.02,
-                                  color: ColorConstants.white,
-                                ),
-                              ),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Icon(
-                              Icons.upload_outlined,
-                              size: screenHeight * 0.024,
-                              color: ColorConstants.grey9B,
-                            ),
-                            SizedBox(height: screenHeight * 0.008),
-                            Text(
-                              'Upload',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: ColorConstants.grey9B,
-                                fontFamily: FontConstant.archivoRegular,
-                              ),
-                            ),
-                          ],
+            _buildSectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _buildLabel('Company logo'),
+                  SizedBox(height: screenHeight * 0.012),
+                  GestureDetector(
+                    onTap: _showImageSourceDialog,
+                    child: Container(
+                      width: screenWidth * 0.4,
+                      height: screenWidth * 0.32,
+                      decoration: BoxDecoration(
+                        color: ColorConstants.primaryBtnLightColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: ColorConstants.primaryBtnMediumLightColor,
                         ),
-                ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: selectedLogo != null || selectedLogoBytes != null
+                            ? Stack(
+                                fit: StackFit.expand,
+                                children: <Widget>[
+                                  if (selectedLogoBytes != null)
+                                    Image.memory(selectedLogoBytes!, fit: BoxFit.cover)
+                                  else if (!kIsWeb && selectedLogo != null)
+                                    Image.file(File(selectedLogo!.path), fit: BoxFit.cover),
+                                  Positioned(
+                                    right: 8,
+                                    bottom: 8,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                        color: ColorConstants.blackWithAlpha30,
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                      child: Icon(
+                                        Icons.edit_outlined,
+                                        size: screenHeight * 0.02,
+                                        color: ColorConstants.white,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : _buildUploadPlaceholder(),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            SizedBox(height: screenHeight * 0.024),
-            _buildLabel('Contact person name'),
-            SizedBox(height: screenHeight * 0.008),
-            AppTextField(controller: contactController, hintText: 'Enter contact person name'),
-            SizedBox(height: screenHeight * 0.016),
-            _buildLabel('Vendor name'),
-            SizedBox(height: screenHeight * 0.008),
-            AppTextField(controller: vendorController, hintText: 'Enter vendor name'),
-            SizedBox(height: screenHeight * 0.016),
-            _buildLabel('Mobile no.'),
-            SizedBox(height: screenHeight * 0.008),
-            CommonPhoneField(
-              controller: mobileController,
-              hintText: 'Enter Mobile no.',
+            SizedBox(height: screenHeight * 0.018),
+            _buildSectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _buildLabel('Contact person name'),
+                  SizedBox(height: screenHeight * 0.008),
+                  AppTextField(
+                    controller: contactController,
+                    hintText: 'Enter contact person name',
+                  ),
+                  SizedBox(height: screenHeight * 0.016),
+                  _buildLabel('Vendor name'),
+                  SizedBox(height: screenHeight * 0.008),
+                  AppTextField(
+                    controller: vendorController,
+                    hintText: 'Enter vendor name',
+                  ),
+                  SizedBox(height: screenHeight * 0.016),
+                  _buildLabel('Mobile no.'),
+                  SizedBox(height: screenHeight * 0.008),
+                  CommonPhoneField(
+                    controller: mobileController,
+                    hintText: 'Enter Mobile no.',
+                  ),
+                  SizedBox(height: screenHeight * 0.016),
+                  _buildLabel('Email ID'),
+                  SizedBox(height: screenHeight * 0.008),
+                  AppTextField(
+                    controller: emailController,
+                    hintText: 'Enter email ID',
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+                  SizedBox(height: screenHeight * 0.016),
+                  _buildLabel('Address'),
+                  SizedBox(height: screenHeight * 0.008),
+                  AppTextField(
+                    controller: addressController,
+                    hintText: 'Enter address',
+                  ),
+                ],
+              ),
             ),
-            SizedBox(height: screenHeight * 0.016),
-            _buildLabel('Email ID'),
-            SizedBox(height: screenHeight * 0.008),
-            AppTextField(
-              controller: emailController,
-              hintText: 'Enter email ID',
-              keyboardType: TextInputType.emailAddress,
-            ),
-            SizedBox(height: screenHeight * 0.016),
-            _buildLabel('Address'),
-            SizedBox(height: screenHeight * 0.008),
-            AppTextField(controller: addressController, hintText: 'Enter address'),
-            SizedBox(height: screenHeight * 0.016),
-            _buildLabel('Categories Supplied'),
-            SizedBox(height: screenHeight * 0.008),
-            AppTextField(
-              controller: categoriesController,
-              hintText: 'Select categories',
-              readOnly: true,
-              onTap: _selectCategories,
-              suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
-            ),
-            SizedBox(height: screenHeight * 0.016),
-            _buildLabel('Gender'),
-            SizedBox(height: screenHeight * 0.01),
-            Row(
-              children: <Widget>[
-                _genderOption('Male'),
-                SizedBox(width: screenWidth * 0.04),
-                _genderOption('Female'),
-              ],
+            SizedBox(height: screenHeight * 0.018),
+            _buildSectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _buildLabel('Categories Supplied'),
+                  SizedBox(height: screenHeight * 0.008),
+                  AppTextField(
+                    controller: categoriesController,
+                    hintText: 'Select categories',
+                    readOnly: true,
+                    onTap: _selectCategories,
+                    suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  ),
+                  SizedBox(height: screenHeight * 0.016),
+                  _buildLabel('Gender'),
+                  SizedBox(height: screenHeight * 0.01),
+                  Row(
+                    children: <Widget>[
+                      _genderOption('Male'),
+                      SizedBox(width: screenWidth * 0.04),
+                      _genderOption('Female'),
+                    ],
+                  ),
+                ],
+              ),
             ),
             SizedBox(height: screenHeight * 0.025),
             PrimaryActionButton(
@@ -252,6 +260,53 @@ class _InventoryManagerAddVendorScreenState
         color: ColorConstants.black,
         fontFamily: FontConstant.archivoMedium,
       ),
+    );
+  }
+
+  Widget _buildSectionCard({required Widget child}) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(
+        screenWidth * 0.04,
+        screenHeight * 0.02,
+        screenWidth * 0.04,
+        screenHeight * 0.02,
+      ),
+      decoration: BoxDecoration(
+        color: ColorConstants.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: ColorConstants.greyE8),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: ColorConstants.blackWithAlpha06,
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  Widget _buildUploadPlaceholder() {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: <Widget>[
+        Icon(
+          Icons.upload_outlined,
+          size: screenHeight * 0.024,
+          color: ColorConstants.grey9B,
+        ),
+        SizedBox(height: screenHeight * 0.008),
+        Text(
+          'Upload',
+          style: TextStyle(
+            fontSize: 13,
+            color: ColorConstants.grey9B,
+            fontFamily: FontConstant.archivoRegular,
+          ),
+        ),
+      ],
     );
   }
 

@@ -674,6 +674,10 @@ class HomeReceptionistController extends GetxController {
     Get.toNamed(RoutesConstants.createJobCardScreen);
   }
 
+  void onDropdownSettingsTap() {
+    Get.toNamed(RoutesConstants.dropdownSettingsScreen);
+  }
+
   Future<void> onCreateEstimateTap() async {
     final dynamic result = await Get.toNamed(
       RoutesConstants.createBillingEstimateScreen,
@@ -1262,6 +1266,14 @@ class HomeReceptionistController extends GetxController {
       logoFileName: logoFileName,
     );
     return _mapVendorToItem(saved);
+  }
+
+  Future<void> deletePart(ReceptionistInventoryItem item) async {
+    await _inventoryService.deletePart(item.documentId);
+  }
+
+  Future<void> deleteVendor(ReceptionistInventoryItem item) async {
+    await _inventoryService.deleteVendor(item.documentId);
   }
 
   Future<ReceptionistInventoryItem> savePurchaseOrder({

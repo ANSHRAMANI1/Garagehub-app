@@ -14,6 +14,7 @@ import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
 import 'package:garage_hub/infrastructure/models/receptionist_home_models.dart';
+import 'package:garage_hub/infrastructure/services/dropdown_config_service.dart';
 import 'package:image_picker/image_picker.dart';
 
 class AddVendorScreen extends StatefulWidget {
@@ -33,22 +34,6 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
   final TextEditingController addressController = TextEditingController();
   final TextEditingController categoriesController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
-  final List<String> _categoryOptions = <String>[
-    'Lubricants',
-    'Filters',
-    'Brake Parts',
-    'Engine Parts',
-    'Transmission',
-    'Electrical',
-    'Air Conditioning',
-    'Suspension',
-    'Tyres',
-    'Battery',
-    'Steering',
-    'Cooling System',
-    'Body Parts',
-    'Accessories',
-  ];
 
   final List<String> _selectedCategories = <String>[];
   ReceptionistInventoryItem? editingItem;
@@ -59,6 +44,8 @@ class _AddVendorScreenState extends State<AddVendorScreen> {
   bool isSaving = false;
 
   bool get isEditMode => editingItem != null;
+  List<String> get _categoryOptions =>
+      DropdownConfigService.to.partCategoryOptions;
 
   @override
   void initState() {

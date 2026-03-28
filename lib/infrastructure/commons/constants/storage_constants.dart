@@ -22,4 +22,5 @@ class StorageConstants {
   static const String userName = "user_name";
   static const String skippedPermissions = "skipped_permissions";
   static const String selectedLanguage = "selected_language";
+  static const String dropdownConfigCache = "dropdown_config_cache";
 }

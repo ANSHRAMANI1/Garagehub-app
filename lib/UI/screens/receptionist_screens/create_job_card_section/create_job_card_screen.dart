@@ -512,14 +512,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                   child: _buildLabeledField(
                     label: AppConstants.partNameLabelText.tr,
                     errorText: controller.errorFor('partName'),
-                    child: AppTextField(
-                      controller: controller.partNameController,
-                      hintText: AppConstants.partNameHintText.tr,
-                      onChanged: (_) => controller.clearFieldError('partName'),
-                      fontSize: _fieldFontSize,
-                      hintFontSize: _fieldHintFontSize,
-                      contentPadding: _fieldContentPadding,
-                    ),
+                    child: _buildPartNameAutocomplete(controller),
                   ),
                 ),
                 SizedBox(width: screenWidth * 0.04),
@@ -527,17 +520,24 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
                   child: _buildLabeledField(
                     label: AppConstants.partCodeLabelText.tr,
                     errorText: controller.errorFor('partCode'),
-                    child: AppTextField(
-                      controller: controller.partCodeController,
-                      hintText: AppConstants.partCodeHintText.tr,
-                      onChanged: (_) => controller.clearFieldError('partCode'),
-                      fontSize: _fieldFontSize,
-                      hintFontSize: _fieldHintFontSize,
-                      contentPadding: _fieldContentPadding,
-                    ),
+                    child: _buildPartCodeAutocomplete(controller),
                   ),
                 ),
               ],
+            ),
+            SizedBox(height: screenHeight * 0.012),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: controller.openCreatePart,
+                icon: const Icon(Icons.add_box_outlined),
+                label: const Text('Create New Part'),
+                style: TextButton.styleFrom(
+                  foregroundColor: ColorConstants.primaryBtnColor,
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
             ),
             SizedBox(height: screenHeight * 0.016),
             Row(
@@ -637,7 +637,7 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
-          value: selectedKey,
+          value: items.contains(selectedKey) ? selectedKey : null,
           isExpanded: true,
           icon: Icon(
             Icons.keyboard_arrow_down_rounded,
@@ -909,6 +909,117 @@ class CreateJobCardScreen extends GetView<CreateJobCardController> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildPartNameAutocomplete(CreateJobCardController controller) {
+    return RawAutocomplete<PartSuggestion>(
+      textEditingController: controller.partNameController,
+      focusNode: controller.partNameFocusNode,
+      optionsBuilder: (TextEditingValue value) {
+        return controller.partNameOptions(value.text);
+      },
+      displayStringForOption: (PartSuggestion option) => option.partName,
+      onSelected: controller.onPartSelected,
+      fieldViewBuilder: (
+        BuildContext context,
+        TextEditingController textEditingController,
+        FocusNode focusNode,
+        VoidCallback onFieldSubmitted,
+      ) {
+        return AppTextField(
+          controller: textEditingController,
+          hintText: AppConstants.partNameHintText.tr,
+          focusNode: focusNode,
+          onChanged: controller.onPartNameChanged,
+          fontSize: _fieldFontSize,
+          hintFontSize: _fieldHintFontSize,
+          contentPadding: _fieldContentPadding,
+        );
+      },
+      optionsViewBuilder: (
+        BuildContext context,
+        AutocompleteOnSelected<PartSuggestion> onSelected,
+        Iterable<PartSuggestion> options,
+      ) {
+        return _buildAutocompleteOptions<PartSuggestion>(
+          options: options,
+          onSelected: onSelected,
+          itemBuilder: (PartSuggestion option) => _buildPartOption(option),
+        );
+      },
+    );
+  }
+
+  Widget _buildPartCodeAutocomplete(CreateJobCardController controller) {
+    return RawAutocomplete<PartSuggestion>(
+      textEditingController: controller.partCodeController,
+      focusNode: controller.partCodeFocusNode,
+      optionsBuilder: (TextEditingValue value) {
+        return controller.partCodeOptions(value.text);
+      },
+      displayStringForOption: (PartSuggestion option) => option.code,
+      onSelected: controller.onPartSelected,
+      fieldViewBuilder: (
+        BuildContext context,
+        TextEditingController textEditingController,
+        FocusNode focusNode,
+        VoidCallback onFieldSubmitted,
+      ) {
+        return AppTextField(
+          controller: textEditingController,
+          hintText: AppConstants.partCodeHintText.tr,
+          focusNode: focusNode,
+          onChanged: controller.onPartCodeChanged,
+          fontSize: _fieldFontSize,
+          hintFontSize: _fieldHintFontSize,
+          contentPadding: _fieldContentPadding,
+        );
+      },
+      optionsViewBuilder: (
+        BuildContext context,
+        AutocompleteOnSelected<PartSuggestion> onSelected,
+        Iterable<PartSuggestion> options,
+      ) {
+        return _buildAutocompleteOptions<PartSuggestion>(
+          options: options,
+          onSelected: onSelected,
+          itemBuilder: (PartSuggestion option) => _buildPartOption(option),
+        );
+      },
+    );
+  }
+
+  Widget _buildPartOption(PartSuggestion option) {
+    final List<String> meta = <String>[
+      if (option.code.isNotEmpty) option.code,
+      if (option.vendorName.isNotEmpty) option.vendorName,
+      if (option.stockQuantity > 0) 'Stock: ${option.stockQuantity}',
+      if (option.price > 0)
+        '${AppConstants.currencySymbol.tr}${option.price}',
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          option.partName.isNotEmpty ? option.partName : option.code,
+          style: TextStyle(
+            fontSize: _fieldFontSize,
+            color: ColorConstants.black,
+            fontFamily: FontConstant.archivoMedium,
+          ),
+        ),
+        if (meta.isNotEmpty)
+          Text(
+            meta.join(' • '),
+            style: TextStyle(
+              fontSize: _fieldHintFontSize,
+              color: ColorConstants.grey888,
+              fontFamily: FontConstant.archivoRegular,
+            ),
+          ),
+      ],
     );
   }
 

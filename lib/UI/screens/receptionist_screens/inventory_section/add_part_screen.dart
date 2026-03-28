@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:garage_hub/UI/common_widgets/app_text_field.dart';
 import 'package:garage_hub/UI/common_widgets/common_app_bar.dart';
@@ -14,6 +15,7 @@ import 'package:garage_hub/infrastructure/commons/constants/color_constants.dart
 import 'package:garage_hub/infrastructure/commons/constants/font_constant.dart';
 import 'package:garage_hub/infrastructure/commons/screen_utils.dart';
 import 'package:garage_hub/infrastructure/models/receptionist_home_models.dart';
+import 'package:garage_hub/infrastructure/services/dropdown_config_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
@@ -37,22 +39,6 @@ class _AddPartScreenState extends State<AddPartScreen> {
   final TextEditingController warrantyController = TextEditingController();
   final TextEditingController dateController = TextEditingController();
   final TextEditingController stockController = TextEditingController();
-  final List<String> _categoryOptions = <String>[
-    'Lubricants',
-    'Filters',
-    'Brake Parts',
-    'Engine Parts',
-    'Transmission',
-    'Electrical',
-    'Air Conditioning',
-    'Suspension',
-    'Tyres',
-    'Battery',
-    'Steering',
-    'Cooling System',
-    'Body Parts',
-    'Accessories',
-  ];
 
   ReceptionistInventoryItem? editingItem;
   XFile? selectedImage;
@@ -61,6 +47,10 @@ class _AddPartScreenState extends State<AddPartScreen> {
   bool isSaving = false;
 
   bool get isEditMode => editingItem != null;
+  List<String> get _categoryOptions =>
+      DropdownConfigService.to.partCategoryOptions;
+  List<String> get _manufacturerOptions =>
+      DropdownConfigService.to.manufacturerOptions;
 
   ReceptionistInventoryItem? _resultItem(dynamic result) {
     if (result is ReceptionistInventoryItem) {
@@ -160,6 +150,27 @@ class _AddPartScreenState extends State<AddPartScreen> {
     return value.replaceAll(RegExp(r'[^0-9]'), '');
   }
 
+  int _stockValue() {
+    return int.tryParse(_digitsOnly(stockController.text)) ?? 0;
+  }
+
+  void _updateStockValue(int value) {
+    setState(() {
+      stockController.text = value.clamp(0, 999999).toString();
+    });
+  }
+
+  void _increaseStock() {
+    _updateStockValue(_stockValue() + 1);
+  }
+
+  void _decreaseStock() {
+    if (_stockValue() <= 0) {
+      return;
+    }
+    _updateStockValue(_stockValue() - 1);
+  }
+
   Future<void> _pickDate() async {
     final DateTime now = DateTime.now();
     final DateTime? picked = await showDatePicker(
@@ -186,6 +197,19 @@ class _AddPartScreenState extends State<AddPartScreen> {
     }
     setState(() {
       categoryController.text = selected;
+    });
+  }
+
+  Future<void> _selectManufacturer() async {
+    final String? selected = await _showOptionSheet(
+      title: 'Manufacturer',
+      options: _manufacturerOptions,
+    );
+    if (selected == null) {
+      return;
+    }
+    setState(() {
+      manufacturerController.text = selected;
     });
   }
 
@@ -516,7 +540,10 @@ class _AddPartScreenState extends State<AddPartScreen> {
                           label: 'Manufacturer name',
                           child: AppTextField(
                             controller: manufacturerController,
-                            hintText: 'Enter manufacturer name',
+                            hintText: 'Select manufacturer name',
+                            readOnly: true,
+                            onTap: _selectManufacturer,
+                            suffixIcon: const Icon(Icons.keyboard_arrow_down),
                           ),
                         ),
                       ),
@@ -538,10 +565,10 @@ class _AddPartScreenState extends State<AddPartScreen> {
                       Expanded(
                         child: _FieldBlock(
                           label: 'Stock *',
-                          child: AppTextField(
+                          child: _QuantityStepperField(
                             controller: stockController,
-                            hintText: 'Enter stock quantity',
-                            keyboardType: TextInputType.number,
+                            onDecrease: _decreaseStock,
+                            onIncrease: _increaseStock,
                           ),
                         ),
                       ),
@@ -599,6 +626,64 @@ class _FieldBlock extends StatelessWidget {
         SizedBox(height: screenHeight * 0.008),
         child,
       ],
+    );
+  }
+}
+
+class _QuantityStepperField extends StatelessWidget {
+  const _QuantityStepperField({
+    required this.controller,
+    required this.onDecrease,
+    required this.onIncrease,
+  });
+
+  final TextEditingController controller;
+  final VoidCallback onDecrease;
+  final VoidCallback onIncrease;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppTextField(
+      controller: controller,
+      hintText: 'Enter stock quantity',
+      keyboardType: TextInputType.number,
+      inputFormatters: <TextInputFormatter>[
+        FilteringTextInputFormatter.digitsOnly,
+      ],
+      prefixIcon: _StepperIconButton(
+        icon: Icons.remove,
+        onTap: onDecrease,
+      ),
+      suffixIcon: _StepperIconButton(
+        icon: Icons.add,
+        onTap: onIncrease,
+      ),
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.02,
+        vertical: screenHeight * 0.018,
+      ),
+    );
+  }
+}
+
+class _StepperIconButton extends StatelessWidget {
+  const _StepperIconButton({
+    required this.icon,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: onTap,
+      splashRadius: 20,
+      icon: Icon(
+        icon,
+        color: ColorConstants.black,
+      ),
     );
   }
 }

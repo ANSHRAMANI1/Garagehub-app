@@ -133,6 +133,10 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
       bottomChild: _buildSectionSearchField(controller),
       actionItems: <CommonAppBarAction>[
         CommonAppBarAction(
+          icon: Icons.settings_outlined,
+          onTap: controller.onDropdownSettingsTap,
+        ),
+        CommonAppBarAction(
           icon: Icons.notifications_outlined,
           onTap: () => Get.toNamed(RoutesConstants.notificationsScreen),
         ),
@@ -257,6 +261,10 @@ class HomeReceptionistScreen extends GetView<HomeReceptionistController> {
   }
 
   Widget _buildSectionSearchField(HomeReceptionistController controller) {
+    if (controller.isClosed) {
+      return const SizedBox.shrink();
+    }
+
     return AppTextField(
       controller: controller.searchController,
       hintText: AppConstants.searchHintText.tr,

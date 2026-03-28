@@ -208,4 +208,20 @@ class InventoryService extends GetxService {
       updatedAt: DateTime.now(),
     );
   }
+
+  Future<void> deletePart(String documentId) async {
+    final String trimmedId = documentId.trim();
+    if (trimmedId.isEmpty) {
+      return;
+    }
+    await _firestore.collection(_partsCollection).doc(trimmedId).delete();
+  }
+
+  Future<void> deleteVendor(String documentId) async {
+    final String trimmedId = documentId.trim();
+    if (trimmedId.isEmpty) {
+      return;
+    }
+    await _firestore.collection(_vendorsCollection).doc(trimmedId).delete();
+  }
 }

@@ -1401,4 +1401,91 @@ class AppConstants {
       "declineReasonAlreadyRepaired";
   static const String declineReasonOther = "declineReasonOther";
   static const String downloadInvoiceText = "downloadInvoiceText";
+
+  /// Direct display constants
+  static const String inventoryManagerJobBaseInventoryTitle =
+      "Job base inventory";
+  static const String inventoryManagerJobBaseInventoryHeading =
+      "All Job base inventory";
+  static const String inventoryManagerJobBaseInventorySearchHint =
+      "Search job cards, part numbers, parts";
+  static const String inventoryManagerSidebarBarrierLabel =
+      "Inventory manager sidebar";
+
+  static const String uploadImageToJobScreenTitle = "Upload image to job";
+  static const String uploadImageToJobSearchHint =
+      "Search job card, customer, vehicle";
+  static const String uploadImageFilterAll = "All";
+  static const String uploadImageFilterToday = "Today";
+  static const String uploadImageFilterPending = "Pending";
+  static const String uploadImageFilterOnWorking = "On working";
+  static const String uploadImageFilterCompleted = "Completed";
+  static const String noMatchingJobCardsText = "No matching job cards";
+  static const String noJobCardsAvailableText = "No Job Cards Available";
+
+  static const String customerNameText = "Customer name";
+  static const String emailText = "Email";
+  static const String mobileNumberText = "Mobile no.";
+  static const String addressText = "Address";
+  static const String brandNameText = "Brand name";
+  static const String vehicleTypeText = "Vehicle type";
+  static const String vehicleNumberText = "Vehicle no.";
+  static const String fuelTypeText = "Fuel type";
+  static const String vehicleMakeText = "Vehicle make";
+  static const String yearOfManufactureText = "Year of Manufacture";
+  static const String laborCostText = "Labor cost";
+  static const String partsCostText = "Parts Cost";
+  static const String gstText = "GST";
+  static const String totalText = "Total";
+  static const String gstValueText = "18 %";
+  static const String partCodeText = "Part code";
+  static const String partNameText = "Part name";
+  static const String quantityRequiredText = "Quantity Required";
+  static const String priceText = "Price";
+  static const String partRequestStatusText = "Part request status";
+  static const String issuedQuantityText = "Issued quantity";
+  static const String stockBeforeIssueText = "Stock before issue";
+  static const String stockAfterIssueText = "Stock after issue";
+  static const String singularUnitText = "unit";
+  static const String pluralUnitsText = "units";
+
+  static const String timelineJobCardCreatedTitle = "Job Card Created";
+  static const String timelineJobCardCreatedDescription =
+      "Customer drop-off and initial write-up.";
+  static const String timelineDiagnosisStartedTitle = "Diagnosis Started";
+  static const String timelineDiagnosisStartedDescription =
+      "Vehicle moved to Bay 3.";
+  static const String timelineEstimateApprovedTitle = "Estimate Approved";
+  static const String timelineEstimateApprovedDescription =
+      "Customer called and approved \$674.10 estimate.";
+  static const String timelineWorkInProgressTitle = "Work In Progress";
+  static const String timelineWorkInProgressDescription =
+      "Old components removed; new parts installation began.";
+  static const String timelineQualityCheckTitle = "Quality Check";
+  static const String timelineQualityCheckDescription =
+      "Test drive complete; all systems green.";
+  static const String timelineReadyForPickupTitle = "Ready for Pickup";
+  static const String timelineReadyForPickupDescription =
+      "Vehicle cleaned and parked in pickup area.";
+  static const String sampleTimelineTimestamp = "2025-12-09 / 09:30";
+
+  static const String addSnackbarTitle = "Add";
+  static const String addFunctionalityComingSoonText =
+      "Add functionality coming soon!";
+  static const String cameraErrorTitle = "Camera error";
+  static const String cameraUnavailableText =
+      "Unable to open camera right now.";
+  static const String uploadFailedTitle = "Upload failed";
+  static const String jobCardRecordNotFoundText =
+      "Job card record was not found.";
+  static const String uploadedTitle = "Uploaded";
+  static const String imageAddedToJobTextPrefix = "Image added to ";
+  static const String uploadImageLoadingText = "Uploading image to the card";
+  static const String unableToAddImageToJobCardText =
+      "Unable to add image to this job card.";
+  static const String activityTitle = "Activity";
+  static const String activityHistoryComingSoonText =
+      "Activity history coming soon!";
+  static const String errorTitle = "Error";
+  static const String failedToLogoutText = "Failed to logout";
 }
