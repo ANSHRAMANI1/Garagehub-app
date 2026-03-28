@@ -46,7 +46,6 @@ private class GarageHubMechanicWidgetListFactory(
                 id = id,
                 summary = prefs.getString("${prefix}_summary", id) ?: id,
                 status = prefs.getString("${prefix}_status", "") ?: "",
-                expanded = prefs.getBoolean("${prefix}_expanded", false),
                 actions = actions,
             ),
         )
@@ -69,18 +68,13 @@ private class GarageHubMechanicWidgetListFactory(
     return RemoteViews(context.packageName, R.layout.garage_hub_mechanic_widget_job_item).apply {
       setTextViewText(R.id.job_item_number, job.summary)
       setTextViewText(R.id.job_item_status, job.status)
-      setTextViewText(R.id.job_item_expand_indicator, if (job.expanded) "Hide" else "Open")
-
-      val expandIntent = Intent().apply { data = Uri.parse("garagehubwidget://expand?jobId=${job.id}") }
-      setOnClickFillInIntent(R.id.job_item_root, expandIntent)
-      setOnClickFillInIntent(R.id.job_item_number, expandIntent)
-      setOnClickFillInIntent(R.id.job_item_status, expandIntent)
-      setOnClickFillInIntent(R.id.job_item_expand_indicator, expandIntent)
-
-      setViewVisibility(
-          R.id.job_item_actions_container,
-          if (job.expanded) android.view.View.VISIBLE else android.view.View.GONE,
-      )
+      val openIntent =
+          Intent().apply {
+            data = Uri.parse("garagehubwidget://open?jobId=${job.id}")
+          }
+      setOnClickFillInIntent(R.id.job_item_root, openIntent)
+      setOnClickFillInIntent(R.id.job_item_number, openIntent)
+      setOnClickFillInIntent(R.id.job_item_status, openIntent)
 
       val buttonIds =
           listOf(
@@ -90,7 +84,7 @@ private class GarageHubMechanicWidgetListFactory(
           )
       buttonIds.forEachIndexed { index, buttonId ->
         val action = job.actions.getOrNull(index)
-        if (action == null || !job.expanded) {
+        if (action == null) {
           setViewVisibility(buttonId, android.view.View.GONE)
         } else {
           setViewVisibility(buttonId, android.view.View.VISIBLE)
@@ -102,6 +96,9 @@ private class GarageHubMechanicWidgetListFactory(
           setOnClickFillInIntent(buttonId, actionIntent)
         }
       }
+
+      setViewVisibility(R.id.job_item_open_in_app, android.view.View.VISIBLE)
+      setOnClickFillInIntent(R.id.job_item_open_in_app, openIntent)
     }
   }
 
@@ -119,7 +116,6 @@ private data class WidgetJob(
     val id: String,
     val summary: String,
     val status: String,
-    val expanded: Boolean,
     val actions: List<WidgetAction>,
 )
 
