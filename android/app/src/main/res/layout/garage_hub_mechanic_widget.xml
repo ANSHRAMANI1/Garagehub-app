@@ -69,16 +69,15 @@
         android:textSize="14sp"
         android:visibility="gone" />
 
-    <LinearLayout
-        android:id="@+id/widget_jobs_container"
+    <ListView
+        android:id="@+id/widget_jobs_list"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_marginTop="12dp"
-        android:orientation="vertical">
-
-        <include layout="@layout/garage_hub_mechanic_widget_job_slot" />
-        <include layout="@layout/garage_hub_mechanic_widget_job_slot_1" />
-        <include layout="@layout/garage_hub_mechanic_widget_job_slot_2" />
-    </LinearLayout>
+        android:layout_weight="1"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="10dp"
+        android:scrollbars="vertical"
+        android:visibility="gone" />
 
 </LinearLayout>

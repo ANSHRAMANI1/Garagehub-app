@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
@@ -20,16 +21,13 @@ const String _widgetModeKey = 'gh_widget_mode';
 const String _widgetTitleKey = 'gh_widget_title';
 const String _widgetSubtitleKey = 'gh_widget_subtitle';
 const String _widgetNoticeKey = 'gh_widget_notice';
+const String _widgetJobsJsonKey = 'gh_widget_jobs_json';
 const String _widgetExpandedJobIdKey = 'gh_widget_expanded_job_id';
 const String _widgetContentHashKey = 'gh_widget_content_hash';
 const String _widgetLastActionSignatureKey = 'gh_widget_last_action_signature';
 const String _widgetLastActionAtKey = 'gh_widget_last_action_at';
 
-enum _WidgetMode {
-  notLoggedIn,
-  nonMechanic,
-  mechanic,
-}
+enum _WidgetMode { notLoggedIn, nonMechanic, mechanic }
 
 class AndroidHomeWidgetService {
   AndroidHomeWidgetService._();
@@ -37,7 +35,7 @@ class AndroidHomeWidgetService {
   static const String providerName = 'GarageHubMechanicWidgetProvider';
   static const String qualifiedProviderName =
       'com.garagehub.app.garage_hub.GarageHubMechanicWidgetProvider';
-  static const int maxJobs = 3;
+  static const int maxJobs = 10;
   static const int _duplicateActionWindowMs = 1500;
 
   static Future<void> initialize() async {
@@ -53,7 +51,7 @@ class AndroidHomeWidgetService {
   }
 
   static Future<void> syncMechanicWidget({String? notice}) async {
-     if(kIsWeb){
+    if (kIsWeb) {
       return;
     }
     if (!Platform.isAndroid) {
@@ -94,8 +92,9 @@ class AndroidHomeWidgetService {
 
       await _ensureFirebaseInitialized();
 
-      final String email =
-          (await SharedPreferenceService.getUserDetail ?? '').trim().toLowerCase();
+      final String email = (await SharedPreferenceService.getUserDetail ?? '')
+          .trim()
+          .toLowerCase();
       final List<JobCardCreationModel> allJobs = await JobCardService()
           .fetchJobCards();
       final List<JobCardCreationModel> assignedJobs = allJobs
@@ -103,12 +102,15 @@ class AndroidHomeWidgetService {
             (JobCardCreationModel model) =>
                 model.employeeId.trim().toLowerCase() == email,
           )
+          .take(maxJobs)
           .toList();
 
       String expandedJobId =
           await HomeWidget.getWidgetData<String>(_widgetExpandedJobIdKey) ?? '';
       if (expandedJobId.isNotEmpty &&
-          !assignedJobs.any((JobCardCreationModel model) => model.id == expandedJobId)) {
+          !assignedJobs.any(
+            (JobCardCreationModel model) => model.id == expandedJobId,
+          )) {
         expandedJobId = '';
       }
 
@@ -123,13 +125,18 @@ class AndroidHomeWidgetService {
         notice: normalizedNotice,
       );
       await HomeWidget.saveWidgetData<String>(
+        _widgetJobsJsonKey,
+        _encodeJobsJson(assignedJobs),
+      );
+      await HomeWidget.saveWidgetData<String>(
         _widgetExpandedJobIdKey,
         expandedJobId.isEmpty ? null : expandedJobId,
       );
 
       for (int index = 0; index < maxJobs; index++) {
-        final JobCardCreationModel? job =
-            index < assignedJobs.length ? assignedJobs[index] : null;
+        final JobCardCreationModel? job = index < assignedJobs.length
+            ? assignedJobs[index]
+            : null;
         await _saveJobSlot(index, job, expandedJobId: expandedJobId);
       }
 
@@ -148,6 +155,7 @@ class AndroidHomeWidgetService {
         subtitle: 'Unable to refresh widget',
         notice: 'Open the app to refresh widget data.',
       );
+      await HomeWidget.saveWidgetData<String>(_widgetJobsJsonKey, '[]');
       await _clearJobSlots();
       await _updateWidgetIfChanged(await _buildStoredWidgetContentHash());
     }
@@ -190,7 +198,9 @@ class AndroidHomeWidgetService {
     }
 
     final JobCardService jobCardService = JobCardService();
-    final JobCardCreationModel? job = await jobCardService.fetchJobCardById(jobId);
+    final JobCardCreationModel? job = await jobCardService.fetchJobCardById(
+      jobId,
+    );
     if (job == null) {
       await syncMechanicWidget(notice: 'Job card no longer exists.');
       return;
@@ -255,12 +265,18 @@ class AndroidHomeWidgetService {
           return;
         case 'send_for_testing':
           await _setRepairRunning(jobId, false);
-          await jobCardService.updateJobCardStatus(jobId, JobCardStatus.testing);
+          await jobCardService.updateJobCardStatus(
+            jobId,
+            JobCardStatus.testing,
+          );
           await syncMechanicWidget();
           return;
         case 'complete_testing':
           await _setRepairRunning(jobId, false);
-          await jobCardService.updateJobCardStatus(jobId, JobCardStatus.completed);
+          await jobCardService.updateJobCardStatus(
+            jobId,
+            JobCardStatus.completed,
+          );
           await syncMechanicWidget();
           return;
         default:
@@ -287,6 +303,9 @@ class AndroidHomeWidgetService {
       _widgetNoticeKey,
       notice == null || notice.trim().isEmpty ? null : notice.trim(),
     );
+    if (mode != _WidgetMode.mechanic) {
+      await HomeWidget.saveWidgetData<String>(_widgetJobsJsonKey, '[]');
+    }
   }
 
   static Future<void> _saveJobSlot(
@@ -317,8 +336,9 @@ class AndroidHomeWidgetService {
     );
 
     for (int actionIndex = 0; actionIndex < 3; actionIndex++) {
-      final _WidgetAction? action =
-          actionIndex < actions.length ? actions[actionIndex] : null;
+      final _WidgetAction? action = actionIndex < actions.length
+          ? actions[actionIndex]
+          : null;
       await HomeWidget.saveWidgetData<String>(
         '${prefix}_action_${actionIndex}_label',
         action?.label,
@@ -353,7 +373,9 @@ class AndroidHomeWidgetService {
     }
   }
 
-  static Future<List<_WidgetAction>> _buildActions(JobCardCreationModel job) async {
+  static Future<List<_WidgetAction>> _buildActions(
+    JobCardCreationModel job,
+  ) async {
     final JobCardStatus status = job.statusEnum;
     final List<_WidgetAction> actions = <_WidgetAction>[];
 
@@ -417,11 +439,14 @@ class AndroidHomeWidgetService {
   }
 
   static bool _hasPartRequestData(JobCardCreationModel job) {
-    return job.partName.trim().isNotEmpty && job.quantityRequired.trim().isNotEmpty;
+    return job.partName.trim().isNotEmpty &&
+        job.quantityRequired.trim().isNotEmpty;
   }
 
   static String _buildSummary(JobCardCreationModel job) {
-    final String jobId = job.jobCardNumber.isNotEmpty ? job.jobCardNumber : job.id;
+    final String jobId = job.jobCardNumber.isNotEmpty
+        ? job.jobCardNumber
+        : job.id;
     final String customer = job.customerName.trim().isEmpty
         ? 'Unknown customer'
         : job.customerName.trim();
@@ -429,6 +454,30 @@ class AndroidHomeWidgetService {
         ? 'No vehicle'
         : job.vehicleNumber.trim();
     return '$jobId  •  $customer  •  $vehicle';
+  }
+
+  static String _encodeJobsJson(List<JobCardCreationModel> jobs) {
+    return jsonEncode(
+      jobs
+          .take(maxJobs)
+          .map(
+            (JobCardCreationModel job) => <String, dynamic>{
+              'id': job.id,
+              'jobCardNumber': job.jobCardNumber.trim().isEmpty
+                  ? job.id
+                  : job.jobCardNumber.trim(),
+              'customerName': job.customerName.trim().isEmpty
+                  ? 'Unknown customer'
+                  : job.customerName.trim(),
+              'vehicleNumber': job.vehicleNumber.trim().isEmpty
+                  ? 'No vehicle'
+                  : job.vehicleNumber.trim(),
+              'status': job.statusEnum.label,
+              'complaint': job.customerComplaint.trim(),
+            },
+          )
+          .toList(),
+    );
   }
 
   static String _normalizeRole(String role) {
@@ -457,18 +506,20 @@ class AndroidHomeWidgetService {
       'gh_widget_repair_running_$jobId';
 
   static Future<bool> _isDiagnosisRunning(String jobId) async {
-    return await HomeWidget.getWidgetData<bool>(
-          _diagnosisRunningKey(jobId),
-        ) ??
+    return await HomeWidget.getWidgetData<bool>(_diagnosisRunningKey(jobId)) ??
         true;
   }
 
   static Future<bool> _isRepairRunning(String jobId) async {
-    return await HomeWidget.getWidgetData<bool>(_repairRunningKey(jobId)) ?? true;
+    return await HomeWidget.getWidgetData<bool>(_repairRunningKey(jobId)) ??
+        true;
   }
 
   static Future<void> _setDiagnosisRunning(String jobId, bool isRunning) async {
-    await HomeWidget.saveWidgetData<bool>(_diagnosisRunningKey(jobId), isRunning);
+    await HomeWidget.saveWidgetData<bool>(
+      _diagnosisRunningKey(jobId),
+      isRunning,
+    );
   }
 
   static Future<void> _setRepairRunning(String jobId, bool isRunning) async {
@@ -488,11 +539,15 @@ class AndroidHomeWidgetService {
     final String signature = uri.toString();
     final int now = DateTime.now().millisecondsSinceEpoch;
     final String lastSignature =
-        await HomeWidget.getWidgetData<String>(_widgetLastActionSignatureKey) ?? '';
+        await HomeWidget.getWidgetData<String>(_widgetLastActionSignatureKey) ??
+        '';
     final int lastAt =
         await HomeWidget.getWidgetData<int>(_widgetLastActionAtKey) ?? 0;
 
-    await HomeWidget.saveWidgetData<String>(_widgetLastActionSignatureKey, signature);
+    await HomeWidget.saveWidgetData<String>(
+      _widgetLastActionSignatureKey,
+      signature,
+    );
     await HomeWidget.saveWidgetData<int>(_widgetLastActionAtKey, now);
 
     return lastSignature == signature &&
@@ -527,11 +582,14 @@ class AndroidHomeWidgetService {
     final String mode =
         await HomeWidget.getWidgetData<String>(_widgetModeKey) ??
         _WidgetMode.notLoggedIn.name;
-    final String title = await HomeWidget.getWidgetData<String>(_widgetTitleKey) ?? '';
+    final String title =
+        await HomeWidget.getWidgetData<String>(_widgetTitleKey) ?? '';
     final String subtitle =
         await HomeWidget.getWidgetData<String>(_widgetSubtitleKey) ?? '';
     final String notice =
         await HomeWidget.getWidgetData<String>(_widgetNoticeKey) ?? '';
+    final String jobsJson =
+        await HomeWidget.getWidgetData<String>(_widgetJobsJsonKey) ?? '[]';
     final String expandedJobId =
         await HomeWidget.getWidgetData<String>(_widgetExpandedJobIdKey) ?? '';
 
@@ -543,6 +601,8 @@ class AndroidHomeWidgetService {
       ..write(subtitle)
       ..write('|')
       ..write(notice)
+      ..write('|')
+      ..write(jobsJson)
       ..write('|')
       ..write(expandedJobId);
 
@@ -591,7 +651,9 @@ class AndroidHomeWidgetService {
 
   static Future<String> _resolveCurrentRole() async {
     final String cachedRole =
-        await SharedPreferenceService.getStringValue(StorageConstants.userRole) ??
+        await SharedPreferenceService.getStringValue(
+          StorageConstants.userRole,
+        ) ??
         '';
     if (cachedRole.trim().isNotEmpty) {
       return cachedRole;
@@ -604,7 +666,10 @@ class AndroidHomeWidgetService {
 
     try {
       final DocumentSnapshot<Map<String, dynamic>> snapshot =
-          await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(user.uid)
+              .get();
       final String firestoreRole =
           snapshot.data()?['role']?.toString().trim() ?? '';
       if (firestoreRole.isNotEmpty) {
@@ -637,9 +702,7 @@ class AndroidHomeWidgetService {
       return;
     }
     await HomeWidget.saveWidgetData<String>(_widgetContentHashKey, nextHash);
-    await HomeWidget.updateWidget(
-      qualifiedAndroidName: qualifiedProviderName,
-    );
+    await HomeWidget.updateWidget(qualifiedAndroidName: qualifiedProviderName);
   }
 }
 
